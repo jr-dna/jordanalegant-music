@@ -32,6 +32,10 @@ d.setAttribute('data-theme',t)})(document.documentElement);
   "@context": "https://schema.org",
   "@graph": [
     { "@type": "Person", "@id": "https://jordanalegant.music/#jordan", "name": "Jordan Alegant", "url": "https://jordanalegant.music/" },
+    { "@type": "MusicRecording", "@id": "https://jordanalegant.music/credits/#credit-o-holy-night", "name": "O Holy Night", "datePublished": "2026-11-27",
+      "byArtist": { "@type": "MusicGroup", "name": "Mason Mitchell" },
+      "contributor": { "@type": "Role", "contributor": { "@id": "https://jordanalegant.music/#jordan" }, "roleName": ["Producer", "Recording engineer", "Arranger", "Guitar"] },
+      "sameAs": ["https://music.apple.com/us/album/o-holy-night/6833445198?i=6833445201", "https://open.spotify.com/track/0Xk46IIO3ZGNG7jLq6PQij", "https://www.youtube.com/playlist?list=OLAK5uy_lZHn08D-Uan_GsqlYIDYwiVXDkmfRKRZw"] },
     { "@type": "MusicRecording", "@id": "https://jordanalegant.music/credits/#credit-hunting-season", "name": "Hunting Season", "datePublished": "2026-11-02",
       "byArtist": { "@type": "MusicGroup", "name": "Vivienne Marie" },
       "contributor": { "@type": "Role", "contributor": { "@id": "https://jordanalegant.music/#jordan" }, "roleName": ["Producer", "Arranger", "Mixing engineer", "Mastering engineer", "Guitars", "Bass", "Piano"] },
@@ -44,6 +48,10 @@ d.setAttribute('data-theme',t)})(document.documentElement);
       "byArtist": { "@type": "MusicGroup", "name": "Jaclyn Bradley" },
       "contributor": { "@type": "Role", "contributor": { "@id": "https://jordanalegant.music/#jordan" }, "roleName": ["Arranger", "Cello"] },
       "sameAs": ["https://music.apple.com/us/album/chicago/1865070919?i=1865070921", "https://open.spotify.com/track/78dDOeZrVIzJZBq0NiLgWd", "https://youtu.be/yR88unLmUSk"] },
+    { "@type": "MusicRecording", "@id": "https://jordanalegant.music/credits/#credit-there-with-you", "name": "There With You", "datePublished": "2026-01-16",
+      "byArtist": { "@type": "MusicGroup", "name": "Mason Mitchell" },
+      "contributor": { "@type": "Role", "contributor": { "@id": "https://jordanalegant.music/#jordan" }, "roleName": ["Guitar"] },
+      "sameAs": ["https://music.apple.com/us/album/there-with-you/1861564630?i=1861564631", "https://open.spotify.com/track/6aniwselTHAKFuh1kLlt6K", "https://www.youtube.com/watch?v=tjYqVsFBK5o"] },
     { "@type": "MusicRecording", "@id": "https://jordanalegant.music/credits/#credit-ellas-ending", "name": "Ella's Ending", "datePublished": "2025-09-05",
       "byArtist": { "@type": "MusicGroup", "name": "Brady Lorince" },
       "contributor": { "@type": "Role", "contributor": { "@id": "https://jordanalegant.music/#jordan" }, "roleName": ["Producer", "Arranger", "Recording engineer", "Piano", "Guitars"] },
@@ -130,6 +138,18 @@ footer p{font-family:'JetBrains Mono',monospace;font-size:0.65rem;color:var(--fo
        id="credit-{slug}" (its own link) and a matching entry in the structured
        data above. "Made" is the production side, "Played" is performance. -->
   <ol class="credits">
+    <li class="credit" id="credit-o-holy-night">
+      <p class="when"><time datetime="2026-11">Nov 2026</time><span>Single</span></p>
+      <div>
+        <h2>O Holy Night</h2>
+        <p class="artist">Mason Mitchell</p>
+        <dl class="roles">
+          <dt>Made</dt><dd>Production and recording (with Mason Mitchell), arrangement</dd>
+          <dt>Played</dt><dd>Guitar</dd>
+        </dl>
+        <p class="listen"><a href="https://music.apple.com/us/album/o-holy-night/6833445198?i=6833445201" target="_blank" rel="noopener">Apple Music</a><a href="https://open.spotify.com/track/0Xk46IIO3ZGNG7jLq6PQij" target="_blank" rel="noopener">Spotify</a><a href="https://www.youtube.com/playlist?list=OLAK5uy_lZHn08D-Uan_GsqlYIDYwiVXDkmfRKRZw" target="_blank" rel="noopener">YouTube</a></p>
+      </div>
+    </li>
     <li class="credit" id="credit-hunting-season">
       <p class="when"><time datetime="2026-11">Nov 2026</time><span>Single</span></p>
       <div>
@@ -164,6 +184,17 @@ footer p{font-family:'JetBrains Mono',monospace;font-size:0.65rem;color:var(--fo
           <dt>Played</dt><dd>Cello</dd>
         </dl>
         <p class="listen"><a href="https://music.apple.com/us/album/chicago/1865070919?i=1865070921" target="_blank" rel="noopener">Apple Music</a><a href="https://open.spotify.com/track/78dDOeZrVIzJZBq0NiLgWd" target="_blank" rel="noopener">Spotify</a><a href="https://youtu.be/yR88unLmUSk" target="_blank" rel="noopener">YouTube</a></p>
+      </div>
+    </li>
+    <li class="credit" id="credit-there-with-you">
+      <p class="when"><time datetime="2026-01">Jan 2026</time><span>Single</span></p>
+      <div>
+        <h2>There With You</h2>
+        <p class="artist">Mason Mitchell</p>
+        <dl class="roles">
+          <dt>Played</dt><dd>Guitar</dd>
+        </dl>
+        <p class="listen"><a href="https://music.apple.com/us/album/there-with-you/1861564630?i=1861564631" target="_blank" rel="noopener">Apple Music</a><a href="https://open.spotify.com/track/6aniwselTHAKFuh1kLlt6K" target="_blank" rel="noopener">Spotify</a><a href="https://www.youtube.com/watch?v=tjYqVsFBK5o" target="_blank" rel="noopener">YouTube</a></p>
       </div>
     </li>
     <li class="credit" id="credit-ellas-ending">
