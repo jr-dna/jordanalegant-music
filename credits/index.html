@@ -65,6 +65,10 @@ d.setAttribute('data-theme',t)})(document.documentElement);
       "inAlbum": { "@type": "MusicAlbum", "name": "Second First Love", "albumReleaseType": "https://schema.org/EPRelease" },
       "contributor": { "@type": "Role", "contributor": { "@id": "https://jordanalegant.music/#jordan" }, "roleName": ["Producer", "Arranger", "Recording engineer", "Guitars", "Bass"] },
       "sameAs": ["https://music.apple.com/us/album/second-first-love/1833182398?i=1833182400", "https://open.spotify.com/track/2G0qQ80wCDgGmbDVkE9CBo", "https://youtu.be/cVGeYyKJ3KA"] },
+    { "@type": "MusicAlbum", "@id": "https://jordanalegant.music/credits/#credit-when-there-is-no-color", "name": "When There Is No Color", "datePublished": "2017",
+      "byArtist": { "@type": "MusicGroup", "name": "Katrina Marie" },
+      "contributor": { "@type": "Role", "contributor": { "@id": "https://jordanalegant.music/#jordan" }, "roleName": ["Bass"] },
+      "sameAs": ["https://music.apple.com/us/album/when-there-is-no-color/1189187067", "https://open.spotify.com/album/5z4sfV1rXowVetSSheyoiv"] },
     { "@type": "MusicRecording", "@id": "https://jordanalegant.music/credits/#credit-start-of-nothin", "name": "The Start of Nothin'", "datePublished": "2015-10-12",
       "byArtist": { "@type": "MusicGroup", "name": "Bob Bradshaw" },
       "inAlbum": { "@type": "MusicAlbum", "name": "Whatever You Wanted" },
@@ -81,7 +85,19 @@ d.setAttribute('data-theme',t)})(document.documentElement);
     { "@type": "MusicAlbum", "@id": "https://jordanalegant.music/credits/#credit-glass-ocean", "name": "The Glass Ocean", "datePublished": "2010-08-01",
       "byArtist": { "@type": "MusicGroup", "name": "Conor Mulroy" },
       "contributor": { "@type": "Role", "contributor": { "@id": "https://jordanalegant.music/#jordan" }, "roleName": ["Bass"] },
-      "sameAs": ["https://music.apple.com/us/album/the-glass-ocean-feat-ches-smith-jordan-alegant/987846053", "https://open.spotify.com/album/1zGLGmbnS4Pz8uBY1QOHeJ", "https://www.youtube.com/playlist?list=OLAK5uy_lP1C-h2HoFYnczEgiqUxRyLMTQTrYwWvk"] }
+      "sameAs": ["https://music.apple.com/us/album/the-glass-ocean-feat-ches-smith-jordan-alegant/987846053", "https://open.spotify.com/album/1zGLGmbnS4Pz8uBY1QOHeJ", "https://www.youtube.com/playlist?list=OLAK5uy_lP1C-h2HoFYnczEgiqUxRyLMTQTrYwWvk"] },
+    { "@type": "MusicAlbum", "@id": "https://jordanalegant.music/credits/#credit-refresh", "name": "Refresh", "datePublished": "2010-01-02",
+      "byArtist": { "@type": "MusicGroup", "name": "Stoddard Blackall" },
+      "contributor": { "@type": "Role", "contributor": { "@id": "https://jordanalegant.music/#jordan" }, "roleName": ["Bass"] },
+      "sameAs": ["https://music.apple.com/us/album/refresh/1451764651", "https://open.spotify.com/album/5lGp5j7NoYdCUIhXj5Nkb8", "https://www.youtube.com/watch?v=Ox8Npyzpnbw"] },
+    { "@type": "MusicAlbum", "@id": "https://jordanalegant.music/credits/#credit-anyway", "name": "Anyway", "datePublished": "2009-12-21", "albumReleaseType": "https://schema.org/EPRelease",
+      "byArtist": { "@type": "MusicGroup", "name": "Brittney Wells" },
+      "contributor": { "@type": "Role", "contributor": { "@id": "https://jordanalegant.music/#jordan" }, "roleName": ["Bass"] },
+      "sameAs": ["https://brittneywells.bandcamp.com/album/anyway", "https://music.apple.com/us/album/anyway/369008578", "https://open.spotify.com/album/35YQgMarMQfnrUEPhJaEC4"] },
+    { "@type": "MusicAlbum", "@id": "https://jordanalegant.music/credits/#credit-stacking-doll", "name": "Stacking Doll", "datePublished": "2009-11-11", "albumReleaseType": "https://schema.org/EPRelease",
+      "byArtist": { "@type": "MusicGroup", "name": "Emily Peal" },
+      "contributor": { "@type": "Role", "contributor": { "@id": "https://jordanalegant.music/#jordan" }, "roleName": ["Electric bass", "Upright bass"] },
+      "sameAs": ["https://emilypeal.bandcamp.com/album/stacking-doll"] }
   ]
 }
 </script>
@@ -118,7 +134,9 @@ h1{font-family:'Cormorant Garamond',serif;font-size:clamp(2rem,4vw,3rem);font-we
 .credit:target{background:linear-gradient(90deg,var(--accent-glow),transparent 70%)}
 .when{font-family:'JetBrains Mono',monospace;font-size:0.7rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--accent-text);padding-top:9px}
 .when span{display:block;color:var(--text-secondary);margin-top:4px}
-h2{font-family:'Cormorant Garamond',serif;font-size:1.75rem;font-weight:400;line-height:1.2}
+h3{font-family:'Cormorant Garamond',serif;font-size:1.75rem;font-weight:400;line-height:1.2}
+.year+.year{margin-top:56px}
+.year-label{font-family:'Cormorant Garamond',serif;font-size:2.4rem;font-weight:300;line-height:1;color:var(--accent-text);padding-bottom:14px;scroll-margin-top:90px}
 .artist{color:var(--text-secondary);font-weight:300;margin-bottom:14px}
 .roles{display:grid;grid-template-columns:auto 1fr;gap:4px 18px;font-size:0.93rem;margin-bottom:16px}
 .roles dt{font-family:'JetBrains Mono',monospace;font-size:0.66rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--text-secondary);padding-top:4px}
@@ -155,152 +173,235 @@ footer p{font-family:'JetBrains Mono',monospace;font-size:0.65rem;color:var(--fo
   <h1>Released work</h1>
   <p class="desc">Records I've produced, written, recorded, mixed or played on, and what I did on each. Newest first.</p>
 
-  <!-- One <li> per release, newest first by release date. Give each an
+  <!-- One <li> per release, newest first by release date, inside its year's
+       <section> (start a new section, copying one, for a new year). Give each an
        id="credit-{slug}" (its own link) and a matching entry in the structured
        data above. "Made" is the production side, "Wrote" is songwriting, "Played" is
        performance. -->
-  <ol class="credits">
-    <li class="credit" id="credit-o-holy-night">
-      <p class="when"><time datetime="2026-11">Nov 2026</time><span>Single</span></p>
-      <div>
-        <h2>O Holy Night</h2>
-        <p class="artist">Mason Mitchell</p>
-        <dl class="roles">
-          <dt>Made</dt><dd>Production and recording (with Mason Mitchell), arrangement</dd>
-          <dt>Played</dt><dd>Guitar</dd>
-        </dl>
-        <p class="listen"><a href="https://music.apple.com/us/album/o-holy-night/6833445198?i=6833445201" target="_blank" rel="noopener">Apple Music</a><a href="https://open.spotify.com/track/0Xk46IIO3ZGNG7jLq6PQij" target="_blank" rel="noopener">Spotify</a><a href="https://www.youtube.com/playlist?list=OLAK5uy_lZHn08D-Uan_GsqlYIDYwiVXDkmfRKRZw" target="_blank" rel="noopener">YouTube</a></p>
-      </div>
-    </li>
-    <li class="credit" id="credit-hunting-season">
-      <p class="when"><time datetime="2026-11">Nov 2026</time><span>Single</span></p>
-      <div>
-        <h2>Hunting Season</h2>
-        <p class="artist">Vivienne Marie</p>
-        <dl class="roles">
-          <dt>Made</dt><dd>Production, arrangement, mixing, mastering</dd>
-          <dt>Played</dt><dd>Guitars, bass, piano</dd>
-        </dl>
-        <p class="listen"><a href="https://music.apple.com/us/album/hunting-season/6827410310?i=6827410431" target="_blank" rel="noopener">Apple Music</a><a href="https://open.spotify.com/track/0DCKpZfhx5iJyH3qzEJQGS" target="_blank" rel="noopener">Spotify</a><a href="https://www.youtube.com/watch?v=tb_qO0-prTk" target="_blank" rel="noopener">YouTube</a><a href="/#track-hunting-season">Hear a preview</a></p>
-      </div>
-    </li>
-    <li class="credit" id="credit-country-boys-heart">
-      <p class="when"><time datetime="2026-08">Aug 2026</time><span>Single</span></p>
-      <div>
-        <h2>Country Boy’s Heart Don’t Ever Leave</h2>
-        <p class="artist">Samantha Jessel</p>
-        <dl class="roles">
-          <dt>Made</dt><dd>Production, arrangement, mixing</dd>
-          <dt>Played</dt><dd>Bass, guitars, keys, background vocals</dd>
-        </dl>
-        <p class="listen"><a href="https://music.apple.com/us/album/country-boys-heart-dont-ever-leave/6801499094?i=6801499095" target="_blank" rel="noopener">Apple Music</a><a href="https://open.spotify.com/track/6UoZ8Q1pPIrOAvtVJeO6Fd" target="_blank" rel="noopener">Spotify</a><a href="https://www.youtube.com/watch?v=bFhaufEiS2c" target="_blank" rel="noopener">YouTube</a><a href="/#track-country-boys-heart">Hear a preview</a></p>
-      </div>
-    </li>
-    <li class="credit" id="credit-click">
-      <p class="when"><time datetime="2026-04">Apr 2026</time><span>Single</span></p>
-      <div>
-        <h2>Click</h2>
-        <p class="artist">Mason Mitchell</p>
-        <dl class="roles">
-          <dt>Played</dt><dd>Guitars</dd>
-        </dl>
-        <p class="listen"><a href="https://music.apple.com/us/album/click/1890322153?i=1890322154" target="_blank" rel="noopener">Apple Music</a><a href="https://open.spotify.com/track/2pRu3pICP41o7qIud6Yv2B" target="_blank" rel="noopener">Spotify</a><a href="https://www.youtube.com/watch?v=Q_hWaGoVzcA" target="_blank" rel="noopener">Music video</a></p>
-      </div>
-    </li>
-    <li class="credit" id="credit-chicago">
-      <p class="when"><time datetime="2026-03">Mar 2026</time><span>Single</span></p>
-      <div>
-        <h2>Chicago</h2>
-        <p class="artist">Jaclyn Bradley</p>
-        <dl class="roles">
-          <dt>Made</dt><dd>Arrangement</dd>
-          <dt>Played</dt><dd>Cello</dd>
-        </dl>
-        <p class="listen"><a href="https://music.apple.com/us/album/chicago/1865070919?i=1865070921" target="_blank" rel="noopener">Apple Music</a><a href="https://open.spotify.com/track/78dDOeZrVIzJZBq0NiLgWd" target="_blank" rel="noopener">Spotify</a><a href="https://youtu.be/yR88unLmUSk" target="_blank" rel="noopener">YouTube</a></p>
-      </div>
-    </li>
-    <li class="credit" id="credit-there-with-you">
-      <p class="when"><time datetime="2026-01">Jan 2026</time><span>Single</span></p>
-      <div>
-        <h2>There With You</h2>
-        <p class="artist">Mason Mitchell</p>
-        <dl class="roles">
-          <dt>Played</dt><dd>Guitar</dd>
-        </dl>
-        <p class="listen"><a href="https://music.apple.com/us/album/there-with-you/1861564630?i=1861564631" target="_blank" rel="noopener">Apple Music</a><a href="https://open.spotify.com/track/6aniwselTHAKFuh1kLlt6K" target="_blank" rel="noopener">Spotify</a><a href="https://www.youtube.com/watch?v=tjYqVsFBK5o" target="_blank" rel="noopener">YouTube</a></p>
-      </div>
-    </li>
-    <li class="credit" id="credit-ellas-ending">
-      <p class="when"><time datetime="2025-09">Sep 2025</time><span>Single</span></p>
-      <div>
-        <h2>Ella’s Ending</h2>
-        <p class="artist">Brady Lorince</p>
-        <dl class="roles">
-          <dt>Made</dt><dd>Production, arrangement, recording</dd>
-          <dt>Played</dt><dd>Piano, guitars</dd>
-        </dl>
-        <p class="listen"><a href="https://music.apple.com/us/album/ellas-ending/1835207116?i=1835207118" target="_blank" rel="noopener">Apple Music</a><a href="https://open.spotify.com/album/3x2JvbnKmuJC7QnAmaILYj" target="_blank" rel="noopener">Spotify</a><a href="https://youtu.be/U2ki_4ELOMA" target="_blank" rel="noopener">YouTube</a><a href="/#track-ellas-ending">Hear a preview</a></p>
-      </div>
-    </li>
-    <li class="credit" id="credit-second-first-love">
-      <p class="when"><time datetime="2025-08">Aug 2025</time><span>EP track</span></p>
-      <div>
-        <h2>Second First Love</h2>
-        <p class="artist">Mason Mitchell · title track of the EP</p>
-        <dl class="roles">
-          <dt>Made</dt><dd>Production, arrangement, recording</dd>
-          <dt>Played</dt><dd>Guitars, bass</dd>
-        </dl>
-        <p class="listen"><a href="https://music.apple.com/us/album/second-first-love/1833182398?i=1833182400" target="_blank" rel="noopener">Apple Music</a><a href="https://open.spotify.com/track/2G0qQ80wCDgGmbDVkE9CBo" target="_blank" rel="noopener">Spotify</a><a href="https://youtu.be/cVGeYyKJ3KA" target="_blank" rel="noopener">YouTube</a><a href="/#track-second-first-love">Hear a preview</a></p>
-      </div>
-    </li>
-    <li class="credit" id="credit-start-of-nothin">
-      <p class="when"><time datetime="2015-10">Oct 2015</time><span>Album track</span></p>
-      <div>
-        <h2>The Start of Nothin’</h2>
-        <p class="artist">Bob Bradshaw · from <em>Whatever You Wanted</em></p>
-        <dl class="roles">
-          <dt>Wrote</dt><dd>With Bob Bradshaw</dd>
-          <dt>Played</dt><dd>Bass</dd>
-        </dl>
-        <p class="listen"><a href="https://music.apple.com/us/album/the-start-of-nothin/1038907911?i=1038907914" target="_blank" rel="noopener">Apple Music</a><a href="https://open.spotify.com/track/4t8VfFQ7zuMrlMQuCcJmlx" target="_blank" rel="noopener">Spotify</a><a href="https://bobbradshawmusic.bandcamp.com/track/the-start-of-nothin" target="_blank" rel="noopener">Bandcamp</a><a href="https://www.youtube.com/watch?v=jtTZB_B01Ig" target="_blank" rel="noopener">Video</a></p>
-      </div>
-    </li>
-    <li class="credit" id="credit-jean-baptiste">
-      <p class="when"><time datetime="2013-01">Jan 2013</time><span>Album</span></p>
-      <div>
-        <h2>Jean-Baptiste</h2>
-        <p class="artist">Webb Sandquist &amp; Jordan Alegant</p>
-        <dl class="roles">
-          <dt>Wrote</dt><dd>“Sad Man”, with Webb Sandquist</dd>
-          <dt>Played</dt><dd>Bass, harmony vocals, lead vocal on “Sad Man”</dd>
-        </dl>
-        <p class="listen"><a href="https://music.apple.com/us/album/jean-baptiste/593737039" target="_blank" rel="noopener">Apple Music</a><a href="https://open.spotify.com/album/5CkwReJnOqNtNzJhRWw6lh" target="_blank" rel="noopener">Spotify</a><a href="https://www.youtube.com/playlist?list=OLAK5uy_kDrMicXDxrhrGIn6iOnCU2FCIt0-EZR-4" target="_blank" rel="noopener">YouTube</a></p>
-      </div>
-    </li>
-    <li class="credit" id="credit-vanishing-acts">
-      <p class="when"><time datetime="2011-04">Apr 2011</time><span>EP</span></p>
-      <div>
-        <h2>Vanishing Acts</h2>
-        <p class="artist">Lee Moretti · reissued 2021</p>
-        <dl class="roles">
-          <dt>Played</dt><dd>Bass</dd>
-        </dl>
-        <p class="listen"><a href="https://leemoretti.bandcamp.com/album/vanishing-acts" target="_blank" rel="noopener">Bandcamp</a><a href="https://music.apple.com/us/album/vanishing-act-feat-the-furies-ep/1544173879" target="_blank" rel="noopener">Apple Music</a><a href="https://open.spotify.com/album/3JzBGQ083UdReb8czr3pCf" target="_blank" rel="noopener">Spotify</a></p>
-      </div>
-    </li>
-    <li class="credit" id="credit-glass-ocean">
-      <p class="when"><time datetime="2010-08">Aug 2010</time><span>Album</span></p>
-      <div>
-        <h2>The Glass Ocean</h2>
-        <p class="artist">Conor Mulroy · featuring Ches Smith and Jordan Alegant</p>
-        <dl class="roles">
-          <dt>Played</dt><dd>Bass</dd>
-        </dl>
-        <p class="listen"><a href="https://music.apple.com/us/album/the-glass-ocean-feat-ches-smith-jordan-alegant/987846053" target="_blank" rel="noopener">Apple Music</a><a href="https://open.spotify.com/album/1zGLGmbnS4Pz8uBY1QOHeJ" target="_blank" rel="noopener">Spotify</a><a href="https://www.youtube.com/playlist?list=OLAK5uy_lP1C-h2HoFYnczEgiqUxRyLMTQTrYwWvk" target="_blank" rel="noopener">YouTube</a></p>
-      </div>
-    </li>
-  </ol>
+  <section class="year" aria-labelledby="y2026">
+    <h2 class="year-label" id="y2026">2026</h2>
+    <ol class="credits">
+      <li class="credit" id="credit-o-holy-night">
+        <p class="when"><time datetime="2026-11">Nov 2026</time><span>Single</span></p>
+        <div>
+          <h3>O Holy Night</h3>
+          <p class="artist">Mason Mitchell</p>
+          <dl class="roles">
+            <dt>Made</dt><dd>Production and recording (with Mason Mitchell), arrangement</dd>
+            <dt>Played</dt><dd>Guitar</dd>
+          </dl>
+          <p class="listen"><a href="https://music.apple.com/us/album/o-holy-night/6833445198?i=6833445201" target="_blank" rel="noopener">Apple Music</a><a href="https://open.spotify.com/track/0Xk46IIO3ZGNG7jLq6PQij" target="_blank" rel="noopener">Spotify</a><a href="https://www.youtube.com/playlist?list=OLAK5uy_lZHn08D-Uan_GsqlYIDYwiVXDkmfRKRZw" target="_blank" rel="noopener">YouTube</a></p>
+        </div>
+      </li>
+      <li class="credit" id="credit-hunting-season">
+        <p class="when"><time datetime="2026-11">Nov 2026</time><span>Single</span></p>
+        <div>
+          <h3>Hunting Season</h3>
+          <p class="artist">Vivienne Marie</p>
+          <dl class="roles">
+            <dt>Made</dt><dd>Production, arrangement, mixing, mastering</dd>
+            <dt>Played</dt><dd>Guitars, bass, piano</dd>
+          </dl>
+          <p class="listen"><a href="https://music.apple.com/us/album/hunting-season/6827410310?i=6827410431" target="_blank" rel="noopener">Apple Music</a><a href="https://open.spotify.com/track/0DCKpZfhx5iJyH3qzEJQGS" target="_blank" rel="noopener">Spotify</a><a href="https://www.youtube.com/watch?v=tb_qO0-prTk" target="_blank" rel="noopener">YouTube</a><a href="/#track-hunting-season">Hear a preview</a></p>
+        </div>
+      </li>
+      <li class="credit" id="credit-country-boys-heart">
+        <p class="when"><time datetime="2026-08">Aug 2026</time><span>Single</span></p>
+        <div>
+          <h3>Country Boy’s Heart Don’t Ever Leave</h3>
+          <p class="artist">Samantha Jessel</p>
+          <dl class="roles">
+            <dt>Made</dt><dd>Production, arrangement, mixing</dd>
+            <dt>Played</dt><dd>Bass, guitars, keys, background vocals</dd>
+          </dl>
+          <p class="listen"><a href="https://music.apple.com/us/album/country-boys-heart-dont-ever-leave/6801499094?i=6801499095" target="_blank" rel="noopener">Apple Music</a><a href="https://open.spotify.com/track/6UoZ8Q1pPIrOAvtVJeO6Fd" target="_blank" rel="noopener">Spotify</a><a href="https://www.youtube.com/watch?v=bFhaufEiS2c" target="_blank" rel="noopener">YouTube</a><a href="/#track-country-boys-heart">Hear a preview</a></p>
+        </div>
+      </li>
+      <li class="credit" id="credit-click">
+        <p class="when"><time datetime="2026-04">Apr 2026</time><span>Single</span></p>
+        <div>
+          <h3>Click</h3>
+          <p class="artist">Mason Mitchell</p>
+          <dl class="roles">
+            <dt>Played</dt><dd>Guitars</dd>
+          </dl>
+          <p class="listen"><a href="https://music.apple.com/us/album/click/1890322153?i=1890322154" target="_blank" rel="noopener">Apple Music</a><a href="https://open.spotify.com/track/2pRu3pICP41o7qIud6Yv2B" target="_blank" rel="noopener">Spotify</a><a href="https://www.youtube.com/watch?v=Q_hWaGoVzcA" target="_blank" rel="noopener">Music video</a></p>
+        </div>
+      </li>
+      <li class="credit" id="credit-chicago">
+        <p class="when"><time datetime="2026-03">Mar 2026</time><span>Single</span></p>
+        <div>
+          <h3>Chicago</h3>
+          <p class="artist">Jaclyn Bradley</p>
+          <dl class="roles">
+            <dt>Made</dt><dd>Arrangement</dd>
+            <dt>Played</dt><dd>Cello</dd>
+          </dl>
+          <p class="listen"><a href="https://music.apple.com/us/album/chicago/1865070919?i=1865070921" target="_blank" rel="noopener">Apple Music</a><a href="https://open.spotify.com/track/78dDOeZrVIzJZBq0NiLgWd" target="_blank" rel="noopener">Spotify</a><a href="https://youtu.be/yR88unLmUSk" target="_blank" rel="noopener">YouTube</a></p>
+        </div>
+      </li>
+      <li class="credit" id="credit-there-with-you">
+        <p class="when"><time datetime="2026-01">Jan 2026</time><span>Single</span></p>
+        <div>
+          <h3>There With You</h3>
+          <p class="artist">Mason Mitchell</p>
+          <dl class="roles">
+            <dt>Played</dt><dd>Guitar</dd>
+          </dl>
+          <p class="listen"><a href="https://music.apple.com/us/album/there-with-you/1861564630?i=1861564631" target="_blank" rel="noopener">Apple Music</a><a href="https://open.spotify.com/track/6aniwselTHAKFuh1kLlt6K" target="_blank" rel="noopener">Spotify</a><a href="https://www.youtube.com/watch?v=tjYqVsFBK5o" target="_blank" rel="noopener">YouTube</a></p>
+        </div>
+      </li>
+    </ol>
+  </section>
+  <section class="year" aria-labelledby="y2025">
+    <h2 class="year-label" id="y2025">2025</h2>
+    <ol class="credits">
+      <li class="credit" id="credit-ellas-ending">
+        <p class="when"><time datetime="2025-09">Sep 2025</time><span>Single</span></p>
+        <div>
+          <h3>Ella’s Ending</h3>
+          <p class="artist">Brady Lorince</p>
+          <dl class="roles">
+            <dt>Made</dt><dd>Production, arrangement, recording</dd>
+            <dt>Played</dt><dd>Piano, guitars</dd>
+          </dl>
+          <p class="listen"><a href="https://music.apple.com/us/album/ellas-ending/1835207116?i=1835207118" target="_blank" rel="noopener">Apple Music</a><a href="https://open.spotify.com/album/3x2JvbnKmuJC7QnAmaILYj" target="_blank" rel="noopener">Spotify</a><a href="https://youtu.be/U2ki_4ELOMA" target="_blank" rel="noopener">YouTube</a><a href="/#track-ellas-ending">Hear a preview</a></p>
+        </div>
+      </li>
+      <li class="credit" id="credit-second-first-love">
+        <p class="when"><time datetime="2025-08">Aug 2025</time><span>EP track</span></p>
+        <div>
+          <h3>Second First Love</h3>
+          <p class="artist">Mason Mitchell · title track of the EP</p>
+          <dl class="roles">
+            <dt>Made</dt><dd>Production, arrangement, recording</dd>
+            <dt>Played</dt><dd>Guitars, bass</dd>
+          </dl>
+          <p class="listen"><a href="https://music.apple.com/us/album/second-first-love/1833182398?i=1833182400" target="_blank" rel="noopener">Apple Music</a><a href="https://open.spotify.com/track/2G0qQ80wCDgGmbDVkE9CBo" target="_blank" rel="noopener">Spotify</a><a href="https://youtu.be/cVGeYyKJ3KA" target="_blank" rel="noopener">YouTube</a><a href="/#track-second-first-love">Hear a preview</a></p>
+        </div>
+      </li>
+    </ol>
+  </section>
+  <section class="year" aria-labelledby="y2017">
+    <h2 class="year-label" id="y2017">2017</h2>
+    <ol class="credits">
+      <li class="credit" id="credit-when-there-is-no-color">
+        <p class="when"><time datetime="2017">2017</time><span>Album</span></p>
+        <div>
+          <h3>When There Is No Color</h3>
+          <p class="artist">Katrina Marie</p>
+          <dl class="roles">
+            <dt>Played</dt><dd>Bass on “Clock Tower”, “Ain’t No Waste”, “Crimson”, “Hard Fight” and “Not Afraid”</dd>
+          </dl>
+          <p class="listen"><a href="https://music.apple.com/us/album/when-there-is-no-color/1189187067" target="_blank" rel="noopener">Apple Music</a><a href="https://open.spotify.com/album/5z4sfV1rXowVetSSheyoiv" target="_blank" rel="noopener">Spotify</a></p>
+        </div>
+      </li>
+    </ol>
+  </section>
+  <section class="year" aria-labelledby="y2015">
+    <h2 class="year-label" id="y2015">2015</h2>
+    <ol class="credits">
+      <li class="credit" id="credit-start-of-nothin">
+        <p class="when"><time datetime="2015-10">Oct 2015</time><span>Album track</span></p>
+        <div>
+          <h3>The Start of Nothin’</h3>
+          <p class="artist">Bob Bradshaw · from <em>Whatever You Wanted</em></p>
+          <dl class="roles">
+            <dt>Wrote</dt><dd>With Bob Bradshaw</dd>
+            <dt>Played</dt><dd>Bass</dd>
+          </dl>
+          <p class="listen"><a href="https://music.apple.com/us/album/the-start-of-nothin/1038907911?i=1038907914" target="_blank" rel="noopener">Apple Music</a><a href="https://open.spotify.com/track/4t8VfFQ7zuMrlMQuCcJmlx" target="_blank" rel="noopener">Spotify</a><a href="https://bobbradshawmusic.bandcamp.com/track/the-start-of-nothin" target="_blank" rel="noopener">Bandcamp</a><a href="https://www.youtube.com/watch?v=jtTZB_B01Ig" target="_blank" rel="noopener">Video</a></p>
+        </div>
+      </li>
+    </ol>
+  </section>
+  <section class="year" aria-labelledby="y2013">
+    <h2 class="year-label" id="y2013">2013</h2>
+    <ol class="credits">
+      <li class="credit" id="credit-jean-baptiste">
+        <p class="when"><time datetime="2013-01">Jan 2013</time><span>Album</span></p>
+        <div>
+          <h3>Jean-Baptiste</h3>
+          <p class="artist">Webb Sandquist &amp; Jordan Alegant</p>
+          <dl class="roles">
+            <dt>Wrote</dt><dd>“Sad Man”, with Webb Sandquist</dd>
+            <dt>Played</dt><dd>Bass, harmony vocals, lead vocal on “Sad Man”</dd>
+          </dl>
+          <p class="listen"><a href="https://music.apple.com/us/album/jean-baptiste/593737039" target="_blank" rel="noopener">Apple Music</a><a href="https://open.spotify.com/album/5CkwReJnOqNtNzJhRWw6lh" target="_blank" rel="noopener">Spotify</a><a href="https://www.youtube.com/playlist?list=OLAK5uy_kDrMicXDxrhrGIn6iOnCU2FCIt0-EZR-4" target="_blank" rel="noopener">YouTube</a></p>
+        </div>
+      </li>
+    </ol>
+  </section>
+  <section class="year" aria-labelledby="y2011">
+    <h2 class="year-label" id="y2011">2011</h2>
+    <ol class="credits">
+      <li class="credit" id="credit-vanishing-acts">
+        <p class="when"><time datetime="2011-04">Apr 2011</time><span>EP</span></p>
+        <div>
+          <h3>Vanishing Acts</h3>
+          <p class="artist">Lee Moretti · reissued 2021</p>
+          <dl class="roles">
+            <dt>Played</dt><dd>Bass</dd>
+          </dl>
+          <p class="listen"><a href="https://leemoretti.bandcamp.com/album/vanishing-acts" target="_blank" rel="noopener">Bandcamp</a><a href="https://music.apple.com/us/album/vanishing-act-feat-the-furies-ep/1544173879" target="_blank" rel="noopener">Apple Music</a><a href="https://open.spotify.com/album/3JzBGQ083UdReb8czr3pCf" target="_blank" rel="noopener">Spotify</a></p>
+        </div>
+      </li>
+    </ol>
+  </section>
+  <section class="year" aria-labelledby="y2010">
+    <h2 class="year-label" id="y2010">2010</h2>
+    <ol class="credits">
+      <li class="credit" id="credit-glass-ocean">
+        <p class="when"><time datetime="2010-08">Aug 2010</time><span>Album</span></p>
+        <div>
+          <h3>The Glass Ocean</h3>
+          <p class="artist">Conor Mulroy · featuring Ches Smith and Jordan Alegant</p>
+          <dl class="roles">
+            <dt>Played</dt><dd>Bass</dd>
+          </dl>
+          <p class="listen"><a href="https://music.apple.com/us/album/the-glass-ocean-feat-ches-smith-jordan-alegant/987846053" target="_blank" rel="noopener">Apple Music</a><a href="https://open.spotify.com/album/1zGLGmbnS4Pz8uBY1QOHeJ" target="_blank" rel="noopener">Spotify</a><a href="https://www.youtube.com/playlist?list=OLAK5uy_lP1C-h2HoFYnczEgiqUxRyLMTQTrYwWvk" target="_blank" rel="noopener">YouTube</a></p>
+        </div>
+      </li>
+      <li class="credit" id="credit-refresh">
+        <p class="when"><time datetime="2010-01">Jan 2010</time><span>Album</span></p>
+        <div>
+          <h3>Refresh</h3>
+          <p class="artist">Stoddard Blackall</p>
+          <dl class="roles">
+            <dt>Played</dt><dd>Bass on “Avery” and “Refresh”</dd>
+          </dl>
+          <p class="listen"><a href="https://music.apple.com/us/album/refresh/1451764651" target="_blank" rel="noopener">Apple Music</a><a href="https://open.spotify.com/album/5lGp5j7NoYdCUIhXj5Nkb8" target="_blank" rel="noopener">Spotify</a><a href="https://www.youtube.com/watch?v=Ox8Npyzpnbw" target="_blank" rel="noopener">YouTube</a></p>
+        </div>
+      </li>
+    </ol>
+  </section>
+  <section class="year" aria-labelledby="y2009">
+    <h2 class="year-label" id="y2009">2009</h2>
+    <ol class="credits">
+      <li class="credit" id="credit-anyway">
+        <p class="when"><time datetime="2009-12">Dec 2009</time><span>EP</span></p>
+        <div>
+          <h3>Anyway</h3>
+          <p class="artist">Brittney Wells</p>
+          <dl class="roles">
+            <dt>Played</dt><dd>Bass</dd>
+          </dl>
+          <p class="listen"><a href="https://brittneywells.bandcamp.com/album/anyway" target="_blank" rel="noopener">Bandcamp</a><a href="https://music.apple.com/us/album/anyway/369008578" target="_blank" rel="noopener">Apple Music</a><a href="https://open.spotify.com/album/35YQgMarMQfnrUEPhJaEC4" target="_blank" rel="noopener">Spotify</a></p>
+        </div>
+      </li>
+      <li class="credit" id="credit-stacking-doll">
+        <p class="when"><time datetime="2009-11">Nov 2009</time><span>EP</span></p>
+        <div>
+          <h3>Stacking Doll</h3>
+          <p class="artist">Emily Peal</p>
+          <dl class="roles">
+            <dt>Played</dt><dd>Upright bass on “Stacking Doll” and “Ninotchka”, electric bass on the rest</dd>
+          </dl>
+          <p class="listen"><a href="https://emilypeal.bandcamp.com/album/stacking-doll" target="_blank" rel="noopener">Bandcamp</a></p>
+        </div>
+      </li>
+    </ol>
+  </section>
 
   <p class="note">Streaming services don’t always show full credits, so this page is the complete record.</p>
 </main>
