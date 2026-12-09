@@ -145,32 +145,68 @@ nav{position:sticky;top:0;z-index:10;background:var(--nav-bg);backdrop-filter:bl
 .theme:hover{border-color:var(--accent);color:var(--accent-text)}
 .theme svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round}
 [data-theme="light"] .sun,[data-theme="dark"] .moon{display:none}
+:root{--nav-h:71px;--tl-h:0px;--chrome:calc(var(--nav-h) + var(--tl-h))}
+/* What sticks at the top (nav, strip, year heading) is kept clear of focused
+   links and linked rows. */
+html{scroll-padding-top:calc(var(--chrome) + 56px)}
 main{flex:1;max-width:880px;width:100%;margin:0 auto;padding:72px 28px 96px}
 .section-label{font-family:'JetBrains Mono',monospace;font-size:0.68rem;color:var(--accent-text);letter-spacing:0.2em;text-transform:uppercase;margin-bottom:16px}
 h1{font-family:'Cormorant Garamond',serif;font-size:clamp(2rem,4vw,3rem);font-weight:300;line-height:1.2;letter-spacing:-0.01em;margin-bottom:20px}
 .desc{font-size:1.02rem;color:var(--text-secondary);max-width:600px;line-height:1.7;font-weight:300;margin-bottom:56px}
 .credits{list-style:none;border-top:1px solid var(--border)}
-.credit{display:grid;grid-template-columns:150px 1fr;gap:8px 32px;padding:32px 0;border-bottom:1px solid var(--border);scroll-margin-top:90px}
-.credit:target{background:linear-gradient(90deg,var(--accent-glow),transparent 70%)}
-.when{font-family:'JetBrains Mono',monospace;font-size:0.7rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--accent-text);padding-top:9px}
-.when span{display:block;color:var(--text-secondary);margin-top:4px}
-h3{font-family:'Cormorant Garamond',serif;font-size:1.75rem;font-weight:400;line-height:1.2}
-.year+.year{margin-top:56px}
-.year-label{font-family:'Cormorant Garamond',serif;font-size:2.4rem;font-weight:300;line-height:1;color:var(--accent-text);padding-bottom:14px;scroll-margin-top:90px}
-.artist{color:var(--text-secondary);font-weight:300;margin-bottom:14px}
-.roles{display:grid;grid-template-columns:auto 1fr;gap:4px 18px;font-size:0.93rem;margin-bottom:16px}
-.roles dt{font-family:'JetBrains Mono',monospace;font-size:0.66rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--text-secondary);padding-top:4px}
-.listen{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:0.85rem;color:var(--text-secondary)}
+/* One compact row per release: month and kind, then title and artist, then
+   roles with the listening links at the end of the row. */
+.credit{display:grid;grid-template-columns:76px 1fr auto;grid-template-areas:"when what what" "when roles listen";gap:3px 22px;padding:13px 10px 13px 0;border-bottom:1px solid var(--border-light);scroll-margin-top:8px}
+.credit:target{background:linear-gradient(90deg,var(--accent-glow),transparent 75%)}
+.when{grid-area:when;font-family:'JetBrains Mono',monospace;font-size:0.68rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--accent-text);padding:7px 0 0 2px;line-height:1.5}
+.when span{display:block;color:var(--text-secondary);font-size:0.6rem;letter-spacing:0.1em}
+.what{grid-area:what;font:inherit;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px}
+cite{font-family:'Cormorant Garamond',serif;font-style:normal;font-size:1.32rem;font-weight:400;line-height:1.3;color:var(--text-primary)}
+.artist{color:var(--text-secondary);font-weight:300;font-size:0.9rem}
+.artist em{font-style:italic}
+.roles{grid-area:roles;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 20px;font-size:0.86rem;line-height:1.55;font-weight:300}
+.roles>div{display:flex;align-items:baseline;gap:8px;min-width:0}
+.roles dt{font-family:'JetBrains Mono',monospace;font-size:0.62rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--text-secondary)}
+.roles dd{color:var(--text-primary)}
+.listen{grid-area:listen;display:flex;flex-wrap:wrap;justify-content:flex-end;align-self:end;gap:2px 12px;font-size:0.76rem;color:var(--text-secondary);line-height:1.6}
 .listen a{text-decoration:underline;text-decoration-color:var(--border);text-underline-offset:3px}
 .listen a:hover{color:var(--accent-text);text-decoration-color:var(--accent)}
+.year{position:relative;scroll-margin-top:-56px}
+.year+.year{margin-top:30px}
+.year-label{position:sticky;top:var(--chrome);z-index:2;background:var(--bg);font-family:'Cormorant Garamond',serif;font-size:1.7rem;font-weight:300;line-height:1;color:var(--accent-text);padding:10px 0 10px}
+/* The timeline strip: drawn by the script at the end from the list itself, so
+   it never needs editing. A glowing line from the first year to the last, a
+   branch for each release, and a marker that follows your place in the list. */
+.timeline{position:sticky;top:var(--nav-h);z-index:3;background:var(--bg);margin:0 0 28px;padding:6px 0 4px;border-bottom:1px solid var(--border-light)}
+.tl-track{position:relative;height:58px;margin:0 6px}
+.tl-line{position:absolute;left:-6px;right:-6px;bottom:24px;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,var(--accent) 3%,var(--accent) 97%,transparent);box-shadow:0 0 10px var(--accent-glow);box-shadow:0 0 10px var(--accent-glow),0 0 4px color-mix(in srgb,var(--accent) 45%,transparent)}
+.tl-tick{position:absolute;bottom:18px;width:1px;height:14px;background:var(--border);transform:translateX(-0.5px)}
+.tl-year{position:absolute;bottom:0;transform:translateX(-50%);font-family:'JetBrains Mono',monospace;font-size:0.6rem;letter-spacing:0.06em;color:var(--accent-text);text-decoration:none;line-height:1;white-space:nowrap}
+a.tl-year:hover{text-decoration:underline;text-underline-offset:3px}
+.tl-dot{position:absolute;width:9px;height:9px;margin-left:-4.5px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 3px var(--accent-glow);box-shadow:0 0 0 3px var(--accent-glow),0 0 8px color-mix(in srgb,var(--accent) 55%,transparent);transition:transform 0.2s ease;cursor:pointer;padding:0;border:0}
+.tl-dot::before{content:"";position:absolute;left:4px;top:9px;width:1px;height:var(--stem,0);background:var(--accent);opacity:0.6}
+.tl-dot::after{content:"";position:absolute;inset:-7px}
+.tl-dot:hover,.tl-dot.is-current{transform:scale(1.45)}
+.tl-dot.is-current{background:var(--text-primary)}
+.tl-now{position:absolute;bottom:14px;width:1px;height:42px;margin-left:-0.5px;background:linear-gradient(var(--accent),transparent);opacity:0.8;pointer-events:none;transition:left 0.45s cubic-bezier(.2,.7,.2,1)}
+.tl-tip{position:absolute;top:100%;transform:translate(-50%,6px);background:var(--bg-card);border:1px solid var(--border);border-radius:6px;padding:6px 10px;font-size:0.78rem;line-height:1.35;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity 0.15s ease;box-shadow:0 6px 20px rgba(0,0,0,0.12);z-index:4}
+.tl-tip.on{opacity:1}
+.tl-tip b{font-family:'Cormorant Garamond',serif;font-weight:500;font-size:1rem}
+.tl-tip span{display:block;font-family:'JetBrains Mono',monospace;font-size:0.6rem;letter-spacing:0.08em;text-transform:uppercase;color:var(--text-secondary)}
+@media (max-height:600px){.timeline{position:static}}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+@media (prefers-reduced-motion:reduce){.tl-now,.tl-dot{transition:none}}
 .note{margin-top:40px;font-size:0.88rem;color:var(--text-secondary);font-weight:300;max-width:600px}
 footer{background:var(--foot-bg);padding:24px 40px;text-align:center}
 footer p{font-family:'JetBrains Mono',monospace;font-size:0.65rem;color:var(--foot-text);letter-spacing:0.08em}
 @media (max-width:640px){
   main{padding:48px 22px 72px}
-  .credit{grid-template-columns:1fr;gap:6px}
-  .when{padding-top:0}
-  .when span{display:inline;margin:0 0 0 8px}
+  :root{--tl-h:0px}
+  .timeline{position:static}
+  .credit{grid-template-columns:1fr;grid-template-areas:"when" "what" "roles" "listen";gap:2px;padding:14px 0}
+  .when{padding:0}
+  .when span{display:inline;margin-left:8px}
+  .listen{justify-content:flex-start;margin-top:2px}
 }
 </style>
 </head>
@@ -194,292 +230,232 @@ footer p{font-family:'JetBrains Mono',monospace;font-size:0.65rem;color:var(--fo
   <p class="desc">Records and films I've produced, written, recorded, mixed, scored or played on, and what I did on each. Newest first.</p>
 
   <!-- One <li> per release, newest first by release date, inside its year's
-       <section> (start a new section, copying one, for a new year). Give each an
-       id="credit-{slug}" (its own link) and a matching entry in the structured
-       data above. "Made" is the production side, "Wrote" is songwriting, "Played" is
-       performance. -->
-  <section class="year" aria-labelledby="y2026">
-    <h2 class="year-label" id="y2026">2026</h2>
+       <section> (start a new section, copying one, for a new year: id="y{year}"
+       on the section, id="y{year}-h" on its heading). Copy a whole <li>: give it
+       id="credit-{slug}" (its own link), the full date in <time datetime> with
+       just the month as its text, and a matching entry in the structured data
+       above. Each role is a <div><dt>…</dt><dd>…</dd></div>: "Made" is the
+       production side, "Wrote" is songwriting, "Played" is performance. The
+       timeline strip reads the list, so it needs no editing. -->
+  <section class="year" id="y2026" aria-labelledby="y2026-h">
+    <h2 class="year-label" id="y2026-h">2026</h2>
     <ol class="credits">
       <li class="credit" id="credit-o-holy-night">
-        <p class="when"><time datetime="2026-11">Nov 2026</time><span>Single</span></p>
-        <div>
-          <h3>O Holy Night</h3>
-          <p class="artist">Mason Mitchell</p>
-          <dl class="roles">
-            <dt>Made</dt><dd>Production and recording (with Mason Mitchell), arrangement</dd>
-            <dt>Played</dt><dd>Guitar</dd>
-          </dl>
-          <p class="listen"><a href="https://music.apple.com/us/album/o-holy-night/6833445198?i=6833445201" target="_blank" rel="noopener">Apple Music</a><a href="https://open.spotify.com/track/0Xk46IIO3ZGNG7jLq6PQij" target="_blank" rel="noopener">Spotify</a><a href="https://www.youtube.com/playlist?list=OLAK5uy_lZHn08D-Uan_GsqlYIDYwiVXDkmfRKRZw" target="_blank" rel="noopener">YouTube</a></p>
-        </div>
+        <p class="when"><time datetime="2026-11">Nov</time><span>Single</span></p>
+        <h3 class="what"><cite>O Holy Night</cite> <span class="artist">Mason Mitchell</span></h3>
+        <dl class="roles">
+          <div><dt>Made</dt><dd>Production and recording (with Mason Mitchell), arrangement</dd></div>
+          <div><dt>Played</dt><dd>Guitar</dd></div>
+        </dl>
+        <p class="listen"><a href="https://music.apple.com/us/album/o-holy-night/6833445198?i=6833445201" target="_blank" rel="noopener">Apple Music</a><a href="https://open.spotify.com/track/0Xk46IIO3ZGNG7jLq6PQij" target="_blank" rel="noopener">Spotify</a><a href="https://www.youtube.com/playlist?list=OLAK5uy_lZHn08D-Uan_GsqlYIDYwiVXDkmfRKRZw" target="_blank" rel="noopener">YouTube</a></p>
       </li>
       <li class="credit" id="credit-hunting-season">
-        <p class="when"><time datetime="2026-11">Nov 2026</time><span>Single</span></p>
-        <div>
-          <h3>Hunting Season</h3>
-          <p class="artist">Vivienne Marie</p>
-          <dl class="roles">
-            <dt>Made</dt><dd>Production, arrangement, mixing, mastering</dd>
-            <dt>Played</dt><dd>Guitars, bass, piano</dd>
-          </dl>
-          <p class="listen"><a href="https://music.apple.com/us/album/hunting-season/6827410310?i=6827410431" target="_blank" rel="noopener">Apple Music</a><a href="https://open.spotify.com/track/0DCKpZfhx5iJyH3qzEJQGS" target="_blank" rel="noopener">Spotify</a><a href="https://www.youtube.com/watch?v=tb_qO0-prTk" target="_blank" rel="noopener">YouTube</a><a href="/#track-hunting-season">Hear a preview</a></p>
-        </div>
+        <p class="when"><time datetime="2026-11">Nov</time><span>Single</span></p>
+        <h3 class="what"><cite>Hunting Season</cite> <span class="artist">Vivienne Marie</span></h3>
+        <dl class="roles">
+          <div><dt>Made</dt><dd>Production, arrangement, mixing, mastering</dd></div>
+          <div><dt>Played</dt><dd>Guitars, bass, piano</dd></div>
+        </dl>
+        <p class="listen"><a href="https://music.apple.com/us/album/hunting-season/6827410310?i=6827410431" target="_blank" rel="noopener">Apple Music</a><a href="https://open.spotify.com/track/0DCKpZfhx5iJyH3qzEJQGS" target="_blank" rel="noopener">Spotify</a><a href="https://www.youtube.com/watch?v=tb_qO0-prTk" target="_blank" rel="noopener">YouTube</a><a href="/#track-hunting-season">Hear a preview</a></p>
       </li>
       <li class="credit" id="credit-only-way">
-        <p class="when"><time datetime="2026-09">Sep 2026</time><span>Single</span></p>
-        <div>
-          <h3>Only Way</h3>
-          <p class="artist">John Morales</p>
-          <dl class="roles">
-            <dt>Made</dt><dd>Production, arrangement, mixing, mastering</dd>
-            <dt>Played</dt><dd>Guitars, bass, keys</dd>
-          </dl>
-          <p class="listen"><a href="https://music.apple.com/us/album/only-way/6807771551?i=6807771887" target="_blank" rel="noopener">Apple Music</a><a href="https://open.spotify.com/track/3grkIiiXUgbIUsnQ6p0WJK" target="_blank" rel="noopener">Spotify</a><a href="https://www.youtube.com/watch?v=XQyZI0Dzva4" target="_blank" rel="noopener">YouTube</a></p>
-        </div>
+        <p class="when"><time datetime="2026-09">Sep</time><span>Single</span></p>
+        <h3 class="what"><cite>Only Way</cite> <span class="artist">John Morales</span></h3>
+        <dl class="roles">
+          <div><dt>Made</dt><dd>Production, arrangement, mixing, mastering</dd></div>
+          <div><dt>Played</dt><dd>Guitars, bass, keys</dd></div>
+        </dl>
+        <p class="listen"><a href="https://music.apple.com/us/album/only-way/6807771551?i=6807771887" target="_blank" rel="noopener">Apple Music</a><a href="https://open.spotify.com/track/3grkIiiXUgbIUsnQ6p0WJK" target="_blank" rel="noopener">Spotify</a><a href="https://www.youtube.com/watch?v=XQyZI0Dzva4" target="_blank" rel="noopener">YouTube</a></p>
       </li>
       <li class="credit" id="credit-country-boys-heart">
-        <p class="when"><time datetime="2026-08">Aug 2026</time><span>Single</span></p>
-        <div>
-          <h3>Country Boy’s Heart Don’t Ever Leave</h3>
-          <p class="artist">Samantha Jessel</p>
-          <dl class="roles">
-            <dt>Made</dt><dd>Production, arrangement, mixing</dd>
-            <dt>Played</dt><dd>Bass, guitars, keys, background vocals</dd>
-          </dl>
-          <p class="listen"><a href="https://music.apple.com/us/album/country-boys-heart-dont-ever-leave/6801499094?i=6801499095" target="_blank" rel="noopener">Apple Music</a><a href="https://open.spotify.com/track/6UoZ8Q1pPIrOAvtVJeO6Fd" target="_blank" rel="noopener">Spotify</a><a href="https://www.youtube.com/watch?v=bFhaufEiS2c" target="_blank" rel="noopener">YouTube</a><a href="/#track-country-boys-heart">Hear a preview</a></p>
-        </div>
+        <p class="when"><time datetime="2026-08">Aug</time><span>Single</span></p>
+        <h3 class="what"><cite>Country Boy’s Heart Don’t Ever Leave</cite> <span class="artist">Samantha Jessel</span></h3>
+        <dl class="roles">
+          <div><dt>Made</dt><dd>Production, arrangement, mixing</dd></div>
+          <div><dt>Played</dt><dd>Bass, guitars, keys, background vocals</dd></div>
+        </dl>
+        <p class="listen"><a href="https://music.apple.com/us/album/country-boys-heart-dont-ever-leave/6801499094?i=6801499095" target="_blank" rel="noopener">Apple Music</a><a href="https://open.spotify.com/track/6UoZ8Q1pPIrOAvtVJeO6Fd" target="_blank" rel="noopener">Spotify</a><a href="https://www.youtube.com/watch?v=bFhaufEiS2c" target="_blank" rel="noopener">YouTube</a><a href="/#track-country-boys-heart">Hear a preview</a></p>
       </li>
       <li class="credit" id="credit-click">
-        <p class="when"><time datetime="2026-04">Apr 2026</time><span>Single</span></p>
-        <div>
-          <h3>Click</h3>
-          <p class="artist">Mason Mitchell</p>
-          <dl class="roles">
-            <dt>Played</dt><dd>Guitars</dd>
-          </dl>
-          <p class="listen"><a href="https://music.apple.com/us/album/click/1890322153?i=1890322154" target="_blank" rel="noopener">Apple Music</a><a href="https://open.spotify.com/track/2pRu3pICP41o7qIud6Yv2B" target="_blank" rel="noopener">Spotify</a><a href="https://www.youtube.com/watch?v=Q_hWaGoVzcA" target="_blank" rel="noopener">Music video</a></p>
-        </div>
+        <p class="when"><time datetime="2026-04">Apr</time><span>Single</span></p>
+        <h3 class="what"><cite>Click</cite> <span class="artist">Mason Mitchell</span></h3>
+        <dl class="roles">
+          <div><dt>Played</dt><dd>Guitars</dd></div>
+        </dl>
+        <p class="listen"><a href="https://music.apple.com/us/album/click/1890322153?i=1890322154" target="_blank" rel="noopener">Apple Music</a><a href="https://open.spotify.com/track/2pRu3pICP41o7qIud6Yv2B" target="_blank" rel="noopener">Spotify</a><a href="https://www.youtube.com/watch?v=Q_hWaGoVzcA" target="_blank" rel="noopener">Music video</a></p>
       </li>
       <li class="credit" id="credit-chicago">
-        <p class="when"><time datetime="2026-03">Mar 2026</time><span>Single</span></p>
-        <div>
-          <h3>Chicago</h3>
-          <p class="artist">Jaclyn Bradley</p>
-          <dl class="roles">
-            <dt>Made</dt><dd>Arrangement</dd>
-            <dt>Played</dt><dd>Cello</dd>
-          </dl>
-          <p class="listen"><a href="https://music.apple.com/us/album/chicago/1865070919?i=1865070921" target="_blank" rel="noopener">Apple Music</a><a href="https://open.spotify.com/track/78dDOeZrVIzJZBq0NiLgWd" target="_blank" rel="noopener">Spotify</a><a href="https://youtu.be/yR88unLmUSk" target="_blank" rel="noopener">YouTube</a></p>
-        </div>
+        <p class="when"><time datetime="2026-03">Mar</time><span>Single</span></p>
+        <h3 class="what"><cite>Chicago</cite> <span class="artist">Jaclyn Bradley</span></h3>
+        <dl class="roles">
+          <div><dt>Made</dt><dd>Arrangement</dd></div>
+          <div><dt>Played</dt><dd>Cello</dd></div>
+        </dl>
+        <p class="listen"><a href="https://music.apple.com/us/album/chicago/1865070919?i=1865070921" target="_blank" rel="noopener">Apple Music</a><a href="https://open.spotify.com/track/78dDOeZrVIzJZBq0NiLgWd" target="_blank" rel="noopener">Spotify</a><a href="https://youtu.be/yR88unLmUSk" target="_blank" rel="noopener">YouTube</a></p>
       </li>
       <li class="credit" id="credit-there-with-you">
-        <p class="when"><time datetime="2026-01">Jan 2026</time><span>Single</span></p>
-        <div>
-          <h3>There With You</h3>
-          <p class="artist">Mason Mitchell</p>
-          <dl class="roles">
-            <dt>Played</dt><dd>Guitar</dd>
-          </dl>
-          <p class="listen"><a href="https://music.apple.com/us/album/there-with-you/1861564630?i=1861564631" target="_blank" rel="noopener">Apple Music</a><a href="https://open.spotify.com/track/6aniwselTHAKFuh1kLlt6K" target="_blank" rel="noopener">Spotify</a><a href="https://www.youtube.com/watch?v=tjYqVsFBK5o" target="_blank" rel="noopener">YouTube</a></p>
-        </div>
+        <p class="when"><time datetime="2026-01">Jan</time><span>Single</span></p>
+        <h3 class="what"><cite>There With You</cite> <span class="artist">Mason Mitchell</span></h3>
+        <dl class="roles">
+          <div><dt>Played</dt><dd>Guitar</dd></div>
+        </dl>
+        <p class="listen"><a href="https://music.apple.com/us/album/there-with-you/1861564630?i=1861564631" target="_blank" rel="noopener">Apple Music</a><a href="https://open.spotify.com/track/6aniwselTHAKFuh1kLlt6K" target="_blank" rel="noopener">Spotify</a><a href="https://www.youtube.com/watch?v=tjYqVsFBK5o" target="_blank" rel="noopener">YouTube</a></p>
       </li>
     </ol>
   </section>
-  <section class="year" aria-labelledby="y2025">
-    <h2 class="year-label" id="y2025">2025</h2>
+  <section class="year" id="y2025" aria-labelledby="y2025-h">
+    <h2 class="year-label" id="y2025-h">2025</h2>
     <ol class="credits">
       <li class="credit" id="credit-ellas-ending">
-        <p class="when"><time datetime="2025-09">Sep 2025</time><span>Single</span></p>
-        <div>
-          <h3>Ella’s Ending</h3>
-          <p class="artist">Brady Lorince</p>
-          <dl class="roles">
-            <dt>Made</dt><dd>Production, arrangement, recording</dd>
-            <dt>Played</dt><dd>Piano, guitars</dd>
-          </dl>
-          <p class="listen"><a href="https://music.apple.com/us/album/ellas-ending/1835207116?i=1835207118" target="_blank" rel="noopener">Apple Music</a><a href="https://open.spotify.com/album/3x2JvbnKmuJC7QnAmaILYj" target="_blank" rel="noopener">Spotify</a><a href="https://youtu.be/U2ki_4ELOMA" target="_blank" rel="noopener">YouTube</a><a href="/#track-ellas-ending">Hear a preview</a></p>
-        </div>
+        <p class="when"><time datetime="2025-09">Sep</time><span>Single</span></p>
+        <h3 class="what"><cite>Ella’s Ending</cite> <span class="artist">Brady Lorince</span></h3>
+        <dl class="roles">
+          <div><dt>Made</dt><dd>Production, arrangement, recording</dd></div>
+          <div><dt>Played</dt><dd>Piano, guitars</dd></div>
+        </dl>
+        <p class="listen"><a href="https://music.apple.com/us/album/ellas-ending/1835207116?i=1835207118" target="_blank" rel="noopener">Apple Music</a><a href="https://open.spotify.com/album/3x2JvbnKmuJC7QnAmaILYj" target="_blank" rel="noopener">Spotify</a><a href="https://youtu.be/U2ki_4ELOMA" target="_blank" rel="noopener">YouTube</a><a href="/#track-ellas-ending">Hear a preview</a></p>
       </li>
       <li class="credit" id="credit-second-first-love">
-        <p class="when"><time datetime="2025-08">Aug 2025</time><span>EP track</span></p>
-        <div>
-          <h3>Second First Love</h3>
-          <p class="artist">Mason Mitchell · title track of the EP</p>
-          <dl class="roles">
-            <dt>Made</dt><dd>Production, arrangement, recording</dd>
-            <dt>Played</dt><dd>Guitars, bass</dd>
-          </dl>
-          <p class="listen"><a href="https://music.apple.com/us/album/second-first-love/1833182398?i=1833182400" target="_blank" rel="noopener">Apple Music</a><a href="https://open.spotify.com/track/2G0qQ80wCDgGmbDVkE9CBo" target="_blank" rel="noopener">Spotify</a><a href="https://youtu.be/cVGeYyKJ3KA" target="_blank" rel="noopener">YouTube</a><a href="/#track-second-first-love">Hear a preview</a></p>
-        </div>
+        <p class="when"><time datetime="2025-08">Aug</time><span>EP track</span></p>
+        <h3 class="what"><cite>Second First Love</cite> <span class="artist">Mason Mitchell · title track of the EP</span></h3>
+        <dl class="roles">
+          <div><dt>Made</dt><dd>Production, arrangement, recording</dd></div>
+          <div><dt>Played</dt><dd>Guitars, bass</dd></div>
+        </dl>
+        <p class="listen"><a href="https://music.apple.com/us/album/second-first-love/1833182398?i=1833182400" target="_blank" rel="noopener">Apple Music</a><a href="https://open.spotify.com/track/2G0qQ80wCDgGmbDVkE9CBo" target="_blank" rel="noopener">Spotify</a><a href="https://youtu.be/cVGeYyKJ3KA" target="_blank" rel="noopener">YouTube</a><a href="/#track-second-first-love">Hear a preview</a></p>
       </li>
     </ol>
   </section>
-  <section class="year" aria-labelledby="y2017">
-    <h2 class="year-label" id="y2017">2017</h2>
+  <section class="year" id="y2017" aria-labelledby="y2017-h">
+    <h2 class="year-label" id="y2017-h">2017</h2>
     <ol class="credits">
       <li class="credit" id="credit-when-there-is-no-color">
         <p class="when"><time datetime="2017">2017</time><span>Album</span></p>
-        <div>
-          <h3>When There Is No Color</h3>
-          <p class="artist">Katrina Marie</p>
-          <dl class="roles">
-            <dt>Played</dt><dd>Bass on “Clock Tower”, “Ain’t No Waste”, “Crimson”, “Hard Fight” and “Not Afraid”</dd>
-          </dl>
-          <p class="listen"><a href="https://music.apple.com/us/album/when-there-is-no-color/1189187067" target="_blank" rel="noopener">Apple Music</a><a href="https://open.spotify.com/album/5z4sfV1rXowVetSSheyoiv" target="_blank" rel="noopener">Spotify</a></p>
-        </div>
+        <h3 class="what"><cite>When There Is No Color</cite> <span class="artist">Katrina Marie</span></h3>
+        <dl class="roles">
+          <div><dt>Played</dt><dd>Bass on “Clock Tower”, “Ain’t No Waste”, “Crimson”, “Hard Fight” and “Not Afraid”</dd></div>
+        </dl>
+        <p class="listen"><a href="https://music.apple.com/us/album/when-there-is-no-color/1189187067" target="_blank" rel="noopener">Apple Music</a><a href="https://open.spotify.com/album/5z4sfV1rXowVetSSheyoiv" target="_blank" rel="noopener">Spotify</a></p>
       </li>
       <li class="credit" id="credit-untold-stories">
         <p class="when"><time datetime="2017">2017</time><span>Music video</span></p>
-        <div>
-          <h3>Untold Stories</h3>
-          <p class="artist">Studio 3.14 &amp; Friends · a Buju Banton cover</p>
-          <dl class="roles">
-            <dt>Played</dt><dd>Bass</dd>
-          </dl>
-          <p class="listen"><a href="https://www.youtube.com/watch?v=NzxUblvnPs0" target="_blank" rel="noopener">Video</a><a href="https://www.imdb.com/title/tt7466110/" target="_blank" rel="noopener">IMDb</a></p>
-        </div>
+        <h3 class="what"><cite>Untold Stories</cite> <span class="artist">Studio 3.14 &amp; Friends · a Buju Banton cover</span></h3>
+        <dl class="roles">
+          <div><dt>Played</dt><dd>Bass</dd></div>
+        </dl>
+        <p class="listen"><a href="https://www.youtube.com/watch?v=NzxUblvnPs0" target="_blank" rel="noopener">Video</a><a href="https://www.imdb.com/title/tt7466110/" target="_blank" rel="noopener">IMDb</a></p>
       </li>
     </ol>
   </section>
-  <section class="year" aria-labelledby="y2015">
-    <h2 class="year-label" id="y2015">2015</h2>
+  <section class="year" id="y2015" aria-labelledby="y2015-h">
+    <h2 class="year-label" id="y2015-h">2015</h2>
     <ol class="credits">
       <li class="credit" id="credit-start-of-nothin">
-        <p class="when"><time datetime="2015-10">Oct 2015</time><span>Album track</span></p>
-        <div>
-          <h3>The Start of Nothin’</h3>
-          <p class="artist">Bob Bradshaw · from <em>Whatever You Wanted</em></p>
-          <dl class="roles">
-            <dt>Wrote</dt><dd>With Bob Bradshaw</dd>
-            <dt>Played</dt><dd>Bass</dd>
-          </dl>
-          <p class="listen"><a href="https://music.apple.com/us/album/the-start-of-nothin/1038907911?i=1038907914" target="_blank" rel="noopener">Apple Music</a><a href="https://open.spotify.com/track/4t8VfFQ7zuMrlMQuCcJmlx" target="_blank" rel="noopener">Spotify</a><a href="https://bobbradshawmusic.bandcamp.com/track/the-start-of-nothin" target="_blank" rel="noopener">Bandcamp</a><a href="https://www.youtube.com/watch?v=jtTZB_B01Ig" target="_blank" rel="noopener">Video</a></p>
-        </div>
+        <p class="when"><time datetime="2015-10">Oct</time><span>Album track</span></p>
+        <h3 class="what"><cite>The Start of Nothin’</cite> <span class="artist">Bob Bradshaw · from <em>Whatever You Wanted</em></span></h3>
+        <dl class="roles">
+          <div><dt>Wrote</dt><dd>With Bob Bradshaw</dd></div>
+          <div><dt>Played</dt><dd>Bass</dd></div>
+        </dl>
+        <p class="listen"><a href="https://music.apple.com/us/album/the-start-of-nothin/1038907911?i=1038907914" target="_blank" rel="noopener">Apple Music</a><a href="https://open.spotify.com/track/4t8VfFQ7zuMrlMQuCcJmlx" target="_blank" rel="noopener">Spotify</a><a href="https://bobbradshawmusic.bandcamp.com/track/the-start-of-nothin" target="_blank" rel="noopener">Bandcamp</a><a href="https://www.youtube.com/watch?v=jtTZB_B01Ig" target="_blank" rel="noopener">Video</a></p>
       </li>
     </ol>
   </section>
-  <section class="year" aria-labelledby="y2013">
-    <h2 class="year-label" id="y2013">2013</h2>
+  <section class="year" id="y2013" aria-labelledby="y2013-h">
+    <h2 class="year-label" id="y2013-h">2013</h2>
     <ol class="credits">
       <li class="credit" id="credit-jean-baptiste">
-        <p class="when"><time datetime="2013-01">Jan 2013</time><span>Album</span></p>
-        <div>
-          <h3>Jean-Baptiste</h3>
-          <p class="artist">Webb Sandquist &amp; Jordan Alegant</p>
-          <dl class="roles">
-            <dt>Wrote</dt><dd>“Sad Man”, with Webb Sandquist</dd>
-            <dt>Played</dt><dd>Bass, harmony vocals, lead vocal on “Sad Man”</dd>
-          </dl>
-          <p class="listen"><a href="https://music.apple.com/us/album/jean-baptiste/593737039" target="_blank" rel="noopener">Apple Music</a><a href="https://open.spotify.com/album/5CkwReJnOqNtNzJhRWw6lh" target="_blank" rel="noopener">Spotify</a><a href="https://www.youtube.com/playlist?list=OLAK5uy_kDrMicXDxrhrGIn6iOnCU2FCIt0-EZR-4" target="_blank" rel="noopener">YouTube</a></p>
-        </div>
+        <p class="when"><time datetime="2013-01">Jan</time><span>Album</span></p>
+        <h3 class="what"><cite>Jean-Baptiste</cite> <span class="artist">Webb Sandquist &amp; Jordan Alegant</span></h3>
+        <dl class="roles">
+          <div><dt>Wrote</dt><dd>“Sad Man”, with Webb Sandquist</dd></div>
+          <div><dt>Played</dt><dd>Bass, harmony vocals, lead vocal on “Sad Man”</dd></div>
+        </dl>
+        <p class="listen"><a href="https://music.apple.com/us/album/jean-baptiste/593737039" target="_blank" rel="noopener">Apple Music</a><a href="https://open.spotify.com/album/5CkwReJnOqNtNzJhRWw6lh" target="_blank" rel="noopener">Spotify</a><a href="https://www.youtube.com/playlist?list=OLAK5uy_kDrMicXDxrhrGIn6iOnCU2FCIt0-EZR-4" target="_blank" rel="noopener">YouTube</a></p>
       </li>
     </ol>
   </section>
-  <section class="year" aria-labelledby="y2012">
-    <h2 class="year-label" id="y2012">2012</h2>
+  <section class="year" id="y2012" aria-labelledby="y2012-h">
+    <h2 class="year-label" id="y2012-h">2012</h2>
     <ol class="credits">
       <li class="credit" id="credit-anchor-home">
-        <p class="when"><time datetime="2012-02">Feb 2012</time><span>Album</span></p>
-        <div>
-          <h3>Anchor Home</h3>
-          <p class="artist">The Day’s Weight</p>
-          <dl class="roles">
-            <dt>Played</dt><dd>Bass</dd>
-          </dl>
-          <p class="listen"><a href="https://thedaysweight.bandcamp.com/album/anchor-home" target="_blank" rel="noopener">Bandcamp</a><a href="https://music.apple.com/us/album/anchor-home/492465685" target="_blank" rel="noopener">Apple Music</a></p>
-        </div>
+        <p class="when"><time datetime="2012-02">Feb</time><span>Album</span></p>
+        <h3 class="what"><cite>Anchor Home</cite> <span class="artist">The Day’s Weight</span></h3>
+        <dl class="roles">
+          <div><dt>Played</dt><dd>Bass</dd></div>
+        </dl>
+        <p class="listen"><a href="https://thedaysweight.bandcamp.com/album/anchor-home" target="_blank" rel="noopener">Bandcamp</a><a href="https://music.apple.com/us/album/anchor-home/492465685" target="_blank" rel="noopener">Apple Music</a></p>
       </li>
     </ol>
   </section>
-  <section class="year" aria-labelledby="y2011">
-    <h2 class="year-label" id="y2011">2011</h2>
+  <section class="year" id="y2011" aria-labelledby="y2011-h">
+    <h2 class="year-label" id="y2011-h">2011</h2>
     <ol class="credits">
       <li class="credit" id="credit-ghosts">
-        <p class="when"><time datetime="2011-12">Dec 2011</time><span>Song</span></p>
-        <div>
-          <h3>Ghosts</h3>
-          <p class="artist">Kate Steinberg</p>
-          <dl class="roles">
-            <dt>Played</dt><dd>Bass</dd>
-          </dl>
-          <p class="listen"><a href="https://soundcloud.com/katesteinbergmusic/ghosts-final" target="_blank" rel="noopener">SoundCloud</a></p>
-        </div>
+        <p class="when"><time datetime="2011-12">Dec</time><span>Song</span></p>
+        <h3 class="what"><cite>Ghosts</cite> <span class="artist">Kate Steinberg</span></h3>
+        <dl class="roles">
+          <div><dt>Played</dt><dd>Bass</dd></div>
+        </dl>
+        <p class="listen"><a href="https://soundcloud.com/katesteinbergmusic/ghosts-final" target="_blank" rel="noopener">SoundCloud</a></p>
       </li>
       <li class="credit" id="credit-vanishing-acts">
-        <p class="when"><time datetime="2011-04">Apr 2011</time><span>EP</span></p>
-        <div>
-          <h3>Vanishing Acts</h3>
-          <p class="artist">Lee Moretti · reissued 2021</p>
-          <dl class="roles">
-            <dt>Played</dt><dd>Bass</dd>
-          </dl>
-          <p class="listen"><a href="https://leemoretti.bandcamp.com/album/vanishing-acts" target="_blank" rel="noopener">Bandcamp</a><a href="https://music.apple.com/us/album/vanishing-act-feat-the-furies-ep/1544173879" target="_blank" rel="noopener">Apple Music</a><a href="https://open.spotify.com/album/3JzBGQ083UdReb8czr3pCf" target="_blank" rel="noopener">Spotify</a></p>
-        </div>
+        <p class="when"><time datetime="2011-04">Apr</time><span>EP</span></p>
+        <h3 class="what"><cite>Vanishing Acts</cite> <span class="artist">Lee Moretti · reissued 2021</span></h3>
+        <dl class="roles">
+          <div><dt>Played</dt><dd>Bass</dd></div>
+        </dl>
+        <p class="listen"><a href="https://leemoretti.bandcamp.com/album/vanishing-acts" target="_blank" rel="noopener">Bandcamp</a><a href="https://music.apple.com/us/album/vanishing-act-feat-the-furies-ep/1544173879" target="_blank" rel="noopener">Apple Music</a><a href="https://open.spotify.com/album/3JzBGQ083UdReb8czr3pCf" target="_blank" rel="noopener">Spotify</a></p>
       </li>
     </ol>
   </section>
-  <section class="year" aria-labelledby="y2010">
-    <h2 class="year-label" id="y2010">2010</h2>
+  <section class="year" id="y2010" aria-labelledby="y2010-h">
+    <h2 class="year-label" id="y2010-h">2010</h2>
     <ol class="credits">
       <li class="credit" id="credit-square-chickens">
-        <p class="when"><time datetime="2010-08">Aug 2010</time><span>Short film</span></p>
-        <div>
-          <h3>Square Chickens</h3>
-          <p class="artist">Monica Garrison · a stop-motion public service announcement</p>
-          <dl class="roles">
-            <dt>Made</dt><dd>Music and sound design</dd>
-          </dl>
-          <p class="listen"><a href="https://vimeo.com/13926502" target="_blank" rel="noopener">Vimeo</a></p>
-        </div>
+        <p class="when"><time datetime="2010-08">Aug</time><span>Short film</span></p>
+        <h3 class="what"><cite>Square Chickens</cite> <span class="artist">Monica Garrison · a stop-motion public service announcement</span></h3>
+        <dl class="roles">
+          <div><dt>Made</dt><dd>Music and sound design</dd></div>
+        </dl>
+        <p class="listen"><a href="https://vimeo.com/13926502" target="_blank" rel="noopener">Vimeo</a></p>
       </li>
       <li class="credit" id="credit-glass-ocean">
-        <p class="when"><time datetime="2010-08">Aug 2010</time><span>Album</span></p>
-        <div>
-          <h3>The Glass Ocean</h3>
-          <p class="artist">Conor Mulroy · featuring Ches Smith and Jordan Alegant</p>
-          <dl class="roles">
-            <dt>Played</dt><dd>Bass</dd>
-          </dl>
-          <p class="listen"><a href="https://music.apple.com/us/album/the-glass-ocean-feat-ches-smith-jordan-alegant/987846053" target="_blank" rel="noopener">Apple Music</a><a href="https://open.spotify.com/album/1zGLGmbnS4Pz8uBY1QOHeJ" target="_blank" rel="noopener">Spotify</a><a href="https://www.youtube.com/playlist?list=OLAK5uy_lP1C-h2HoFYnczEgiqUxRyLMTQTrYwWvk" target="_blank" rel="noopener">YouTube</a></p>
-        </div>
+        <p class="when"><time datetime="2010-08">Aug</time><span>Album</span></p>
+        <h3 class="what"><cite>The Glass Ocean</cite> <span class="artist">Conor Mulroy · featuring Ches Smith and Jordan Alegant</span></h3>
+        <dl class="roles">
+          <div><dt>Played</dt><dd>Bass</dd></div>
+        </dl>
+        <p class="listen"><a href="https://music.apple.com/us/album/the-glass-ocean-feat-ches-smith-jordan-alegant/987846053" target="_blank" rel="noopener">Apple Music</a><a href="https://open.spotify.com/album/1zGLGmbnS4Pz8uBY1QOHeJ" target="_blank" rel="noopener">Spotify</a><a href="https://www.youtube.com/playlist?list=OLAK5uy_lP1C-h2HoFYnczEgiqUxRyLMTQTrYwWvk" target="_blank" rel="noopener">YouTube</a></p>
       </li>
       <li class="credit" id="credit-refresh">
-        <p class="when"><time datetime="2010-01">Jan 2010</time><span>Album</span></p>
-        <div>
-          <h3>Refresh</h3>
-          <p class="artist">Stoddard Blackall</p>
-          <dl class="roles">
-            <dt>Played</dt><dd>Bass on “Avery” and “Refresh”</dd>
-          </dl>
-          <p class="listen"><a href="https://music.apple.com/us/album/refresh/1451764651" target="_blank" rel="noopener">Apple Music</a><a href="https://open.spotify.com/album/5lGp5j7NoYdCUIhXj5Nkb8" target="_blank" rel="noopener">Spotify</a><a href="https://www.youtube.com/watch?v=Ox8Npyzpnbw" target="_blank" rel="noopener">YouTube</a></p>
-        </div>
+        <p class="when"><time datetime="2010-01">Jan</time><span>Album</span></p>
+        <h3 class="what"><cite>Refresh</cite> <span class="artist">Stoddard Blackall</span></h3>
+        <dl class="roles">
+          <div><dt>Played</dt><dd>Bass on “Avery” and “Refresh”</dd></div>
+        </dl>
+        <p class="listen"><a href="https://music.apple.com/us/album/refresh/1451764651" target="_blank" rel="noopener">Apple Music</a><a href="https://open.spotify.com/album/5lGp5j7NoYdCUIhXj5Nkb8" target="_blank" rel="noopener">Spotify</a><a href="https://www.youtube.com/watch?v=Ox8Npyzpnbw" target="_blank" rel="noopener">YouTube</a></p>
       </li>
     </ol>
   </section>
-  <section class="year" aria-labelledby="y2009">
-    <h2 class="year-label" id="y2009">2009</h2>
+  <section class="year" id="y2009" aria-labelledby="y2009-h">
+    <h2 class="year-label" id="y2009-h">2009</h2>
     <ol class="credits">
       <li class="credit" id="credit-anyway">
-        <p class="when"><time datetime="2009-12">Dec 2009</time><span>EP</span></p>
-        <div>
-          <h3>Anyway</h3>
-          <p class="artist">Brittney Wells</p>
-          <dl class="roles">
-            <dt>Played</dt><dd>Bass</dd>
-          </dl>
-          <p class="listen"><a href="https://brittneywells.bandcamp.com/album/anyway" target="_blank" rel="noopener">Bandcamp</a><a href="https://music.apple.com/us/album/anyway/369008578" target="_blank" rel="noopener">Apple Music</a><a href="https://open.spotify.com/album/35YQgMarMQfnrUEPhJaEC4" target="_blank" rel="noopener">Spotify</a></p>
-        </div>
+        <p class="when"><time datetime="2009-12">Dec</time><span>EP</span></p>
+        <h3 class="what"><cite>Anyway</cite> <span class="artist">Brittney Wells</span></h3>
+        <dl class="roles">
+          <div><dt>Played</dt><dd>Bass</dd></div>
+        </dl>
+        <p class="listen"><a href="https://brittneywells.bandcamp.com/album/anyway" target="_blank" rel="noopener">Bandcamp</a><a href="https://music.apple.com/us/album/anyway/369008578" target="_blank" rel="noopener">Apple Music</a><a href="https://open.spotify.com/album/35YQgMarMQfnrUEPhJaEC4" target="_blank" rel="noopener">Spotify</a></p>
       </li>
       <li class="credit" id="credit-stacking-doll">
-        <p class="when"><time datetime="2009-11">Nov 2009</time><span>EP</span></p>
-        <div>
-          <h3>Stacking Doll</h3>
-          <p class="artist">Emily Peal</p>
-          <dl class="roles">
-            <dt>Played</dt><dd>Upright bass on “Stacking Doll” and “Ninotchka”, electric bass on the rest</dd>
-          </dl>
-          <p class="listen"><a href="https://emilypeal.bandcamp.com/album/stacking-doll" target="_blank" rel="noopener">Bandcamp</a></p>
-        </div>
+        <p class="when"><time datetime="2009-11">Nov</time><span>EP</span></p>
+        <h3 class="what"><cite>Stacking Doll</cite> <span class="artist">Emily Peal</span></h3>
+        <dl class="roles">
+          <div><dt>Played</dt><dd>Upright bass on “Stacking Doll” and “Ninotchka”, electric bass on the rest</dd></div>
+        </dl>
+        <p class="listen"><a href="https://emilypeal.bandcamp.com/album/stacking-doll" target="_blank" rel="noopener">Bandcamp</a></p>
       </li>
     </ol>
   </section>
@@ -495,6 +471,122 @@ document.getElementById('themeToggle').addEventListener('click',function(){
   var d=document.documentElement,t=d.getAttribute('data-theme')==='dark'?'light':'dark';
   d.setAttribute('data-theme',t);try{localStorage.setItem('ja-theme-choice',t)}catch(e){}
 });
+</script>
+<script>
+// The timeline strip. Everything it shows is read from the list below (each
+// release's <time datetime>, title and artist), so adding a credit to the list
+// adds its branch here too. It counts releases, not calendar time: each release
+// gets an equal slot, oldest on the left, and a year takes as much of the line
+// as it has releases. Without this script the list works the same.
+(function(){
+  var items=[].slice.call(document.querySelectorAll('.credit'));
+  var first=document.querySelector('.year');
+  if(!items.length||!first)return;
+  var MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  var data=[];
+  items.forEach(function(li){
+    var tm=li.querySelector('time'),ct=li.querySelector('cite'),ar=li.querySelector('.artist');
+    if(!tm||!ct)return;
+    var t=tm.getAttribute('datetime')||'',y=+t.slice(0,4),m=t.length>4?+t.slice(5,7):0;
+    if(!y)return;
+    data.push({li:li,y:y,m:m,title:ct.textContent,artist:ar?ar.textContent.split(' · ')[0]:'',when:(m?MON[m-1]+' ':'')+y});
+  });
+  if(!data.length)return;
+  // Oldest first along the line; the list itself is newest first.
+  data.sort(function(a,b){return a.y-b.y||(a.m||6.5)-(b.m||6.5)});
+  var n=data.length,groups=[];
+  data.forEach(function(d,i){
+    d.i=i;var g=groups[groups.length-1];
+    if(!g||g.y!==d.y)groups.push(g={y:d.y,from:i,to:i});else g.to=i;
+  });
+
+  var nav=document.createElement('nav');nav.className='timeline';
+  nav.setAttribute('aria-label','Years');
+  var track=document.createElement('div');track.className='tl-track';nav.appendChild(track);
+  var line=document.createElement('div');line.className='tl-line';track.appendChild(line);
+  groups.forEach(function(g,k){
+    if(k){var tick=document.createElement('div');tick.className='tl-tick';tick.style.left=(g.from/n*100)+'%';track.appendChild(tick)}
+    var lab=document.createElement('a');lab.className='tl-year';lab.href='#y'+g.y;
+    lab.style.left=((g.from+g.to+1)/2/n*100)+'%';track.appendChild(lab);g.lab=lab;
+  });
+  var now=document.createElement('div');now.className='tl-now';track.appendChild(now);
+  var tip=document.createElement('div');tip.className='tl-tip';tip.setAttribute('aria-hidden','true');track.appendChild(tip);
+  // Branches: decorative for screen readers and the keyboard, which have the
+  // list itself; for the mouse, each one names its release and jumps to it.
+  data.forEach(function(d){
+    var b=document.createElement('a');b.className='tl-dot';b.href='#'+d.li.id;
+    b.tabIndex=-1;b.setAttribute('aria-hidden','true');
+    b.addEventListener('pointerenter',function(){showTip(d)});
+    b.addEventListener('pointerleave',hideTip);
+    b.addEventListener('click',function(){hideTip();moveTo(d)});
+    track.appendChild(b);d.dot=b;
+  });
+  first.parentNode.insertBefore(nav,first);
+
+  function showTip(d){
+    tip.textContent='';var t=document.createElement('b');t.textContent=d.title;var s=document.createElement('span');s.textContent=(d.artist?d.artist+' · ':'')+d.when;
+    tip.appendChild(t);tip.appendChild(s);
+    tip.style.left=d.x+'px';tip.classList.add('on');
+    var r=tip.getBoundingClientRect(),tr=track.getBoundingClientRect();
+    var shift=r.right>tr.right+6?tr.right+6-r.right:(r.left<tr.left-6?tr.left-6-r.left:0);
+    if(shift)tip.style.left=(d.x+shift)+'px';
+  }
+  function hideTip(){tip.classList.remove('on')}
+
+  // Lay out in pixels. Branches alternate between two heights so neighbours
+  // never touch, even on a phone; year labels shorten on narrow screens and any
+  // that would touch the one before are skipped.
+  function layout(){
+    var w=track.clientWidth,slot=w/n,narrow=w/groups.length<40,prev=-1e9;
+    var base=track.clientHeight-24-1;
+    // Right to left, so the newest year always keeps its label.
+    prev=1e9;
+    groups.slice().reverse().forEach(function(g){
+      var l=g.lab;l.textContent=narrow?'’'+String(g.y).slice(2):g.y;l.style.display='';
+      if(narrow)l.setAttribute('aria-label',String(g.y));else l.removeAttribute('aria-label');
+      var x=parseFloat(l.style.left)/100*w,half=l.offsetWidth/2+4;
+      if(x+half>prev)l.style.display='none';else prev=x-half;
+    });
+    data.forEach(function(d){
+      var lift=slot<16?(d.i%2?14:6):10;
+      d.x=(d.i+0.5)*slot;d.top=base-lift-4.5;
+      d.dot.style.left=d.x+'px';d.dot.style.top=d.top+'px';d.dot.style.setProperty('--stem',(lift-4.5)+'px');
+    });
+    // What sticks above the list, so year headings and linked rows land below it.
+    var root=document.documentElement.style,bar=document.querySelector('body>nav');
+    if(bar)root.setProperty('--nav-h',bar.offsetHeight+'px');
+    root.setProperty('--tl-h',getComputedStyle(nav).position==='sticky'?nav.offsetHeight+'px':'0px');
+    if(current)moveTo(current);
+  }
+
+  // A marker that follows your place in the list: the release at the top of
+  // the list, just under whatever is pinned above it; the oldest one once
+  // you reach the bottom of the page.
+  var current=null,byLi=new Map();data.forEach(function(d){byLi.set(d.li,d)});
+  function moveTo(d){
+    if(!d||!d.dot)return;
+    if(current&&current!==d)current.dot.classList.remove('is-current');
+    current=d;now.style.left=d.x+'px';d.dot.classList.add('is-current');
+  }
+  function follow(){
+    var limit=parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)||0,pick=items[0];
+    if(innerHeight+scrollY>=document.documentElement.scrollHeight-2)pick=items[items.length-1];
+    else for(var i=0;i<items.length;i++){if(items[i].getBoundingClientRect().top<=limit+12)pick=items[i];else break}
+    moveTo(byLi.get(pick));
+  }
+  var ticking=0;
+  window.addEventListener('scroll',function(){if(!ticking){ticking=setTimeout(function(){ticking=0;follow()},60)}},{passive:true});
+  layout();follow();
+  // A link to one release (/credits/#credit-…) lands before the strip exists;
+  // land it again now that the strip's height is known, unless the visitor
+  // has already scrolled.
+  var target=location.hash&&document.getElementById(location.hash.slice(1));
+  function reland(){if(target)target.scrollIntoView({block:'start',behavior:'instant'})}
+  ['wheel','touchstart','keydown','pointerdown'].forEach(function(t){addEventListener(t,function(){target=null},{once:true,passive:true})});
+  reland();
+  var raf=0;window.addEventListener('resize',function(){cancelAnimationFrame(raf);raf=requestAnimationFrame(layout)});
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){layout();reland()});
+})();
 </script>
 </body>
 </html>
