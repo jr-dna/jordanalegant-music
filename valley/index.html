@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script>
+// The theme chosen on the main site, else the OS setting, before first paint.
+(function(d){var t=null;try{t=localStorage.getItem('ja-theme-choice')}catch(e){}
+if(t!=='light'&&t!=='dark')t=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
+d.setAttribute('data-theme',t)})(document.documentElement);
+</script>
+<title>VALLEY — Jordan Alegant</title>
+<meta name="description" content="VALLEY is a family of music apps and audio plugins by Jordan Alegant.">
+<meta name="author" content="Jordan Alegant">
+<link rel="canonical" href="https://jordanalegant.music/valley/">
+<meta name="theme-color" content="#FAF7F2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#141418" media="(prefers-color-scheme: dark)">
+<meta property="og:title" content="VALLEY — Jordan Alegant">
+<meta property="og:description" content="VALLEY is a family of music apps and audio plugins by Jordan Alegant.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jordanalegant.music/valley/">
+<meta property="og:image" content="https://jordanalegant.music/og-image.jpg">
+<meta property="og:image:alt" content="Jordan Alegant seated with his cello">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=DM+Sans:wght@300;400;500&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+/* Self-contained, like 404.html and /credits/: the same two palettes as index.html
+   (keep them in step), and only what the VALLEY pages need. */
+[data-theme="light"]{--bg:#FAF7F2;--bg-card:#FFFFFF;--text-primary:#2C2420;--text-secondary:#6B5E54;--accent:#B8612A;--accent-text:#9A4F1F;--accent-glow:rgba(184,97,42,0.08);--border:#E2DCD4;--border-light:#ECE8E1;--nav-bg:rgba(250,247,242,0.92);--foot-bg:#2C2420;--foot-text:#9C8E82;color-scheme:light}
+[data-theme="dark"]{--bg:#141418;--bg-card:#1C1C24;--text-primary:#E8E4DE;--text-secondary:#9A958D;--accent:#C4956A;--accent-text:#C4956A;--accent-glow:rgba(196,149,106,0.08);--border:rgba(232,228,222,0.08);--border-light:rgba(232,228,222,0.05);--nav-bg:rgba(20,20,24,0.92);--foot-bg:#0E0E12;--foot-text:#8A857D;color-scheme:dark}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text-primary);line-height:1.65;-webkit-font-smoothing:antialiased;min-height:100vh;display:flex;flex-direction:column}
+a{color:inherit}
+a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
+nav{position:sticky;top:0;z-index:10;background:var(--nav-bg);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-bottom:1px solid var(--border-light)}
+.nav-inner{max-width:880px;margin:0 auto;padding:18px 28px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.nav-logo{font-family:'Cormorant Garamond',serif;font-size:1.35rem;font-weight:500;text-decoration:none;letter-spacing:-0.01em}
+.nav-logo span{color:var(--accent);font-weight:600}
+.nav-right{display:flex;align-items:center;gap:18px}
+.back{font-size:0.85rem;color:var(--text-secondary);text-decoration:none}
+.back:hover{color:var(--accent-text)}
+.theme{width:34px;height:34px;border-radius:50%;border:1px solid var(--border);background:none;color:var(--text-secondary);cursor:pointer;display:flex;align-items:center;justify-content:center}
+.theme:hover{border-color:var(--accent);color:var(--accent-text)}
+.theme svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round}
+[data-theme="light"] .sun,[data-theme="dark"] .moon{display:none}
+main{flex:1;max-width:880px;width:100%;margin:0 auto;padding:72px 28px 96px}
+.section-label{font-family:'JetBrains Mono',monospace;font-size:0.68rem;color:var(--accent-text);letter-spacing:0.2em;text-transform:uppercase;margin-bottom:16px}
+h1{font-family:'Cormorant Garamond',serif;font-size:clamp(2rem,4vw,3rem);font-weight:300;line-height:1.2;letter-spacing:-0.01em;margin-bottom:20px}
+.desc{font-size:1.02rem;color:var(--text-secondary);max-width:600px;line-height:1.7;font-weight:300;margin-bottom:56px}
+footer{background:var(--foot-bg);padding:24px 40px;text-align:center}
+footer p{font-family:'JetBrains Mono',monospace;font-size:0.65rem;color:var(--foot-text);letter-spacing:0.08em}
+html{scroll-padding-top:96px}
+main{padding-bottom:88px}
+h2{font-family:'Cormorant Garamond',serif;font-weight:400;font-size:1.6rem;line-height:1.25;letter-spacing:-0.01em}
+.desc{margin-bottom:44px}
+.prose{max-width:620px;font-size:1rem;line-height:1.75;font-weight:300}
+.prose p+p{margin-top:16px}
+.prose a,.links a,.app a.inline{color:var(--accent-text);text-decoration:underline;text-decoration-color:var(--border);text-underline-offset:3px}
+.prose a:hover,.links a:hover{text-decoration-color:var(--accent)}
+.updated{font-size:0.88rem;color:var(--text-secondary);font-weight:300;margin:-6px 0 28px}
+/* The app card: the same card as the Build section on the main page. */
+.app{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:28px 30px;max-width:620px}
+.app h2{margin-bottom:8px}
+.app p{color:var(--text-secondary);font-size:0.95rem;line-height:1.65;font-weight:300}
+.app .tagline{color:var(--text-primary);font-size:1.02rem;margin-bottom:6px}
+.app-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;margin-top:22px}
+.tags{display:flex;flex-wrap:wrap;gap:8px}
+.tag{font-family:'JetBrains Mono',monospace;font-size:0.62rem;letter-spacing:0.06em;padding:4px 10px;border-radius:12px;background:var(--accent-glow);color:var(--accent-text)}
+.store{font-size:0.85rem}
+.store .soon{font-family:'JetBrains Mono',monospace;font-size:0.66rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--text-secondary)}
+/* Filled like the main site's buttons: --accent-fill reads at 4.5:1 where --accent doesn't. */
+[data-theme="light"]{--accent-fill:#9A4F1F;--accent-fill-hover:#7F4018}
+[data-theme="dark"]{--accent-fill:#C4956A;--accent-fill-hover:#D4A87A}
+.store a{display:inline-block;padding:9px 18px;border-radius:999px;background:var(--accent-fill);color:var(--bg);text-decoration:none;font-weight:500}
+.store a:hover{background:var(--accent-fill-hover)}
+.help{margin-top:44px;max-width:620px}
+.help p{font-size:1rem;font-weight:300}
+.help .email{color:var(--accent-text);text-decoration:underline;text-decoration-color:var(--border);text-underline-offset:3px}
+.links{list-style:none;display:flex;flex-wrap:wrap;gap:6px 28px;margin-top:28px;padding-top:22px;border-top:1px solid var(--border-light);max-width:620px;font-size:0.92rem}
+/* Licences: each component's notice in full, folded so the list stays short. */
+.lib{border-top:1px solid var(--border-light);padding:18px 0}
+.lib:last-child{border-bottom:1px solid var(--border-light)}
+.lib h2{font-family:'Cormorant Garamond',serif;font-weight:500;font-size:1.25rem;line-height:1.3}
+.lib .meta{font-size:0.86rem;color:var(--text-secondary);font-weight:300;margin-top:2px}
+.lib .meta a{color:inherit;text-underline-offset:3px;text-decoration-color:var(--border)}
+.lib .ack{margin-top:10px;font-size:0.92rem}
+details{margin-top:10px}
+summary{cursor:pointer;font-family:'JetBrains Mono',monospace;font-size:0.66rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--accent-text);width:max-content}
+summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
+pre{margin-top:12px;padding:16px 18px;background:var(--bg-card);border:1px solid var(--border);border-radius:8px;font-family:'JetBrains Mono',monospace;font-size:0.7rem;line-height:1.6;color:var(--text-primary);white-space:pre-wrap;overflow-wrap:anywhere}
+.juce{margin-bottom:36px}
+@media (max-width:640px){.app{padding:22px 20px}}
+</style>
+</head>
+<body>
+<nav>
+  <div class="nav-inner">
+    <a href="/" class="nav-logo">Jordan <span>Alegant</span></a>
+    <div class="nav-right">
+      <a href="/#build" class="back">← Back to the site</a>
+      <button class="theme" id="themeToggle" type="button" aria-label="Switch between light and dark">
+        <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+        <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<main>
+  <p class="section-label">VALLEY</p>
+  <h1>Music apps and audio plugins</h1>
+  <p class="desc">VALLEY is a family of music apps and audio plugins by Jordan Alegant.</p>
+
+  <!-- One .app card per VALLEY app, newest first. -->
+  <article class="app" id="cistern">
+    <h2>VALLEY Cistern</h2>
+    <p class="tagline">A reverb shaped by the walls of a water tank you draw.</p>
+    <p>For iPhone and iPad, as an app and an Audio Unit plugin.</p>
+    <div class="app-foot">
+      <div class="tags"><span class="tag">iPhone</span><span class="tag">iPad</span><span class="tag">Audio Unit</span></div>
+      <!-- APP STORE: when Cistern is live, replace the span with
+           <a href="https://apps.apple.com/app/id0000000000">View on the App Store</a> -->
+      <p class="store"><span class="soon">Coming soon to the App Store</span></p>
+    </div>
+  </article>
+
+  <section class="help">
+    <p>Help and feedback: <a class="email" href="#">support<span>@</span>jordanalegant.music</a></p>
+  </section>
+
+  <ul class="links">
+    <li><a href="/valley/privacy/">Privacy policy</a></li>
+    <li><a href="/valley/licences/">Open-source licences</a></li>
+  </ul>
+</main>
+
+<footer><p>&copy; 2026 Jordan Alegant. Built by hand.</p></footer>
+
+<script>
+// The same saved choice as the main site, so the two pages always agree.
+document.getElementById('themeToggle').addEventListener('click',function(){
+  var d=document.documentElement,t=d.getAttribute('data-theme')==='dark'?'light':'dark';
+  d.setAttribute('data-theme',t);try{localStorage.setItem('ja-theme-choice',t)}catch(e){}
+});
+</script>
+<script>
+// Assembled here rather than written in the page, so nothing rewrites the address.
+(function(){var a='mai'+'lto:'+'sup'+'port'+'@jordan'+'alegant.music';
+document.querySelectorAll('.email').forEach(function(e){e.setAttribute('href',a)})})();
+</script>
+</body>
+</html>
