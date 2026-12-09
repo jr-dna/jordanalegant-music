@@ -64,7 +64,24 @@ d.setAttribute('data-theme',t)})(document.documentElement);
       "byArtist": { "@type": "MusicGroup", "name": "Mason Mitchell" },
       "inAlbum": { "@type": "MusicAlbum", "name": "Second First Love", "albumReleaseType": "https://schema.org/EPRelease" },
       "contributor": { "@type": "Role", "contributor": { "@id": "https://jordanalegant.music/#jordan" }, "roleName": ["Producer", "Arranger", "Recording engineer", "Guitars", "Bass"] },
-      "sameAs": ["https://music.apple.com/us/album/second-first-love/1833182398?i=1833182400", "https://open.spotify.com/track/2G0qQ80wCDgGmbDVkE9CBo", "https://youtu.be/cVGeYyKJ3KA"] }
+      "sameAs": ["https://music.apple.com/us/album/second-first-love/1833182398?i=1833182400", "https://open.spotify.com/track/2G0qQ80wCDgGmbDVkE9CBo", "https://youtu.be/cVGeYyKJ3KA"] },
+    { "@type": "MusicRecording", "@id": "https://jordanalegant.music/credits/#credit-start-of-nothin", "name": "The Start of Nothin'", "datePublished": "2015-10-12",
+      "byArtist": { "@type": "MusicGroup", "name": "Bob Bradshaw" },
+      "inAlbum": { "@type": "MusicAlbum", "name": "Whatever You Wanted" },
+      "contributor": { "@type": "Role", "contributor": { "@id": "https://jordanalegant.music/#jordan" }, "roleName": ["Songwriter", "Bass"] },
+      "sameAs": ["https://music.apple.com/us/album/the-start-of-nothin/1038907911?i=1038907914", "https://open.spotify.com/track/4t8VfFQ7zuMrlMQuCcJmlx", "https://bobbradshawmusic.bandcamp.com/track/the-start-of-nothin", "https://www.youtube.com/watch?v=jtTZB_B01Ig"] },
+    { "@type": "MusicAlbum", "@id": "https://jordanalegant.music/credits/#credit-jean-baptiste", "name": "Jean-Baptiste", "datePublished": "2013-01-11",
+      "byArtist": { "@type": "MusicGroup", "name": "Webb Sandquist & Jordan Alegant" },
+      "contributor": { "@type": "Role", "contributor": { "@id": "https://jordanalegant.music/#jordan" }, "roleName": ["Bass", "Harmony vocals", "Lead vocal (Sad Man)", "Songwriter (Sad Man)"] },
+      "sameAs": ["https://music.apple.com/us/album/jean-baptiste/593737039", "https://open.spotify.com/album/5CkwReJnOqNtNzJhRWw6lh", "https://www.youtube.com/playlist?list=OLAK5uy_kDrMicXDxrhrGIn6iOnCU2FCIt0-EZR-4"] },
+    { "@type": "MusicAlbum", "@id": "https://jordanalegant.music/credits/#credit-vanishing-acts", "name": "Vanishing Acts", "datePublished": "2011-04-09", "albumReleaseType": "https://schema.org/EPRelease",
+      "byArtist": { "@type": "MusicGroup", "name": "Lee Moretti" },
+      "contributor": { "@type": "Role", "contributor": { "@id": "https://jordanalegant.music/#jordan" }, "roleName": ["Bass"] },
+      "sameAs": ["https://leemoretti.bandcamp.com/album/vanishing-acts", "https://music.apple.com/us/album/vanishing-act-feat-the-furies-ep/1544173879", "https://open.spotify.com/album/3JzBGQ083UdReb8czr3pCf"] },
+    { "@type": "MusicAlbum", "@id": "https://jordanalegant.music/credits/#credit-glass-ocean", "name": "The Glass Ocean", "datePublished": "2010-08-01",
+      "byArtist": { "@type": "MusicGroup", "name": "Conor Mulroy" },
+      "contributor": { "@type": "Role", "contributor": { "@id": "https://jordanalegant.music/#jordan" }, "roleName": ["Bass"] },
+      "sameAs": ["https://music.apple.com/us/album/the-glass-ocean-feat-ches-smith-jordan-alegant/987846053", "https://open.spotify.com/album/1zGLGmbnS4Pz8uBY1QOHeJ", "https://www.youtube.com/playlist?list=OLAK5uy_lP1C-h2HoFYnczEgiqUxRyLMTQTrYwWvk"] }
   ]
 }
 </script>
@@ -136,11 +153,12 @@ footer p{font-family:'JetBrains Mono',monospace;font-size:0.65rem;color:var(--fo
 <main>
   <p class="section-label">Credits</p>
   <h1>Released work</h1>
-  <p class="desc">Records I've produced, recorded, mixed or played on, and what I did on each. Newest first.</p>
+  <p class="desc">Records I've produced, written, recorded, mixed or played on, and what I did on each. Newest first.</p>
 
   <!-- One <li> per release, newest first by release date. Give each an
        id="credit-{slug}" (its own link) and a matching entry in the structured
-       data above. "Made" is the production side, "Played" is performance. -->
+       data above. "Made" is the production side, "Wrote" is songwriting, "Played" is
+       performance. -->
   <ol class="credits">
     <li class="credit" id="credit-o-holy-night">
       <p class="when"><time datetime="2026-11">Nov 2026</time><span>Single</span></p>
@@ -234,6 +252,52 @@ footer p{font-family:'JetBrains Mono',monospace;font-size:0.65rem;color:var(--fo
           <dt>Played</dt><dd>Guitars, bass</dd>
         </dl>
         <p class="listen"><a href="https://music.apple.com/us/album/second-first-love/1833182398?i=1833182400" target="_blank" rel="noopener">Apple Music</a><a href="https://open.spotify.com/track/2G0qQ80wCDgGmbDVkE9CBo" target="_blank" rel="noopener">Spotify</a><a href="https://youtu.be/cVGeYyKJ3KA" target="_blank" rel="noopener">YouTube</a><a href="/#track-second-first-love">Hear a preview</a></p>
+      </div>
+    </li>
+    <li class="credit" id="credit-start-of-nothin">
+      <p class="when"><time datetime="2015-10">Oct 2015</time><span>Album track</span></p>
+      <div>
+        <h2>The Start of Nothin’</h2>
+        <p class="artist">Bob Bradshaw · from <em>Whatever You Wanted</em></p>
+        <dl class="roles">
+          <dt>Wrote</dt><dd>With Bob Bradshaw</dd>
+          <dt>Played</dt><dd>Bass</dd>
+        </dl>
+        <p class="listen"><a href="https://music.apple.com/us/album/the-start-of-nothin/1038907911?i=1038907914" target="_blank" rel="noopener">Apple Music</a><a href="https://open.spotify.com/track/4t8VfFQ7zuMrlMQuCcJmlx" target="_blank" rel="noopener">Spotify</a><a href="https://bobbradshawmusic.bandcamp.com/track/the-start-of-nothin" target="_blank" rel="noopener">Bandcamp</a><a href="https://www.youtube.com/watch?v=jtTZB_B01Ig" target="_blank" rel="noopener">Video</a></p>
+      </div>
+    </li>
+    <li class="credit" id="credit-jean-baptiste">
+      <p class="when"><time datetime="2013-01">Jan 2013</time><span>Album</span></p>
+      <div>
+        <h2>Jean-Baptiste</h2>
+        <p class="artist">Webb Sandquist &amp; Jordan Alegant</p>
+        <dl class="roles">
+          <dt>Wrote</dt><dd>“Sad Man”, with Webb Sandquist</dd>
+          <dt>Played</dt><dd>Bass, harmony vocals, lead vocal on “Sad Man”</dd>
+        </dl>
+        <p class="listen"><a href="https://music.apple.com/us/album/jean-baptiste/593737039" target="_blank" rel="noopener">Apple Music</a><a href="https://open.spotify.com/album/5CkwReJnOqNtNzJhRWw6lh" target="_blank" rel="noopener">Spotify</a><a href="https://www.youtube.com/playlist?list=OLAK5uy_kDrMicXDxrhrGIn6iOnCU2FCIt0-EZR-4" target="_blank" rel="noopener">YouTube</a></p>
+      </div>
+    </li>
+    <li class="credit" id="credit-vanishing-acts">
+      <p class="when"><time datetime="2011-04">Apr 2011</time><span>EP</span></p>
+      <div>
+        <h2>Vanishing Acts</h2>
+        <p class="artist">Lee Moretti · reissued 2021</p>
+        <dl class="roles">
+          <dt>Played</dt><dd>Bass</dd>
+        </dl>
+        <p class="listen"><a href="https://leemoretti.bandcamp.com/album/vanishing-acts" target="_blank" rel="noopener">Bandcamp</a><a href="https://music.apple.com/us/album/vanishing-act-feat-the-furies-ep/1544173879" target="_blank" rel="noopener">Apple Music</a><a href="https://open.spotify.com/album/3JzBGQ083UdReb8czr3pCf" target="_blank" rel="noopener">Spotify</a></p>
+      </div>
+    </li>
+    <li class="credit" id="credit-glass-ocean">
+      <p class="when"><time datetime="2010-08">Aug 2010</time><span>Album</span></p>
+      <div>
+        <h2>The Glass Ocean</h2>
+        <p class="artist">Conor Mulroy · featuring Ches Smith and Jordan Alegant</p>
+        <dl class="roles">
+          <dt>Played</dt><dd>Bass</dd>
+        </dl>
+        <p class="listen"><a href="https://music.apple.com/us/album/the-glass-ocean-feat-ches-smith-jordan-alegant/987846053" target="_blank" rel="noopener">Apple Music</a><a href="https://open.spotify.com/album/1zGLGmbnS4Pz8uBY1QOHeJ" target="_blank" rel="noopener">Spotify</a><a href="https://www.youtube.com/playlist?list=OLAK5uy_lP1C-h2HoFYnczEgiqUxRyLMTQTrYwWvk" target="_blank" rel="noopener">YouTube</a></p>
       </div>
     </li>
   </ol>
