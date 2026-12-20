@@ -217,7 +217,7 @@ nav.scrolled{box-shadow:var(--shadow-sm)}
 .build-acts .share,.build-acts .dl{position:relative;z-index:2;flex:0 0 auto;width:30px;height:30px}
 /* 30px to look at, 44px to hit: they sit on a card that is one big link. */
 .build-acts .share::after,.build-acts .dl::after{content:'';position:absolute;inset:-7px}
-.build-tag{font-family:'JetBrains Mono',monospace;font-size:0.62rem;color:var(--text-tertiary);background:var(--bg-section);padding:4px 10px;border-radius:100px;white-space:nowrap}
+.build-tag{font-family:'JetBrains Mono',monospace;font-size:0.68rem;color:var(--text-tertiary);background:var(--bg-section);padding:4px 8px;border-radius:100px;white-space:nowrap}
 
 /* PLAY - v3 with real tracks */
 .play{background:var(--bg)}
@@ -246,7 +246,7 @@ nav.scrolled{box-shadow:var(--shadow-sm)}
 .play-listen a{color:var(--accent-text);font-weight:500;text-decoration:none}
 .play-listen a:hover{text-decoration:underline}
 .pp-note{font-family:'JetBrains Mono',monospace;font-size:0.6rem;letter-spacing:0.08em;color:var(--text-tertiary);text-transform:uppercase}
-.play-role{font-family:'JetBrains Mono',monospace;font-size:0.62rem;color:var(--accent-text);letter-spacing:0.12em;text-transform:uppercase}
+.play-role{font-family:'JetBrains Mono',monospace;font-size:0.74rem;line-height:1.6;color:var(--accent-text);letter-spacing:0.08em;text-transform:uppercase}
 .play-card h3{font-family:'Cormorant Garamond',serif;font-size:1.5rem;font-weight:500;color:var(--text-primary);line-height:1.25}
 .play-artist{font-size:0.92rem;color:var(--text-secondary);font-weight:300}
 .play-links{display:flex;gap:10px;margin-top:8px;align-items:center}
@@ -291,6 +291,11 @@ nav.scrolled{box-shadow:var(--shadow-sm)}
 
 /* GIG BAR */
 .gig-bar{background:var(--accent-glow);border-bottom:1px solid var(--border-light);padding:14px 40px;text-align:center}
+/* It sits above the hero, clear of the fixed nav. The hero gives back the height, so both still fill
+   one screen; when the bar hides itself or is commented out, the hero goes back to its own size. */
+.gig-bar{margin-top:73px}
+.gig-bar + .hero{min-height:calc(100vh - 73px - 57px);padding-top:72px}
+@media(max-height:53.75em){.gig-bar + .hero .scroll-hint{display:none}}
 .gig-bar-inner{max-width:1200px;margin:0 auto;display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap}
 .gig-bar-label{font-family:'JetBrains Mono',monospace;font-size:0.6rem;font-weight:400;color:var(--accent-text);letter-spacing:0.15em;text-transform:uppercase;flex-shrink:0}
 .gig-bar-text{font-size:0.85rem;color:var(--text-secondary);font-weight:300}
@@ -358,6 +363,8 @@ html.js .play-card.reveal{transition:opacity 0.7s ease,transform 0.7s ease,box-s
   .nav-toggle{display:block;order:1}
   .hero{padding:120px 24px 80px}
   .gig-bar{padding:12px 24px}
+  .gig-bar-label{display:none}
+  .gig-bar + .hero{min-height:calc(100vh - 73px - 70px);padding-top:40px}
   .section{padding:72px 24px}
   .play-card-inner{grid-template-columns:1fr}
   .play-preview{min-height:160px}
@@ -369,7 +376,7 @@ html.js .play-card.reveal{transition:opacity 0.7s ease,transform 0.7s ease,box-s
 }
 /* After the 768px block on purpose: both match on a phone, and at equal
    specificity the later rule wins. It sat above that block once and never applied. */
-@media(max-width:480px){.record-grid{grid-template-columns:1fr}}
+@media(max-width:480px){.record-grid{grid-template-columns:1fr}.hero-actions{gap:12px}.hero-actions .btn{padding-left:24px;padding-right:24px}}
 </style>
 </head>
 <body>
@@ -391,19 +398,6 @@ html.js .play-card.reveal{transition:opacity 0.7s ease,transform 0.7s ease,box-s
 </div></nav>
 
 <main id="main">
-<section class="hero">
-  <div class="hero-content">
-    <span class="hero-label">North Ridgeville, Ohio</span>
-    <h1>Come find<br><em>your sound</em></h1>
-    <p class="hero-sub">Cellist by training. Developer by obsession. Teacher by choice. I run a private studio for cello, guitar, bass, and music technology. I produce, record, and mix with pro-grade gear and a minimal footprint. And I build the web audio tools to make the invisible parts of music visible.</p>
-    <div class="hero-actions">
-      <a href="#teach" class="btn btn-primary">Start Lessons</a>
-      <a href="#build" class="btn btn-secondary">Explore Apps</a>
-    </div>
-  </div>
-  <div class="scroll-hint"><span>Scroll</span><div class="scroll-line"></div></div>
-</section>
-
 <!-- GIG BAR — edit this one line when you have a new gig, or delete the section to hide.
      data-until is the last day it should show (YYYY-MM-DD); after that it hides itself. -->
 <div class="gig-bar" data-until="2027-01-31">
@@ -419,6 +413,19 @@ html.js .play-card.reveal{transition:opacity 0.7s ease,transform 0.7s ease,box-s
     </details>
   </div>
 </div>
+
+<section class="hero">
+  <div class="hero-content">
+    <span class="hero-label">North Ridgeville, Ohio</span>
+    <h1>Come find<br><em>your sound</em></h1>
+    <p class="hero-sub">Cellist by training. Developer by obsession. Teacher by choice. I run a private studio for cello, guitar, bass, and music technology. I produce, record, and mix with pro-grade gear and a minimal footprint. And I build the web audio tools to make the invisible parts of music visible.</p>
+    <div class="hero-actions">
+      <a href="#teach" class="btn btn-primary">Start Lessons</a>
+      <a href="#play" class="btn btn-secondary">Hear My Work</a>
+    </div>
+  </div>
+  <div class="scroll-hint"><span>Scroll</span><div class="scroll-line"></div></div>
+</section>
 
 <section class="teach section" id="teach"><div class="section-inner">
   <div class="reveal">
@@ -446,7 +453,7 @@ html.js .play-card.reveal{transition:opacity 0.7s ease,transform 0.7s ease,box-s
   </div>
   <div class="build-grid reveal">
     <div class="build-card" id="app-marionette">
-      <div class="build-preview"><img src="app-marionette.jpg" width="800" height="519" loading="lazy" decoding="async" alt="Marionette running in ghost mode, twelve sympathetic strings listening to a live mic"></div>
+      <div class="build-preview"><img src="app-marionette.jpg" width="796" height="519" loading="lazy" decoding="async" alt="Marionette running in ghost mode, twelve sympathetic strings listening to a live mic"></div>
       <div class="build-info"><h3><a class="build-link" href="https://clinquant-boba-d62d29.netlify.app/" target="_blank" rel="noopener">Marionette</a></h3><p>A resonance instrument for any sound source. Sympathetic strings vibrate to your voice or instrument through Csound physical modeling. Six modes from clean plucks to ghost reverb.</p><div class="build-foot"><div class="build-tags"><span class="build-tag">Csound 7 WASM</span><span class="build-tag">Physical Modeling</span><span class="build-tag">Instrument</span></div><div class="build-acts"><button class="share" type="button" aria-label="Share Marionette"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg></button></div></div></div>
     </div>
     <div class="build-card" id="app-weathergen">
