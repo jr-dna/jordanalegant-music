@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Try Cistern in your browser</title>
+<meta name="claude:search" content="A playable demo of Cistern, a tank reverb plugin. The person presses Play, drags the walls of a drawn water tank, moves the source and the two pickups, and hears the reverb change as water ripples in the picture. Follows light or dark, with gold accents. Also: reverb simulator, audio plugin demo.">
+<meta name="description" content="Take a one-minute tour of VALLEY Cistern, then drag the walls of a water tank and hear its reverb change, in your browser.">
+<meta name="author" content="Jordan Alegant">
+<link rel="canonical" href="https://jordanalegant.music/valley/cistern/demo/">
+<link rel="icon" href="icon.jpg">
+<link rel="apple-touch-icon" href="icon.jpg">
+<meta property="og:title" content="Try Cistern in your browser">
+<meta property="og:description" content="Take a one-minute tour of VALLEY Cistern, then drag the walls of a water tank and hear its reverb change, in your browser.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jordanalegant.music/valley/cistern/demo/">
+<meta property="og:image" content="https://jordanalegant.music/valley/cistern/demo/tour.jpg">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="demo.css">
+<style>
+:root{--bg:light-dark(#F6F4F1,#111110);--card:light-dark(#fff,#1B1A18);--seg:light-dark(#EEEBE6,#262422);--hair:light-dark(#E4E0D9,#302E2B);--ink:light-dark(#1B1916,#F3F0EB);--soft:light-dark(#5F5A53,#B1ABA2);--gold:light-dark(#866523,#D8B160);--on-gold:light-dark(#fff,#111110);--gold-text:var(--gold);
+--trk:4px;--knob:22px;--rail:var(--seg);--fill:var(--seg);--knob-c:light-dark(#fff,#1B1A18);--knob-b:1.5px solid light-dark(#8d877d,#9a948b)}
+#tank{aspect-ratio:26/19}
+.seg{display:flex;background:var(--seg);border-radius:12px;padding:3px}
+.seg button{flex:1 0 auto;min-height:42px;padding:0 10px;border:0;border-radius:9px;background:none;color:var(--soft);font-size:15px;font-weight:600;white-space:nowrap}
+.seg button[aria-checked=true]{background:light-dark(#fff,#111110);color:var(--ink)}
+.ctl{display:grid;gap:14px;align-content:start}
+.card{background:var(--card);border:1px solid var(--hair);border-radius:12px;padding:16px}
+.ctl h2{font-size:15px;font-weight:600;margin:0 0 12px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.ctl h2 span{color:var(--soft);font-weight:400}
+#reset{border:0;border-radius:999px;background:var(--seg);color:var(--soft);font-size:14px;font-weight:600;min-height:44px;padding:0 16px;margin:-10px -6px -10px 0}
+.shapes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:14px}
+.shapes button{display:grid;justify-items:center;gap:3px;padding:8px 0 7px;border:1px solid transparent;border-radius:10px;background:var(--seg);color:var(--soft);font-size:13px}
+.shapes svg{width:44px;height:28px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round}
+.shapes button[aria-checked=true]{border-color:var(--gold);color:var(--ink)}
+label{display:grid;grid-template-columns:1fr auto;font-size:15px;margin-top:6px}label input{grid-column:1/-1}label output{color:var(--soft)}
+.tick{display:flex;align-items:center;gap:10px;min-height:44px;margin:4px 0 -10px;color:var(--soft)}
+.tick input{appearance:none;-webkit-appearance:none;width:20px;height:20px;margin:0;border:1.5px solid var(--soft);border-radius:5px;flex:none;display:grid;place-items:center}
+.tick input:checked{background:var(--gold);border-color:var(--gold)}
+.tick input:checked::after{content:"";width:10px;height:5px;border:solid var(--on-gold);border-width:0 0 2px 2px;transform:rotate(-45deg) translate(1px,-1px)}
+dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:15px}dt{color:var(--soft)}dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+@media(min-width:900px){#tank{aspect-ratio:auto;height:min(62vh,600px);min-height:420px}.play .cmp{justify-self:end}.play .seg button{padding:0 18px}}
+</style>
+</head>
+<body>
+<div class="brand"><header class="top"><img src="icon.jpg" alt="" width="64" height="64"><div><h1>Cistern</h1><p>Draw a tank. Hear it ring.</p></div><a class="get" href="https://apps.apple.com/app/id6843863534">Get it on the App Store</a></header></div>
+<section class="tour" aria-label="Tour">
+  <h2 class="big">A one-minute tour</h2>
+  <div id="film-box" data-state="paused"><video id="film" src="tour.mp4" poster="tour.jpg" muted playsinline preload="metadata" disablepictureinpicture disableremoteplayback tabindex="-1" aria-label="A recording of Cistern being played with"></video><div id="read" aria-hidden="true"><span id="what"></span><b id="value" style="font-weight:500"></b></div></div>
+  <p id="say" aria-live="polite"></p>
+  <div class="t-bar"><button id="t-play" type="button" data-state="paused"><i></i><span>Play the tour</span></button><div class="seg cmp" id="t-on" data-name="Cistern" aria-label="Compare"></div></div>
+  <div id="t-note" role="status"></div>
+  <ol id="chapters"></ol>
+</section>
+<main class="page">
+  <header class="top"><h2 class="big">Your turn</h2><p>Now the tank is yours. Drag the walls, the In and the pickups.</p></header>
+  <div class="play">
+    <button id="play" type="button" data-state="stopped"><i></i><span>Play</span></button>
+    <div class="seg" id="source" aria-label="Sound"></div>
+    <div class="seg cmp" id="on" aria-label="Compare"></div>
+    <div id="note" role="status"></div>
+  </div>
+  <section class="pic"><canvas id="tank" role="img" aria-label="The tank from above, with its walls, the In and the two pickups. Drag them with a finger or a mouse, or use the controls."></canvas></section>
+  <p class="hint" id="hint"></p>
+  <section class="ctl" aria-label="Controls">
+    <div class="card"><h2>Tank <button id="reset" type="button">Reset</button></h2>
+      <div class="shapes" id="shapes" aria-label="Shape"></div>
+      <label>Size<output id="o-size"></output><input type="range" id="size"></label>
+      <label>Decay<output id="o-decay"></output><input type="range" id="decay"></label>
+      <label>Damping<output id="o-damping"></output><input type="range" id="damping"></label>
+      <label>Wet<output id="o-wet"></output><input type="range" id="wet"></label></div>
+    <div class="card"><h2 id="wall">All walls</h2><div class="seg" id="material" aria-label="Wall material"></div>
+      <label class="tick"><input type="checkbox" id="paths">Always show the sound paths</label></div>
+    <div class="card"><dl><dt>Reverb time</dt><dd id="r-time">–</dd><dt>First reflection</dt><dd id="r-first">–</dd><dt>Tank</dt><dd id="r-tank">–</dd></dl></div>
+  </section>
+  <footer class="foot"><a class="get" href="https://apps.apple.com/app/id6843863534">Get Cistern on the App Store</a>
+    <p>This is Cistern’s own reverb and picture, running in your browser. The app adds an EQ, a stereo input and your own sound, on iPhone and iPad.</p>
+    <p>The music was made for this page. The piano, drums and claps are from the VCSL library, which is free to use.</p>
+    <p><a href="https://jordanalegant.music/valley/cistern/">About Cistern</a> · <a href="https://jordanalegant.music/valley/">All VALLEY apps</a> · <a href="https://jordanalegant.music/valley/privacy/">Privacy</a></p>
+    <p>© 2026 Jordan Alegant. All rights reserved.</p></footer>
+</main>
+<script type="module" src="tour.js"></script>
+<script type="module" src="cistern.js"></script>
+</body>
+</html>

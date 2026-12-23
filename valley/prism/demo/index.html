@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Try Prism in your browser</title>
+<meta name="claude:search" content="A playable demo of Prism, an EQ plugin drawn as light passing through glass. The person presses Play, drags six dots to shape the sound, and opens Shadow to hear a kick drum duck a bass. Follows light or dark, with a gold curve. Also: equaliser, dynamic EQ, sidechain, audio plugin demo.">
+<meta name="description" content="Take a one-minute tour of VALLEY Prism, then drag its EQ curve and hear Shadow carve room for a kick, in your browser.">
+<meta name="author" content="Jordan Alegant">
+<link rel="canonical" href="https://jordanalegant.music/valley/prism/demo/">
+<link rel="icon" href="icon.jpg">
+<link rel="apple-touch-icon" href="icon.jpg">
+<meta property="og:title" content="Try Prism in your browser">
+<meta property="og:description" content="Take a one-minute tour of VALLEY Prism, then drag its EQ curve and hear Shadow carve room for a kick, in your browser.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jordanalegant.music/valley/prism/demo/">
+<meta property="og:image" content="https://jordanalegant.music/valley/prism/demo/tour.jpg">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="demo.css">
+<style>
+:root{--bg:light-dark(#FBFAF8,#0B0A09);--hair:light-dark(#E4E0D9,#2A2825);--ink:light-dark(#1B1916,#F3F0EB);--soft:light-dark(#5F5A53,#B1ABA2);--gold:light-dark(#A8781E,#F2CD7A);--on-gold:light-dark(#fff,#0B0A09);--gold-text:light-dark(#866014,#F2CD7A);
+--trk:2px;--knob:14px;--rail:light-dark(#d3cdc3,#45413b);--c:var(--ink);--fill:var(--c);--knob-c:var(--c);--knob-b:0}
+.get,#play,#t-play{background:light-dark(#8a6014,#F2CD7A)}
+#glass{aspect-ratio:46/34}
+#read{top:38px!important}
+.words{display:flex;gap:4px;flex-wrap:wrap}
+.words button{min-height:44px;padding:0 9px;border:0;background:none;color:var(--soft);font-size:15px;position:relative}
+.words button[aria-checked=true]{color:var(--ink)}
+.words button[aria-checked=true]::after{content:"";position:absolute;left:9px;right:9px;bottom:8px;height:1.5px;background:var(--c,var(--gold))}
+.play .words{--c:var(--gold)}
+#source{margin:0 -9px}
+.tabs{border-top:1px solid var(--hair);margin:0 -20px;padding:2px 11px;--c:var(--gold)}
+.tabs button{font-size:16px}
+.ctl .row{border-top:1px solid var(--hair);display:grid;grid-template-columns:1fr auto;align-items:center;padding:8px 0 4px;column-gap:12px}
+.row>span{color:var(--soft);font-size:14px}
+.row output{font-size:25px;font-weight:300;line-height:1.25}
+.row input{grid-column:1/-1}
+.row.pick{padding:2px 0}.row .words{margin-right:-9px;--c:var(--gold)}
+#bands{border-top:1px solid var(--hair);justify-content:space-between;padding:2px 0;gap:0}
+#bands button{padding:0 7px;font-size:14px}#bands button:first-child{margin-left:-7px}#bands button:last-child{margin-right:-7px}
+#bands button[aria-checked=true]::after{left:7px;right:7px}
+#gain,#depth{--c:var(--gold)}
+#flat{border:0;background:none;color:var(--soft);min-height:44px;padding:0;text-decoration:underline;text-underline-offset:4px;font-size:15px}
+@media(min-width:900px){#glass{aspect-ratio:auto;height:min(64vh,620px);min-height:430px}.tabs{margin:0;padding:2px 0}.tabs button:first-child{margin-left:-9px}.play .cmp{justify-self:end}#source{margin:0}}
+</style>
+</head>
+<body>
+<div class="brand"><header class="top"><img src="icon.jpg" alt="" width="64" height="64"><div><h1>Prism</h1><p>An EQ with character, and Shadow.</p></div><a class="get" href="https://apps.apple.com/app/id6844162072">Get it on the App Store</a></header></div>
+<section class="tour" aria-label="Tour">
+  <h2 class="big">A one-minute tour</h2>
+  <div id="film-box" data-state="paused"><video id="film" src="tour.mp4" poster="tour.jpg" muted playsinline preload="metadata" disablepictureinpicture disableremoteplayback tabindex="-1" aria-label="A recording of Prism being played with"></video><div id="read" aria-hidden="true"><span id="what"></span><b id="value" style="font-weight:500"></b></div></div>
+  <p id="say" aria-live="polite"></p>
+  <div class="t-bar"><button id="t-play" type="button" data-state="paused"><i></i><span>Play the tour</span></button><div class="words cmp" id="t-on" data-name="Prism" aria-label="Compare"></div></div>
+  <div id="t-note" role="status"></div>
+  <ol id="chapters"></ol>
+</section>
+<main class="page">
+  <header class="top"><h2 class="big">Your turn</h2><p>Now the glass is yours. Drag the dots, or open Shadow.</p></header>
+  <div class="play">
+    <button id="play" type="button" data-state="stopped"><i></i><span>Play</span></button>
+    <div class="words" id="source" aria-label="Sound"></div>
+    <div class="words cmp" id="on" aria-label="Compare"></div>
+    <div id="note" role="status"></div>
+  </div>
+  <section class="pic"><canvas id="glass" role="img" aria-label="Prism’s curve, with a dot for each band. Drag the dots with a finger or a mouse, or use the controls."></canvas></section>
+  <p class="hint" id="hint"></p>
+  <section class="ctl" aria-label="Controls">
+    <div class="words tabs" id="tabs" aria-label="Page"></div>
+    <div id="eq">
+      <div class="words" id="bands" aria-label="Band"></div>
+      <label class="row" id="r-freq"><span>Frequency</span><output id="o-freq"></output><input type="range" id="freq"></label>
+      <label class="row" id="r-gain"><span>Gain</span><output id="o-gain"></output><input type="range" id="gain"></label>
+      <label class="row" id="r-width"><span>Width</span><output id="o-width"></output><input type="range" id="width"></label>
+      <div class="row pick" id="r-shape"><span>Slope</span><div class="words" id="shape" aria-label="Slope"></div></div>
+      <div class="row pick"><span>Character</span><div class="words" id="character" aria-label="Character"></div></div>
+    </div>
+    <div id="shadow" hidden>
+      <div class="row pick"><span>Shadow 1</span><div class="words" id="sh-on" aria-label="Shadow 1"></div></div>
+      <label class="row"><span>Listen</span><output id="o-listen"></output><input type="range" id="listen"></label>
+      <label class="row"><span>Cut</span><output id="o-cut"></output><input type="range" id="cut"></label>
+      <label class="row"><span>Depth</span><output id="o-depth"></output><input type="range" id="depth"></label>
+      <label class="row"><span>Threshold</span><output id="o-threshold"></output><input type="range" id="threshold"></label>
+    </div>
+    <div class="row pick"><span>View</span><div class="words" id="view" aria-label="View"></div></div>
+    <button id="flat" type="button">Make it flat</button>
+  </section>
+  <footer class="foot"><a class="get" href="https://apps.apple.com/app/id6844162072">Get Prism on the App Store</a>
+    <p>This is Prism’s own EQ and picture, running in your browser. The app adds two more Shadows, their timing, an output level and your own sound, on iPhone and iPad.</p>
+    <p>The music and the bass were made for this page. The piano and drums are from the VCSL library, which is free to use.</p>
+    <p><a href="https://jordanalegant.music/valley/prism/">About Prism</a> · <a href="https://jordanalegant.music/valley/">All VALLEY apps</a> · <a href="https://jordanalegant.music/valley/privacy/">Privacy</a></p>
+    <p>© 2026 Jordan Alegant. All rights reserved.</p></footer>
+</main>
+<script type="module" src="tour.js"></script>
+<script type="module" src="prism.js"></script>
+</body>
+</html>
