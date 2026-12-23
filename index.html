@@ -297,11 +297,12 @@ nav.scrolled{box-shadow:var(--shadow-sm)}
 /* It sits above the hero, clear of the fixed nav. The hero gives back the height, so both still fill
    one screen; when the bar hides itself or is commented out, the hero goes back to its own size. */
 .gig-bar{margin-top:73px}
-.gig-bar + .hero{min-height:calc(100vh - 73px - 57px);padding-top:72px}
+.gig-bar + .hero{min-height:calc(100vh - 73px - 87px);padding-top:72px}
 @media(max-height:53.75em){.gig-bar + .hero .scroll-hint{display:none}}
 .gig-bar-inner{max-width:1200px;margin:0 auto;display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap}
+.gig-bar-inner + .gig-bar-inner{margin-top:8px}
 .gig-bar-label{font-family:'JetBrains Mono',monospace;font-size:0.6rem;font-weight:400;color:var(--accent-text);letter-spacing:0.15em;text-transform:uppercase;flex-shrink:0}
-.gig-bar-text{font-size:0.85rem;color:var(--text-secondary);font-weight:300}
+.gig-bar-text{text-wrap:balance;font-size:0.85rem;color:var(--text-secondary);font-weight:300}
 .gig-bar-text strong{color:var(--text-primary);font-weight:500}
 .gig-bar-text a{color:var(--accent-text);font-weight:500;text-decoration:none;border-bottom:1px solid var(--accent-soft);white-space:nowrap;transition:border-color 0.2s ease}
 .gig-bar-text a:hover{border-bottom-color:var(--accent)}
@@ -368,7 +369,7 @@ html.js .play-card.reveal{transition:opacity 0.7s ease,transform 0.7s ease,box-s
   .hero{padding:120px 24px 80px}
   .gig-bar{padding:12px 24px}
   .gig-bar-label{display:none}
-  .gig-bar + .hero{min-height:calc(100vh - 73px - 70px);padding-top:40px}
+  .gig-bar + .hero{min-height:calc(100vh - 73px - 140px);padding-top:40px}
   .section{padding:72px 24px}
   .play-card-inner{grid-template-columns:1fr}
   .play-preview{min-height:160px}
@@ -402,9 +403,14 @@ html.js .play-card.reveal{transition:opacity 0.7s ease,transform 0.7s ease,box-s
 </div></nav>
 
 <main id="main">
-<!-- GIG BAR — edit this one line when you have a new gig, or delete the section to hide.
-     data-until is the last day it should show (YYYY-MM-DD); after that it hides itself. -->
+<!-- GIG BAR — one .gig-bar-inner per news item; edit, add or delete them freely.
+     data-until is the last day something should show (YYYY-MM-DD); after that it hides
+     itself. It works on the whole bar, one item, or a few words such as a launch price. -->
 <div class="gig-bar" data-until="2027-01-31">
+  <div class="gig-bar-inner">
+    <span class="gig-bar-label">Apps</span>
+    <span class="gig-bar-text">Now on the App Store: <a href="https://apps.apple.com/app/id6843863534" target="_blank" rel="noopener">Cistern</a>, a reverb you draw, and <a href="https://apps.apple.com/app/id6844162072" target="_blank" rel="noopener">Prism</a>, an EQ made of light.<span data-until="2026-12-30"> <strong>$4.99 each</strong> through December 30.</span></span>
+  </div>
   <div class="gig-bar-inner">
     <span class="gig-bar-label">News</span>
     <span class="gig-bar-text">Nominated for <strong>Best Producer</strong> at the 5th Annual Cleveland Music Awards · <a href="https://clemusicawards.com/vote/JORDANALEGANT" target="_blank" rel="noopener">Voting is open →</a></span>
@@ -755,11 +761,13 @@ nav.addEventListener('focusout',e=>{if(links.classList.contains('open')&&e.relat
 document.addEventListener('click',e=>{if(links.classList.contains('open')&&!e.target.closest('#navLinks,#navToggle'))setMenu(false)});
 
 
-// Gig bar — hides itself once the date in data-until has passed, so it goes quiet instead of stale
-var gig=document.querySelector('.gig-bar[data-until]');
+// Gig bar — it, or any part of it, hides itself once the date in data-until has passed, so it goes quiet instead of stale
+document.querySelectorAll('.gig-bar[data-until],.gig-bar [data-until]').forEach(function(el){
+  var until=new Date(el.getAttribute('data-until')+'T23:59:59');
+  if(!isNaN(until.getTime())&&Date.now()>until.getTime())el.remove();
+});
+var gig=document.querySelector('.gig-bar');
 if(gig){
-  var until=new Date(gig.getAttribute('data-until')+'T23:59:59');
-  if(!isNaN(until.getTime())&&Date.now()>until.getTime())gig.remove();
   // The "Scan to vote" card closes on Escape or a click anywhere else, like any small menu.
   var qr=gig.querySelector('.gig-qr');
   if(qr){
