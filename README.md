@@ -44,7 +44,6 @@ The Build section links to four web apps and one Mac utility:
 - **Marionette** — resonance instrument with Csound physical modeling
 - **WeatherGen** — generative ambient music driven by live weather
 - **Arco** — string tuner with YIN pitch detection and instrument learning
-- **ROOMTONE** — room acoustics analysis and EQ correction
 - **Vigil** — macOS menu bar app that shows what's keeping a Mac awake, and stops it
 
 ---
