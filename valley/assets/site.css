@@ -71,7 +71,7 @@ p{margin:0 0 1em}
 h2.h1{font-size:clamp(44px,7vw,84px)}
 .hero.first{padding-bottom:32px}
 .hero.first h1{margin-bottom:.2em}
-.tries{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;margin-top:28px}
+.tries{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin-top:28px}
 .try{display:block;text-decoration:none;color:var(--ink)}
 .try .pic{display:block;position:relative;border-radius:16px;overflow:hidden;box-shadow:0 0 0 1px var(--rule)}
 .try .pic img{width:100%;aspect-ratio:900/560;object-fit:cover}

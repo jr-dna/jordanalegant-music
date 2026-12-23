@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Try Cloud Chamber in your browser</title>
+<meta name="claude:search" content="A playable demo of Cloud Chamber, a delay plugin drawn as a particle chamber. The person presses Play, drops radioactive sources and magnets on a misty floor, and hears each trail as an echo. Follows light or dark, with gold accents. Also: particle delay, echo simulator, audio plugin demo.">
+<meta name="description" content="Take a one-minute tour of VALLEY Cloud Chamber, then drop sources and magnets and hear every trail as an echo, in your browser.">
+<meta name="author" content="Jordan Alegant">
+<link rel="canonical" href="https://jordanalegant.music/valley/chamber/demo/">
+<link rel="icon" href="icon.jpg">
+<link rel="apple-touch-icon" href="icon.jpg">
+<meta property="og:title" content="Try Cloud Chamber in your browser">
+<meta property="og:description" content="Take a one-minute tour of VALLEY Cloud Chamber, then drop sources and magnets and hear every trail as an echo, in your browser.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jordanalegant.music/valley/chamber/demo/">
+<meta property="og:image" content="https://jordanalegant.music/valley/chamber/demo/tour.jpg">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="demo.css">
+<style>
+:root{--bg:light-dark(#faf9f7,#151413);--hair:light-dark(#e4e0da,#2b2926);--ink:light-dark(#1d1c1a,#ece9e4);--soft:light-dark(#66605a,#a39d92);--gold:light-dark(#a8781f,#d6a443);--on-gold:light-dark(#fff,#151413);--gold-text:light-dark(#866014,#d6a443);
+--trk:2px;--knob:18px;--rail:light-dark(#d9d4cc,#35322e);--fill:var(--gold);--knob-c:var(--gold);--knob-b:0}
+.get,#play,#t-play{background:light-dark(#8a6014,#d6a443)}
+.get.soon{background:none;border:1px dashed var(--gold);color:var(--gold-text);cursor:default}.get.soon:hover{filter:none}
+#chamber{aspect-ratio:46/43}
+#film-box{background:#151413}
+#read{top:auto!important;bottom:19%}
+.words{display:flex;gap:4px;flex-wrap:wrap}
+.words button{min-height:44px;padding:0 9px;border:0;background:none;color:var(--soft);font-size:15px;position:relative}
+.words button[aria-checked=true]{color:var(--ink)}
+.words button[aria-checked=true]::after{content:"";position:absolute;left:9px;right:9px;bottom:8px;height:1.5px;background:var(--gold)}
+#source{margin:0 -9px}
+.cell{border-top:1px solid var(--hair);padding:12px 0 6px}
+.cell .words{margin:0 -9px}
+.cap{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--soft)}
+.cap small{font-size:13px;letter-spacing:0;text-transform:none;text-align:right}
+.two{display:grid;grid-template-columns:1fr 1fr;column-gap:22px}
+.two label{border-top:1px solid var(--hair);padding:12px 0 10px;display:block}
+.two output{font-size:21px;font-weight:300;letter-spacing:0;text-transform:none;color:var(--ink);line-height:1.1}
+.two small{display:block;color:var(--soft);font-size:13px;line-height:1.35}
+.cap>span{white-space:nowrap}
+#undo{border:0;background:none;color:var(--soft);min-height:44px;padding:0;text-decoration:underline;text-underline-offset:4px;font-size:14px}
+.hint{display:flex;justify-content:space-between;align-items:center;gap:14px;min-height:60px;padding:4px 0 8px!important}
+@media(min-width:900px){#chamber{aspect-ratio:auto;height:min(68vh,640px);min-height:460px}.play .cmp{justify-self:end}#source{margin:0}.cell:first-child{border-top:0;padding-top:0}}
+</style>
+</head>
+<body>
+<div class="brand"><header class="top"><img src="icon.jpg" alt="" width="64" height="64"><div><h1>Cloud Chamber</h1><p>A delay whose echoes are particle trails.</p></div><span class="get soon">Coming soon</span></header></div>
+<section class="tour" aria-label="Tour">
+  <h2 class="big">A one-minute tour</h2>
+  <div id="film-box" data-state="paused"><video id="film" src="tour.mp4" poster="tour.jpg" muted playsinline preload="metadata" disablepictureinpicture disableremoteplayback tabindex="-1" aria-label="A recording of Cloud Chamber being played with"></video><div id="read" aria-hidden="true"><span id="what"></span><b id="value" style="font-weight:500"></b></div></div>
+  <p id="say" aria-live="polite"></p>
+  <div class="t-bar"><button id="t-play" type="button" data-state="paused"><i></i><span>Play the tour</span></button><div class="words cmp" id="t-on" data-name="Cloud Chamber" aria-label="Compare"></div></div>
+  <div id="t-note" role="status"></div>
+  <ol id="chapters"></ol>
+</section>
+<main class="page">
+  <header class="top"><h2 class="big">Your turn</h2><p>Now the chamber is yours. Every trail you see is an echo you hear.</p></header>
+  <div class="play">
+    <button id="play" type="button" data-state="stopped"><i></i><span>Play</span></button>
+    <div class="words" id="source" aria-label="Sound"></div>
+    <div class="words cmp" id="on" aria-label="Compare"></div>
+    <div id="note" role="status"></div>
+  </div>
+  <section class="pic"><canvas id="chamber" role="img" aria-label="The chamber, seen from above: sources throw particle trails, and each trail is an echo. Tap the floor to drop something, or choose a preset below."></canvas></section>
+  <div class="hint"><span id="hint">Two fingers zoom and turn it.</span><button id="undo" type="button" hidden>Undo</button></div>
+  <section class="ctl" aria-label="Controls">
+    <div class="cell"><div class="cap"><span>Presets</span></div><div class="words" id="presets" aria-label="Presets"></div></div>
+    <div class="cell"><div class="cap"><span>Source</span><small id="n-element"></small></div><div class="words" id="element" aria-label="Source"></div></div>
+    <div class="cell"><div class="cap"><span>Drop</span><small>trap: even repeats, sling: spreading out</small></div><div class="words" id="drop" aria-label="Drop"></div></div>
+    <div class="two">
+      <label><span class="cap"><span>Decay</span><output id="o-decay"></output></span><input type="range" id="decay" aria-label="Decay"><small id="n-decay"></small></label>
+      <label><span class="cap"><span>Criticality</span><output id="o-crit"></output></span><input type="range" id="crit" aria-label="Criticality"><small>echoes set off more echoes</small></label>
+      <label><span class="cap"><span>Field</span><output id="o-field"></output></span><input type="range" id="field" aria-label="Field"><small>bends the echoes’ pitch</small></label>
+      <label><span class="cap"><span id="l-time">Time</span><output id="o-time"></output></span><input type="range" id="time" aria-label="Time"><small id="n-time"></small></label>
+      <label><span class="cap"><span>Sync</span><output id="o-sync"></output></span><input type="range" id="sync" aria-label="Sync"><small>echoes onto the beat</small></label>
+      <label><span class="cap"><span>Mix</span><output id="o-mix"></output></span><input type="range" id="mix" aria-label="Mix"><small>echo level</small></label>
+    </div>
+    <div class="cell"><div class="cap"><span>Mode</span><small>Tank: a reverb box the trails open</small></div><div class="words" id="mode" aria-label="Mode"></div></div>
+    <div class="cell"><div class="cap"><span>Look</span><small>echoes: <span id="events">0 a second</span></small></div><div class="words" id="look" aria-label="Look"></div></div>
+  </section>
+  <footer class="foot"><span class="get soon">Coming soon to the App Store</span>
+    <p>This is Cloud Chamber’s own engine and picture, running in your browser. The app has more presets, keeps your own, and works inside GarageBand, Logic Pro and other music apps, on iPhone and iPad.</p>
+    <p>The music was made for this page. The piano, drums and claps are from the VCSL library, which is free to use.</p>
+    <p><a href="https://jordanalegant.music/valley/chamber/">About Cloud Chamber</a> · <a href="https://jordanalegant.music/valley/">All VALLEY apps</a> · <a href="https://jordanalegant.music/valley/privacy/">Privacy</a></p>
+    <p>© 2026 Jordan Alegant. All rights reserved.</p></footer>
+</main>
+<script type="module" src="tour.js"></script>
+<script type="module" src="chamber.js"></script>
+</body>
+</html>
