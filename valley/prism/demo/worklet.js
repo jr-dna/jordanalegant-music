@@ -14,7 +14,7 @@ class Demo extends AudioWorkletProcessor {
   constructor(o) {
     super();
     const p = o.processorOptions, x = this.x = load(p.wasm);
-    this.cistern = p.kind === 'cistern'; this.slots = {}; this.next = undefined; this.resting = true; this.quiet = 0; this.count = 0;
+    this.cistern = p.kind === 'cistern'; this.slots = { own: 4 }; this.loops = 0; this.next = undefined; this.resting = true; this.quiet = 0; this.count = 0;
     new Uint8Array(x.memory.buffer, x.l_host(), 128).set(Array.from(p.site.slice(0, 120), (c) => c.charCodeAt(0) & 127));
     if (this.cistern) {
       this.f64(x.c_tank(), p.tank.length).set(p.tank);
@@ -30,9 +30,13 @@ class Demo extends AudioWorkletProcessor {
   hear(m) {
     const x = this.x;
     if (m.loop) {
-      const { name, file } = m.loop, slot = this.slots[name] ?? (this.slots[name] = Object.keys(this.slots).length);
+      const { name, file } = m.loop, slot = this.slots[name] ?? (this.slots[name] = this.loops++);
       const p = x.l_file(slot, file.byteLength); new Uint8Array(x.memory.buffer, p, file.byteLength).set(new Uint8Array(file));
       if (!x.l_open(slot)) this.port.postMessage({ locked: true });
+    }
+    if (m.own) {                                                          // the visitor's file: stereo, 16 bits
+      const p = x.l_own(m.own.length / 2);
+      if (p) { new Int16Array(x.memory.buffer, p, m.own.length).set(m.own); x.l_ownReady(); } else this.port.postMessage({ locked: true });
     }
     if (m.play !== undefined) { this.next = m.play; this.key = m.key; this.resting = false; this.quiet = 0; if (m.play === null) { x.l_play(-1, -1); this.next = undefined; } }
     if (m.on !== undefined) x.l_on(m.on ? 1 : 0);

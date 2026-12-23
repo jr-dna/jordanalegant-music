@@ -1,5 +1,5 @@
 // prism.js — the Prism demo page. The picture, the dots and the sound are the plugin's own C++ (prism.wasm).
-import { el, bytes, wasm, draw, stage, look, Player, choice, slider, playButton } from './demo.js';
+import { el, bytes, wasm, draw, stage, look, Player, choice, sources, slider, playButton } from './demo.js';
 
 const BANDS = ['Lo cut', 'Low', 'Lo mid', 'Hi mid', 'High', 'Hi cut'];
 const F = [0, 2, 5, 8, 11, 14], G = [-1, 3, 6, 9, 12, -1], W = [-1, -1, 7, 10, -1, -1], S = [1, 4, -1, -1, 13, -1];
@@ -77,12 +77,12 @@ const character = choice(el('character'), [[0, 'Clean'], [1, 'Colored']], 0, (v)
 choice(el('view'), [[0, 'Caustics'], [1, 'Panes']], 0, (v) => { panes = v; seen(); });
 // with the bass, the kick is the sidechain; anything else keys itself
 const key = () => { params()[17] = player.source === 'bass' ? 0 : 1; };
-const source = choice(el('source'), [['band', 'Band'], ['drums', 'Drums'], ['bass', 'Kick + bass']], 'band', pick);
-function pick(v) { player.source = v; key(); send(); hint(); player.choose(v); }
+const source = sources([['band', 'Band'], ['drums', 'Drums'], ['bass', 'Kick + bass']], 'band', player, pick);
+function pick(v, going) { player.source = v; key(); send(); hint(); if (!going) player.choose(v); }
 choice(el('on'), [[true, 'Prism on'], [false, 'Off']], true, (v) => { on = v; player.send({ on }); });
 const tabs = choice(el('tabs'), [['eq', 'EQ'], ['shadow', 'Shadow']], 'eq', (v) => {
   tab = v; el('eq').hidden = v !== 'eq'; el('shadow').hidden = v !== 'shadow'; el('flat').hidden = v !== 'eq';
-  if (v === 'shadow' && !opened) { opened = true; params()[18] = 1; source.set('bass'); pick('bass'); show(); }
+  if (v === 'shadow' && !opened) { opened = true; params()[18] = 1; if (player.source !== 'own') { source.set('bass'); pick('bass'); } show(); }
   seen(); hint();
 });
 function hint() {

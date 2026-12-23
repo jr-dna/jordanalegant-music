@@ -136,6 +136,24 @@ export class Player {
     } catch (e) { console.error(e); if (turn === this.turn) { this.playing = false; this.state('error'); } }
   }
   stop() { this.turn = (this.turn || 0) + 1; this.playing = false; this.send({ play: null }); this.state('stopped'); }
+  // the visitor's own sound. It is read and played on this device; nothing is sent anywhere.
+  async own(file) {
+    this.stop(); const turn = this.turn; this.state('loading');
+    try {
+      if (file.size > 80e6) throw 'big';
+      const going = this.open(), first = Object.keys(this.sources)[0]; this.context.resume(); await going; await this.fetch(first);
+      const got = await this.context.decodeAudioData(await file.arrayBuffer()).catch(() => { throw 'kind'; });
+      const n = Math.min(got.length, 48000 * 180), l = got.getChannelData(0), r = got.numberOfChannels > 1 ? got.getChannelData(1) : l, pcm = new Int16Array(2 * n);
+      let top = 0; for (let i = 0; i < n; i++) top = Math.max(top, Math.abs(l[i]), Math.abs(r[i]));
+      const g = 32767 / Math.max(1, top);                                  // (a file that goes over full scale is brought back under it)
+      for (let i = 0; i < n; i++) { pcm[2 * i] = Math.round(l[i] * g); pcm[2 * i + 1] = Math.round(r[i] * g); }
+      if (turn !== this.turn) return false;
+      this.send({ own: pcm }, [pcm.buffer]); this.ready.own = Promise.resolve(); this.source = 'own'; this.cut = got.length > n;
+      await Promise.race([this.context.resume(), new Promise((go) => setTimeout(go, 800))]);
+      if (this.context.state === 'running') this.play(); else this.state('stopped');     // (some phones want a press of Play after the file list)
+      return true;
+    } catch (e) { if (turn === this.turn) this.state(e === 'big' || e === 'kind' ? e : 'error'); if (typeof e !== 'string') console.error(e); return false; }
+  }
   choose(name) { this.source = name; if (this.playing) this.play(); }
 }
 
@@ -167,11 +185,32 @@ export function slider(input, output, { from, to, words, reset }, tell) {
   return { set };
 }
 export function playButton(button, note, player) {
-  const said = { loading: 'Loading', playing: 'Stop', stopped: 'Play', error: 'Play', locked: 'Play' };
+  const said = { loading: 'Loading', playing: 'Stop' };
   player.state = (s) => {
-    button.dataset.state = s; button.lastElementChild.textContent = said[s];
-    note.textContent = s === 'locked' ? 'This demo only plays on jordanalegant.music.' : s === 'error' ? 'The sound didn\u2019t start. Check the connection, then press Play again.' : '';
+    button.dataset.state = said[s] ? s : 'stopped'; button.lastElementChild.textContent = said[s] || 'Play';
+    note.textContent = s === 'big' ? 'That file is too big for the demo. Try one under 80 MB.' : s === 'kind' ? 'Your browser can\u2019t read that file. Try an MP3, M4A or WAV.' : s === 'locked' ? 'This demo only plays on jordanalegant.music.' : s === 'error' ? 'The sound didn\u2019t start. Check the connection, then press Play again.' : '';
   };
   document.addEventListener('sounding', (e) => { if (e.detail !== 'demo' && player.playing) player.stop(); });
   button.onclick = () => player.playing ? player.stop() : player.play();
+}
+
+// the choice of sounds, with "Your own" at the end
+export function sources(items, value, player, pick) {
+  const root = el('source'), input = document.createElement('input'), row = document.createElement('div'), name = document.createElement('b'), other = document.createElement('button'), say = document.createElement('p');
+  let last = value, has = false;
+  input.type = 'file'; input.accept = 'audio/*,.mp3,.m4a,.wav,.aif,.aiff,.flac,.ogg'; input.hidden = true; input.setAttribute('aria-label', 'Choose a sound');
+  other.type = 'button'; other.textContent = 'Choose another'; row.id = 'own'; row.hidden = true; row.append(name, other, say); el('note').after(input, row);
+  const ask = () => { player.open().catch(() => {}); player.context.resume(); input.value = ''; input.click(); };
+  const set = choice(root, [...items, ['own', 'Your own']], value, (v) => {
+    if (v === 'own' && !has) { set.set(last); return ask(); }
+    last = v; row.hidden = v !== 'own'; pick(v);
+  });
+  other.onclick = ask;
+  input.onchange = async () => {
+    const f = input.files[0]; if (!f || !await player.own(f)) return;
+    has = true; last = 'own'; set.set('own'); name.textContent = f.name; row.hidden = false;
+    say.textContent = `${player.cut ? 'This plays the first three minutes. ' : ''}Your sound stays on this device. The demo goes quiet for a second now and then. The app doesn\u2019t.`;
+    pick('own', true);
+  };
+  return { set(v) { last = v; row.hidden = v !== 'own'; set.set(v); } };
 }

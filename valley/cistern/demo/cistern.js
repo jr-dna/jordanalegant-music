@@ -1,5 +1,5 @@
 // cistern.js — the Cistern demo page. The picture, the touch handling and the sound are the plugin's own C++ (cistern.wasm).
-import { el, bytes, wasm, draw, stage, look, Player, choice, slider, playButton } from './demo.js';
+import { el, bytes, wasm, draw, stage, look, Player, choice, sources, slider, playButton } from './demo.js';
 
 const SHAPES = ['Rectangle', 'Long', 'Round end', 'Splayed', 'L', 'Round', 'Oval'], WALLS = ['Glass', 'Wood', 'Felt', 'Marble'], START = 3;
 const first = { size: 1, decay: 1, damping: 0.35, wet: -4 };
@@ -100,7 +100,7 @@ function walls() {
 const material = choice(el('material'), WALLS.map((n, i) => [i, n]), 0, (m) => { const own = shape; x.cv_material(m, 0); x.cv_took(0); shape = own; changed(read(x.cv_getTank())); });
 el('paths').onchange = (e) => x.cv_showPaths(e.target.checked ? 1 : 0);
 el('reset').onclick = () => { Object.assign(set, first); show(); shape = START; shapes.set(START); const t = shapeTank(START); x.cv_setTank(); turned(); changed(t); player.send({ levels: levels() }); };
-choice(el('source'), [['piano', 'Piano'], ['drums', 'Drums'], ['claps', 'Claps']], 'piano', (v) => player.choose(v));
+sources([['piano', 'Piano'], ['drums', 'Drums'], ['claps', 'Claps']], 'piano', player, (v, going) => { if (!going) player.choose(v); });
 const compare = choice(el('on'), [[true, 'Cistern on'], [false, 'Off']], true, (v) => { on = v; player.send({ levels: levels() }); });
 playButton(el('play'), el('note'), player);
 show(); walls();
