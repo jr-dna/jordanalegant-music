@@ -19,7 +19,7 @@ function open() {
   gains = [0, 1].map(() => { const g = ctx.createGain(); g.connect(ctx.destination); return g; }); mix(0);
 }
 function mix(ramp = 0.02) { gains?.forEach((g, i) => { const v = (i === 0) === on ? 1 : 0; g.gain.cancelScheduledValues(ctx.currentTime); ramp ? g.gain.setTargetAtTime(v, ctx.currentTime, ramp / 3) : g.gain.value = v; }); }
-const load = () => bufs ??= Promise.all(['tour-on.mp3', 'tour-off.mp3'].map(async (n) => ctx.decodeAudioData(await bytes(n)))).catch((e) => { bufs = null; throw e; });
+const load = () => bufs ??= Promise.all((T.single ? ['tour-on.mp3'] : ['tour-on.mp3', 'tour-off.mp3']).map(async (n) => ctx.decodeAudioData(await bytes(n)))).catch((e) => { bufs = null; throw e; });
 function quiet() { nodes.forEach((n) => { n.onended = null; n.stop(); }); nodes = []; }
 
 async function play(from = at) {
@@ -65,7 +65,8 @@ function show(ended) {
 }
 button.onclick = () => playing || button.dataset.state === 'loading' ? pause() : play();
 el('film-box').onclick = (e) => { if (e.target !== button) button.click(); };
-choice(el('t-on'), [[true, el('t-on').dataset.name + ' on'], [false, 'Off']], true, (v) => { on = v; if (ctx) mix(); });
+if (T.single) el('t-on').hidden = true;                                              // (an instrument has no "off")
+else choice(el('t-on'), [[true, el('t-on').dataset.name + ' on'], [false, 'Off']], true, (v) => { on = v; if (ctx) mix(); });
 document.addEventListener('sounding', (e) => { if (e.detail !== 'tour' && (playing || button.dataset.state === 'loading')) pause(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden && playing) pause(); });
 state('paused'); show();

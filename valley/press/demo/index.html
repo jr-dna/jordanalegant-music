@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>A tour of Press</title>
+<meta name="claude:search" content="A short tour of Press, a compressor plugin whose loudness control is a star, a weight or a lens. A recording with chapters to jump between. Follows light or dark, with gold accents. Also: audio plugin tour, Press demo.">
+<meta name="description" content="A short tour of VALLEY Press, a compressor plugin whose loudness control is a star, a weight or a lens. Hear every move.">
+<meta name="author" content="Jordan Alegant">
+<link rel="canonical" href="https://jordanalegant.music/valley/press/demo/">
+<link rel="icon" href="icon.jpg">
+<link rel="apple-touch-icon" href="icon.jpg">
+<meta property="og:title" content="A tour of Press">
+<meta property="og:description" content="A short tour of VALLEY Press, a compressor plugin whose loudness control is a star, a weight or a lens. Hear every move.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jordanalegant.music/valley/press/demo/">
+<meta property="og:image" content="https://jordanalegant.music/valley/press/demo/tour.jpg">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="demo.css">
+<style>
+:root{--bg:light-dark(#faf9f7,#151413);--hair:light-dark(#e4e0da,#2b2926);--ink:light-dark(#1d1c1a,#ece9e4);--soft:light-dark(#66605a,#a39d92);--gold:light-dark(#a8781f,#d6a443);--on-gold:light-dark(#fff,#151413);--gold-text:light-dark(#866014,#d6a443)}
+.get.soon{background:none;border:1px dashed var(--gold);color:var(--gold-text);cursor:default}.get.soon:hover{filter:none}
+#t-play{background:light-dark(#8a6014,#d6a443)}
+#film-box{background:#1b1a18}
+#read{left:auto;left:20px;top:14px}
+.words{display:flex;gap:4px;flex-wrap:wrap}
+.words button{min-height:44px;padding:0 9px;border:0;background:none;color:var(--soft);font-size:15px;position:relative}
+.words button[aria-checked=true]{color:var(--ink)}
+.words button[aria-checked=true]::after{content:"";position:absolute;left:9px;right:9px;bottom:8px;height:1.5px;background:var(--gold)}
+.foot{max-width:1240px;margin:0 auto;padding-left:20px;padding-right:20px}
+@media(min-width:900px){.foot{padding-left:32px;padding-right:32px}.foot .get{display:none}.tour{padding-bottom:28px}}
+</style>
+</head>
+<body>
+<div class="brand"><header class="top"><img src="icon.jpg" alt="" width="64" height="64"><div><h1>Press</h1><p>A compressor drawn as a living star.</p></div><span class="get soon">Coming soon</span></header></div>
+<main class="tour" aria-label="Tour">
+  <h2 class="big">A short tour</h2>
+  <div id="film-box" data-state="paused"><video id="film" src="tour.mp4" poster="tour.jpg" muted playsinline preload="metadata" disablepictureinpicture disableremoteplayback tabindex="-1" aria-label="A recording of Press being played with"></video><div id="read" aria-hidden="true"><span id="what"></span><b id="value" style="font-weight:500"></b></div></div>
+  <p id="say" aria-live="polite"></p>
+  <div class="t-bar"><button id="t-play" type="button" data-state="paused"><i></i><span>Play the tour</span></button><div class="words cmp" id="t-on" data-name="Press" aria-label="Compare"></div></div>
+  <div id="t-note" role="status"></div>
+  <ol id="chapters"></ol>
+</main>
+<footer class="foot"><span class="get soon">Coming soon to the App Store</span>
+  <p>This is a recording of Press’s own engine and picture. The app works by itself and inside GarageBand, Logic Pro and other music apps, on iPhone and iPad.</p>
+  <p>The music was made for this page. The piano and drums are from the VCSL library, which is free to use.</p>
+  <p><a href="https://jordanalegant.music/valley/press/">About Press</a> · <a href="https://jordanalegant.music/valley/">All VALLEY apps</a> · <a href="https://jordanalegant.music/valley/privacy/">Privacy</a></p>
+  <p>© 2026 Jordan Alegant. All rights reserved.</p></footer>
+<script type="module" src="tour.js"></script>
+</body>
+</html>

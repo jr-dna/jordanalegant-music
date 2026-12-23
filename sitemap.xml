@@ -40,7 +40,13 @@
     <loc>https://jordanalegant.music/valley/press/</loc>
   </url>
   <url>
+    <loc>https://jordanalegant.music/valley/press/demo/</loc>
+  </url>
+  <url>
     <loc>https://jordanalegant.music/valley/magnetic/</loc>
+  </url>
+  <url>
+    <loc>https://jordanalegant.music/valley/magnetic/demo/</loc>
   </url>
   <url>
     <loc>https://jordanalegant.music/valley/support/</loc>
@@ -49,7 +55,13 @@
     <loc>https://jordanalegant.music/valley/telomere/</loc>
   </url>
   <url>
+    <loc>https://jordanalegant.music/valley/telomere/demo/</loc>
+  </url>
+  <url>
     <loc>https://jordanalegant.music/valley/biolume/</loc>
+  </url>
+  <url>
+    <loc>https://jordanalegant.music/valley/biolume/demo/</loc>
   </url>
   <url>
     <loc>https://jordanalegant.music/tearsheet/</loc>
