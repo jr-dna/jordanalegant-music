@@ -3,56 +3,345 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>WeatherGen · Support</title>
-<meta name="description" content="Help for WeatherGen, the iPhone app that turns live weather into ambient music.">
+<title>WeatherGen: the weather, played as music</title>
+<meta name="description" content="An iPhone app that turns live weather into ambient music. Play the free lite version, hear the 2010 original, and get help.">
 <meta name="author" content="Jordan Alegant">
 <link rel="canonical" href="https://jordanalegant.music/weathergen/">
-<meta property="og:title" content="WeatherGen · Support">
-<meta property="og:description" content="Help for WeatherGen, the iPhone app that turns live weather into ambient music.">
+<meta property="og:title" content="WeatherGen: the weather, played as music">
+<meta property="og:description" content="An iPhone app that turns live weather into ambient music.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://jordanalegant.music/weathergen/">
-<meta name="theme-color" content="#f7f7fa" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#060609" media="(prefers-color-scheme: dark)">
-<link rel="stylesheet" href="assets/site.css">
+<meta name="theme-color" content="#07080d">
+<style>
+@font-face{font-family:"DM Mono";src:url(assets/fonts/DMMono-Regular.ttf);font-weight:400;font-display:swap}
+@font-face{font-family:"DM Mono";src:url(assets/fonts/DMMono-Medium.ttf);font-weight:500;font-display:swap}
+@font-face{font-family:"Instrument Serif";src:url(assets/fonts/InstrumentSerif-Regular.ttf);font-weight:400;font-display:swap}
+:root{color-scheme:dark;--bg:#07080d;--ink:#e6e4de;--dim:#a3a2b8;--line:#262840;--accent:#7fb0e6;--sky:#5aaebf}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Helvetica,Arial,sans-serif;overflow-x:clip}
+img,video{max-width:100%;height:auto;display:block}
+h1,h2,.q{font-family:"Instrument Serif",Georgia,serif;font-weight:400;margin:0;text-wrap:balance}
+h1{font-size:clamp(46px,6.4vw,84px);line-height:1}
+h2{font-size:clamp(34px,4.2vw,54px);line-height:1.05;margin-bottom:18px}
+h3{font-size:18px;line-height:1.35;margin:0 0 4px}
+p{margin:0 0 14px;max-width:62ch}
+a{color:var(--accent);text-underline-offset:3px}
+a:focus-visible,button:focus-visible,summary:focus-visible,video:focus-visible,audio:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.mono{font:400 13px/1.5 "DM Mono",ui-monospace,Menlo,monospace;color:var(--dim)}
+.band{padding:clamp(56px,8vw,112px) max(24px,calc((100vw - 1160px)/2))}
+.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 24px;border-radius:24px;background:var(--ink);color:#0b0c14;font-weight:600;text-decoration:none}
+.btn:hover{background:#fff}
+
+.btn.line{background:rgba(7,8,13,.35);color:var(--ink);border:1px solid var(--ink)}.btn.line:hover{background:rgba(7,8,13,.7)}
+
+.hero{position:relative;overflow:hidden;isolation:isolate}
+.hero canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-1;display:block}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 24px;padding:14px max(24px,calc((100vw - 1160px)/2))}
+.mark{font:400 28px/1 "Instrument Serif",Georgia,serif;color:var(--ink);text-decoration:none}
+.top nav{display:flex;flex-wrap:wrap;gap:0 22px;margin-left:-2px}
+.top nav a{color:var(--ink);text-decoration:none;font-size:15px;min-height:44px;display:inline-flex;align-items:center}
+.top nav a:hover{text-decoration:underline}
+.hero-in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,360px);gap:24px 64px;padding:clamp(32px,6vw,84px) max(24px,calc((100vw - 1160px)/2)) 0}
+.hero-tx{padding-bottom:56px}
+.lede{font-size:clamp(18px,1.7vw,21px);line-height:1.5;margin:22px 0 26px;max-width:38ch}
+.get{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;margin:0 0 10px}
+.get .label{margin:0;font-weight:600}
+.need{font-size:15px;color:var(--ink)}
+.need a{color:inherit}
+.try{margin-top:40px}
+.try p{margin-bottom:10px}
+.wx{display:flex;flex-wrap:wrap;gap:8px;max-width:560px}
+.wx button{font:400 14px/1 "DM Mono",ui-monospace,Menlo,monospace;color:var(--ink);background:rgba(7,8,13,.42);border:1px solid rgba(230,228,222,.34);border-radius:22px;min-height:44px;padding:0 16px;cursor:pointer}
+.wx button:hover{border-color:var(--ink)}
+.wx button[aria-pressed=true]{background:var(--ink);color:#0b0c14;border-color:var(--ink)}
+#say{min-height:3.2em;margin:14px 0 0;max-width:46ch}
+.phone{align-self:end;border:1px solid rgba(230,228,222,.3);border-bottom:0;border-radius:44px 44px 0 0;overflow:hidden;max-height:640px;box-shadow:0 0 90px rgba(0,0,0,.45);background:#000}
+
+.map{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:32px 72px;align-items:start}
+.cables{list-style:none;margin:0;padding:0}
+.cables li{display:grid;grid-template-columns:minmax(0,9.5em) minmax(24px,1fr) minmax(0,13.5em);gap:16px;align-items:center;padding:11px 0;font-size:18px}
+.cables i{height:2px;background:var(--c);position:relative;border-radius:2px;box-shadow:0 0 12px var(--c)}
+.cables i::before,.cables i::after{content:"";position:absolute;top:-5px;width:12px;height:12px;border-radius:50%;border:2px solid var(--c);background:var(--bg)}
+.cables i::before{left:-6px}.cables i::after{right:-6px}
+
+.feats{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:56px 32px;padding-top:0}
+.feats figure{margin:0}
+.feats figcaption{padding-top:18px}
+.feats figcaption p{margin:0;color:var(--dim)}
+.shot{border:1px solid var(--line);border-radius:28px;overflow:hidden;background:#000}
+.f-wide{grid-column:span 8}.f-slim{grid-column:span 4}
+.crop{aspect-ratio:3/4}.crop img{width:100%;height:100%;object-fit:cover;object-position:top}
+.f-wide .shot{aspect-ratio:1500/1055}
+.f-wide .shot img{width:100%;height:100%;object-fit:cover;object-position:top left}
+.more{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px 32px}
+.more p{margin:0;color:var(--dim)}
+
+.lite{background:linear-gradient(180deg,#0d2730,#123b45);display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:32px 64px;align-items:center}
+.lite img{border-radius:14px;border:1px solid rgba(230,228,222,.22);width:100%}
+.lite a.pic{display:block}
+
+/* 2010: black on white, like the paper and the patch */
+.then{background:#fff;color:#14141a;color-scheme:light;--ink:#14141a;--dim:#5b5a68;--line:#d8d8e0;--accent:#1f5aa0;--bg:#fff}
+.then .patch{margin:36px 0 10px;border:1px solid var(--line)}
+.then .patch img{width:100%}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px 64px}
+.q{font-size:clamp(30px,3.6vw,46px);line-height:1.12;max-width:22ch}
+.src{margin:14px 0 0}
+.hear{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;margin-top:20px}
+.hear figure{margin:0}
+.hear .pic{aspect-ratio:874/540;background:#000;overflow:hidden;border:1px solid var(--line)}
+.hear .pic img,.hear .pic video{width:100%;height:100%;object-fit:cover;object-position:top left}
+.hear figcaption{padding-top:12px}
+.hear figcaption p{margin:0;color:var(--dim);font-size:16px}
+.hear audio{width:100%;height:44px;display:block;margin-top:12px}
+.yr{font:400 40px/1 "Instrument Serif",Georgia,serif;display:block;margin-bottom:6px}
+.pairs{width:100%;border-collapse:collapse;margin-top:26px}
+.pairs th{font:400 34px/1 "Instrument Serif",Georgia,serif;text-align:left;padding:0 20px 14px 0;border-bottom:2px solid var(--ink)}
+.pairs td{width:50%;vertical-align:top;padding:14px 24px 14px 0;border-bottom:1px solid var(--line)}
+.old{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,300px);gap:32px 56px;align-items:start}
+.old img{width:100%}
+.stack{margin-top:clamp(64px,8vw,110px)}
+.paper{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:36px 64px;align-items:center}
+.sheets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.sheets img{border:1px solid var(--line);box-shadow:0 8px 24px rgba(20,20,40,.13);width:100%}
+.then .btn{background:#14141a;color:#fff}.then .btn:hover{background:#000}
+
+.pay{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,340px);gap:32px 72px;align-items:center}
+.pay .q{max-width:20ch}
+.pay p{margin-top:22px}
+
+.help{border-top:1px solid var(--line);display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:32px 72px;align-items:start}
+.mail{font:400 clamp(24px,2.6vw,32px)/1.2 "Instrument Serif",Georgia,serif;overflow-wrap:anywhere}
+.help h3{margin:34px 0 8px;font-size:20px}
+.help h3:first-child{margin-top:0}
+.help ul{margin:0 0 14px;padding-left:20px}
+.help li{margin:0 0 10px}
+details{border-top:1px solid var(--line)}
+details:last-of-type{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;padding:12px 0;min-height:48px;font-weight:600}
+details p{padding-bottom:4px}
+footer{border-top:1px solid var(--line);padding:22px max(24px,calc((100vw - 1160px)/2)) 34px;display:flex;flex-wrap:wrap;gap:4px 24px;justify-content:space-between;font-size:15px;color:var(--dim)}
+footer a{color:inherit;display:inline-block;padding:10px 0}
+@media (max-width:860px){
+ .hero-in,.map,.lite,.two,.old,.paper,.pay,.help{grid-template-columns:minmax(0,1fr)}
+ .hero-tx{padding-bottom:12px}
+ .phone{max-height:400px;width:min(300px,100%);margin:0 auto}
+ .feats{grid-template-columns:minmax(0,1fr)}
+ .f-wide,.f-slim{grid-column:1/-1}
+ .crop{aspect-ratio:4/5;max-width:420px}
+ .more{grid-template-columns:minmax(0,1fr)}
+ .old img{max-width:300px}
+ .pay .shot{max-width:300px}
+ .lite a.pic{order:2}
+}
+@media (max-width:600px){
+ .hear{grid-template-columns:minmax(0,1fr)}
+ .top nav a:last-child{display:none}
+ .cables li{grid-template-columns:minmax(0,1.05fr) 28px minmax(0,1.35fr);font-size:16px;gap:16px}
+ .pairs td{padding-right:14px;font-size:16px}
+}
+</style>
 </head>
 <body>
-<header><div class="wrap">
-<a class="mark" href="/weathergen/" aria-current="page">weathergen</a>
-<nav aria-label="Site"><a href="/weathergen/privacy/">Privacy</a> &nbsp; <a href="/">jordanalegant.music</a></nav>
-</div></header>
-<main><div class="wrap">
-<h1>WeatherGen</h1>
-<p class="lede">Ambient music made from the weather, as it happens. For iPhone, with iOS 27.1 or later.</p>
-<p class="label">Coming soon to the App Store</p>
 
-<h2>Get help</h2>
-<p>Write to <a href="mailto:support@jordanalegant.music">support@jordanalegant.music</a>. Say which iPhone you have and which place you were following, and attach a screenshot if you can.</p>
+<div class="hero">
+<canvas id="sky" aria-hidden="true"></canvas>
+<header class="top">
+<a class="mark" href="/weathergen/">weathergen</a>
+<nav aria-label="Page"><a href="#app">The app</a><a href="#story">2010</a><a href="#help">Help</a><a href="/weathergen/privacy/">Privacy</a><a href="/">jordanalegant.music</a></nav>
+</header>
+<main>
+<div class="hero-in">
+<div class="hero-tx">
+<h1>The weather, played as music</h1>
+<p class="lede">WeatherGen looks up the weather where you are, or in any city you choose, and plays it. When the weather changes, so does the music.</p>
+<div class="get"><a class="btn" id="lb" href="/weathergen/lite/">Play the free lite version</a>
+<p class="label">Coming soon to the App Store</p></div>
+<p class="need">For iPhone, with iOS 27.1 or later. <a href="#help">Help and support</a></p>
+<div class="try">
+<p id="tryl">Nine weathers, each with its own sound</p>
+<div class="wx" id="wx" role="group" aria-labelledby="tryl"></div>
+<p id="say" aria-live="polite">Rain: minor harmony, soft wooden mallets and a low drone under the melody.</p>
+</div>
+</div>
+<div class="phone"><img src="img/app-score.jpg" width="660" height="1435" alt="WeatherGen on an iPhone, following Seattle in drizzle, with the melody and chords drawn as a score"></div>
+</div>
+</div>
 
-<h2>Getting started</h2>
+<section class="band map" id="app">
+<div>
+<h2>Every part of the weather moves something</h2>
+<p>You start with these connections. Open the patch bay to change any of them, or to connect any other part of the weather to any other part of the sound.</p>
+</div>
+<ul class="cables" aria-label="What each part of the weather changes">
+<li style="--c:#5cbd86"><span>Wind</span><i></i><span>Tempo, and how busy it is</span></li>
+<li style="--c:#e08a63"><span>Temperature</span><i></i><span>How the melody moves</span></li>
+<li style="--c:#58afbf"><span>Humidity</span><i></i><span>Reverb</span></li>
+<li style="--c:#9a78db"><span>Pressure</span><i></i><span>How long notes last</span></li>
+<li style="--c:#9a78db"><span>Falling pressure</span><i></i><span>Detune</span></li>
+<li style="--c:#5cbd86"><span>Wind direction</span><i></i><span>Key</span></li>
+<li style="--c:#b7cdea"><span>Moon</span><i></i><span>Echoes</span></li>
+<li style="--c:#b7cdea"><span>Clouds</span><i></i><span>Softer highs</span></li>
+<li style="--c:#dcab4e"><span>Sun</span><i></i><span>Brighter highs</span></li>
+</ul>
+</section>
+
+<section class="band feats" aria-label="What you can do with it">
+<figure class="f-slim"><div class="shot crop"><img src="img/app-night.jpg" width="660" height="1435" loading="lazy" alt="Nairobi at night in WeatherGen, with violet lights drifting in the sky view"></div>
+<figcaption><h3>Follow your sky, or any city</h3><p>Use where you are, a city or a US ZIP code. Random picks somewhere new, and Drift travels from city to city.</p></figcaption></figure>
+<figure class="f-wide"><div class="shot"><img src="img/app-reverb-open.jpg" width="1500" height="1055" loading="lazy" alt="The reverb tank open on a large iPhone screen, with each instrument placed inside a room with a rounded end"></div>
+<figcaption><h3>Draw the room it plays in</h3><p>Change the shape of the reverb tank, and place each instrument inside it.</p></figcaption></figure>
+<div class="more">
+<div><h3>Radar becomes melody</h3><p>In rain, snow and storms in the US, the radar picture around the place you follow is played as a phrase. Near is low, far is high.</p></div>
+<div><h3>Touch the sky and it answers</h3><p>Tap or hold the moving sky while it plays. Each weather responds in its own way.</p></div>
+<div><h3>Fall asleep to it</h3><p>It keeps playing with the screen locked, and the sleep timer fades it out gently.</p></div>
+<div><h3>Pick your own weather</h3><p>Choose rain on a clear day, or set the temperature, wind and pressure yourself.</p></div>
+<div><h3>Mix it, and age it</h3><p>Set the bells, pads, bass, texture, strings and choir. Add tape wear, wow and flutter.</p></div>
+<div><h3>No AI writes this music</h3><p>Every note comes from patterns, rules and chance, steered by the weather and played live on your phone.</p></div>
+</div>
+</section>
+
+<section class="band lite" id="lite">
+<div>
+<h2>Play it in your browser</h2>
+<p>WeatherGen Lite is free and uses real weather. Pick a city, press Play, and leave it running. There is nothing to install and no account.</p>
+<p style="margin-top:24px"><a class="btn" href="/weathergen/lite/">Open WeatherGen Lite</a></p>
+</div>
+<a class="pic" href="/weathergen/lite/"><img src="img/lite.jpg" width="1200" height="630" loading="lazy" alt="WeatherGen Lite playing heavy rain in Cleveland, Ohio"></a>
+</section>
+
+<section class="band then" id="story">
+<div class="two">
+<h2>It began at Berklee in 2010</h2>
+<div><p>Jordan Alegant made the first version over one summer, as the capstone project of an Electronic Production and Design major. It was a Max/MSP patch, programmed by hand, that fetched the weather from Yahoo, composed from it, and played the result on Csound instruments.</p></div>
+</div>
+<div class="patch"><img src="img/2010-patch.jpg" width="1776" height="1118" loading="lazy" alt="One window of the 2010 Max/MSP patch: hundreds of small boxes joined by crossing lines, with a green Go button and a red Stop button"></div>
+<p class="mono">One window of the original patch, August 2010</p>
+
+<div class="stack">
+<h2>Rain, then and now</h2>
+<div class="hear">
+<figure><div class="pic"><video id="v10" controls preload="none" playsinline poster="img/2010-rain-poster.jpg" src="media/2010-rain.mp4" width="874" height="540" aria-label="The 2010 program playing showers"></video></div>
+<figcaption><span class="yr">2010</span><p>The original playing showers. On screen is its phrase generator, which splits a melody, reverses it and turns it upside down.</p></figcaption></figure>
+<figure><div class="pic"><img src="img/app-score-open.jpg" width="1500" height="1055" loading="lazy" alt="The iPhone app playing rain, with its melody and chords drawn as a score"></div>
+<figcaption><span class="yr">2026</span><p>Rain from the iPhone app, played by its own sound engine.</p><audio id="a26" controls preload="none" src="media/2026-rain.mp3" aria-label="The iPhone app playing rain"></audio></figcaption></figure>
+</div>
+</div>
+
+<div class="stack old">
+<div>
+<h2>Some of the buttons never left</h2>
+<table class="pairs">
+<thead><tr><th scope="col">2010</th><th scope="col">2026</th></tr></thead>
+<tbody>
+<tr><td>Poll for data</td><td>Poll</td></tr>
+<tr><td>random!</td><td>Random</td></tr>
+<tr><td>Semi-random city tour, every 60 seconds</td><td>Drift</td></tr>
+<tr><td>Six kinds of weather</td><td>Nine</td></tr>
+<tr><td>Two voices and a drum machine. The paper admits “there is no bass line”.</td><td>Bells, pads, bass, texture, percussion, strings and choir</td></tr>
+<tr><td>An iPad as a remote control for a computer</td><td>All of it on the phone</td></tr>
+</tbody>
+</table>
+</div>
+<div><img src="img/2010-interface.jpg" width="318" height="421" loading="lazy" alt="Part of the 2010 interface, with a zip code box, a random button, weather readings, and big Go and Stop buttons"><p class="mono" style="margin-top:10px">Part of the 2010 interface</p></div>
+</div>
+
+<div class="stack paper" id="paper">
+<div>
+<h2>Read the original paper</h2>
+<p>“weather generated music” explains how the first version worked, from fetching the weather to the question that took most of the time: “what does partly cloudy sound like?”</p>
+<p style="margin-top:24px"><a class="btn" href="paper/weather-generated-music-2010.pdf" target="_blank" rel="noopener">Read the paper</a></p>
+<p class="mono">PDF, 25 pages, 5.6 MB. Summer 2010</p>
+</div>
+<div class="sheets" aria-hidden="true"><img src="img/paper-1.jpg" width="638" height="825" loading="lazy" alt=""><img src="img/paper-3.jpg" width="638" height="825" loading="lazy" alt=""><img src="img/paper-13.jpg" width="638" height="825" loading="lazy" alt=""><img src="img/paper-14.jpg" width="638" height="825" loading="lazy" alt=""></div>
+</div>
+</section>
+
+<section class="band pay">
+<div>
+<p class="q" style="margin-top:0">“Just imagine an iPhone or iPad application that grabs data from the weather, your GPS coordinates…”</p>
+<p class="mono src">From the last page of the 2010 paper’s final chapter</p>
+<p>Sixteen years later, that is WeatherGen. Jordan rebuilt it for iPhone with help from AI coding tools. The tangle of patch cables is still there too, tidied into a patch bay you can rewire with a finger.</p>
+<div class="get"><p class="label">Coming soon to the App Store</p></div>
+</div>
+<div class="shot"><img src="img/app-patchbay.jpg" width="660" height="1435" loading="lazy" alt="The patch bay in the iPhone app, with coloured cables from weather readings on the left to sound controls on the right"></div>
+</section>
+
+<section class="band help" id="help">
+<div>
+<h2>Help and support</h2>
+<p class="mail"><a href="mailto:support@jordanalegant.music">support@jordanalegant.music</a></p>
+<p>Say which iPhone you have and which place you were following, and attach a screenshot if you can.</p>
+</div>
+<div>
+<h3>Getting started</h3>
 <ul>
 <li>The music starts by itself, with a simulated sunny day. The button at the bottom stops and starts it.</li>
 <li>To hear real weather, tap the arrow on the Listen tab for where you are. Or type a city or US ZIP code and tap Poll.</li>
 <li>Random picks a city for you. Drift travels from one to the next.</li>
 <li>While it plays, touch the moving sky, or hold it, to join in.</li>
 </ul>
-
-<h2>Common questions</h2>
-<p><b>I can’t hear anything.</b><br>Make sure it’s playing, using the button at the bottom. Then check your iPhone’s volume and the Volume slider in the Mix tab.</p>
-<p><b>It says “Weather unavailable”.</b><br>The rest of the message says why. If location is off, turn it on for WeatherGen in your iPhone’s Settings, or enter a city instead. If you’re offline, the music keeps playing and live weather comes back when you reconnect.</p>
-<p><b>It can’t find my town.</b><br>The list of places is built into the app, so the smallest towns may be missing. Try a larger one nearby, or a ZIP code in the US.</p>
-<p><b>Can I hear rain when it isn’t raining?</b><br>Yes. Choose any weather under Force Condition in the Shape tab. Choose Auto to follow the readings again.</p>
-<p><b>What does Radar do?</b><br>In rain, snow and storms in the US, the radar picture around the place you follow becomes a melody: near is low, far is high. Set Radar to 0 in the Mix tab to turn it off.</p>
-<p><b>Will it play while I sleep?</b><br>Yes, with the screen locked. The sleep timer in the Mix tab fades the music out and stops it.</p>
-<p><b>Does it need the internet?</b><br>Yes, for live weather. The music itself is made on your iPhone.</p>
-<p><b>Is the music made by AI?</b><br>No. Every note comes from patterns, rules and chance, steered by the weather and played live on your device.</p>
-<p><b>Can I rely on it for forecasts or warnings?</b><br>No. Use a weather service for anything that matters to your safety.</p>
-
-<h2>Where the weather comes from</h2>
-<p>Weather data is from Apple Weather, with <a href="https://weatherkit.apple.com/legal-attribution.html">other data sources</a> credited by Apple; the music is made from a modified form of it. Radar and space weather data are from NOAA, which does not endorse this app. Place names are from <a href="https://www.geonames.org/">GeoNames</a>, under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
-
-<h2>Privacy</h2>
+<h3>Common questions</h3>
+<details><summary>I can’t hear anything.</summary><p>Make sure it’s playing, using the button at the bottom. Then check your iPhone’s volume and the Volume slider in the Mix tab.</p></details>
+<details><summary>It says “Weather unavailable”.</summary><p>The rest of the message says why. If location is off, turn it on for WeatherGen in your iPhone’s Settings, or enter a city instead. If you’re offline, the music keeps playing and live weather comes back when you reconnect.</p></details>
+<details><summary>It can’t find my town.</summary><p>The list of places is built into the app, so the smallest towns may be missing. Try a larger one nearby, or a ZIP code in the US.</p></details>
+<details><summary>Can I hear rain when it isn’t raining?</summary><p>Yes. Choose any weather under Force Condition in the Shape tab. Choose Auto to follow the readings again.</p></details>
+<details><summary>What does Radar do?</summary><p>In rain, snow and storms in the US, the radar picture around the place you follow becomes a melody: near is low, far is high. Set Radar to 0 in the Mix tab to turn it off.</p></details>
+<details><summary>Will it play while I sleep?</summary><p>Yes, with the screen locked. The sleep timer in the Mix tab fades the music out and stops it.</p></details>
+<details><summary>Does it need the internet?</summary><p>Yes, for live weather. The music itself is made on your iPhone.</p></details>
+<details><summary>Is the music made by AI?</summary><p>No. Every note comes from patterns, rules and chance, steered by the weather and played live on your device.</p></details>
+<details><summary>Can I rely on it for forecasts or warnings?</summary><p>No. Use a weather service for anything that matters to your safety.</p></details>
+<h3>Where the weather comes from</h3>
+<p>Weather data in the app is from Apple Weather, with <a href="https://weatherkit.apple.com/legal-attribution.html">other data sources</a> credited by Apple; the music is made from a modified form of it. Radar and space weather data are from NOAA, which does not endorse this app. Place names are from <a href="https://www.geonames.org/">GeoNames</a>, under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. The lite version uses weather from MET Norway.</p>
+<h3>Privacy</h3>
 <p>There is no account, no advertising and no tracking. The <a href="/weathergen/privacy/">privacy policy</a> says where the place you follow is sent, and why.</p>
-</div></main>
-<footer><div class="wrap">WeatherGen · Jordan Alegant · 2026</div></footer>
+</div>
+</section>
+</main>
+<footer><span>WeatherGen · Jordan Alegant · 2026</span><span><a href="#help">Help</a> &nbsp; <a href="/weathergen/privacy/">Privacy</a> &nbsp; <a href="/">jordanalegant.music</a></span></footer>
+<script>
+{
+// name, sky top, sky bottom, light, how it sounds, kind of weather drawn
+const W=[
+['Sunny','#17386b','#a8652f','#f2c063','major harmony, with a warm analog lead and pads.','sun'],
+['Partly cloudy','#1c3f6a','#4f7f9c','#e9d5a0','major and relaxed, with a few wooden mallets.','cloud'],
+['Cloudy','#1b2431','#4b5b6d','#b9c6d6','minor and subdued, with breathy pads and wooden mallets.','cloud'],
+['Night','#080a1c','#2c2358','#9b86ea','minor and dark, with bells played by a bow.','night'],
+['Rain','#0a1822','#1f5a69','#74c6d4','minor harmony, soft wooden mallets and a low drone under the melody.','rain'],
+['Storm','#0c1020','#33405f','#8fa6d8','minor and tense, with thunder and bowed strings.','rain'],
+['Heavy storm','#07070f','#332a4a','#a68fd6','the deepest drone, more thunder and more distortion.','rain'],
+['Snow','#1e2b45','#6884a3','#eef5ff','glass bells over a softened mix, as if under snow.','snow'],
+['Fog','#23292e','#66746f','#cfdad2','eerie bowed strings, with the high end blurred away.','fog']];
+const cv=document.getElementById('sky'),g=cv.getContext('2d'),box=document.getElementById('wx'),say=document.getElementById('say');
+const still=matchMedia('(prefers-reduced-motion:reduce)');
+let cur=4,w=0,h=0,raf=0,last=0,shown=true,T=0,spr,P=[],N=[],R=1;
+const rnd=(a,b)=>a+Math.random()*(b-a);
+function sprite(col){const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),q=x.createRadialGradient(64,64,0,64,64,64);q.addColorStop(0,col+'aa');q.addColorStop(.5,col+'44');q.addColorStop(1,col+'00');x.fillStyle=q;x.fillRect(0,0,128,128);return c}
+function seed(){const k=W[cur][5],heavy=cur===6?1.7:cur===5?1.2:1;spr=sprite(W[cur][3]);
+ const n=k==='rain'?Math.round(w/9*heavy):k==='snow'?Math.round(w/11):k==='fog'?12:k==='night'?22:12;
+ P=Array.from({length:n},()=>({x:rnd(0,w),y:rnd(0,h),r:k==='fog'?rnd(180,420):k==='snow'?rnd(1.5,4.5):k==='rain'?rnd(12,34):rnd(24,150),v:rnd(.6,1.4),p:rnd(0,6.3)}));
+ if(k==='sun')P[0]={x:w*.62,y:h*.3,r:Math.max(260,w*.26),v:0,p:0};
+ N=Array.from({length:Math.max(9,Math.round(w/70))},(_,i)=>({x:i*70+rnd(0,40),y:.3+.5*Math.abs(Math.sin(i*.9+cur))+rnd(-.05,.05),l:rnd(24,90),hit:0}))}
+function draw(dt){const [,a,b,c,,k]=W[cur],s=g.createLinearGradient(0,0,0,h);s.addColorStop(0,a);s.addColorStop(1,b);g.globalAlpha=1;g.fillStyle=s;g.fillRect(0,0,w,h);T+=dt;
+ g.strokeStyle=c;g.fillStyle=c;
+ if(k==='rain'){g.lineWidth=1.2;const sl=cur===4?.12:.3;for(const o of [0,1]){g.globalAlpha=o?.42:.2;g.beginPath();for(let i=o;i<P.length;i+=2){const p=P[i];p.y+=p.v*(o?620:400)*dt;p.x-=p.v*(o?620:400)*sl*dt;if(p.y>h){p.y=-40;p.x=rnd(0,w*1.3)}g.moveTo(p.x,p.y);g.lineTo(p.x-p.r*sl,p.y+p.r)}g.stroke()}}
+ else if(k==='snow'){g.globalAlpha=.75;g.beginPath();for(const p of P){p.y+=p.r*11*dt;p.x+=Math.sin(T*.6+p.p)*10*dt;if(p.y>h+6){p.y=-6;p.x=rnd(0,w)}g.moveTo(p.x+p.r,p.y);g.arc(p.x,p.y,p.r,0,6.3)}g.fill()}
+ else for(const p of P){p.x+=p.v*(k==='fog'?14:9)*dt;if(p.x-p.r>w)p.x=-p.r;g.globalAlpha=k==='fog'?.34:.3+.25*Math.sin(T*.5+p.p);g.drawImage(spr,p.x-p.r,p.y-p.r,p.r*2,p.r*2)}
+ // the score: notes drift past a playhead and light up as they sound
+ const head=w>860?w*.6:w*.8;g.lineWidth=2;for(const o of N){o.x-=34*dt;if(o.x+o.l<0){o.x=w+rnd(10,70);o.hit=0}
+  if(o.x<head&&!o.hit)o.hit=T;const f=o.hit?Math.max(0,1-(T-o.hit)/1.8):0,y=o.y*h,k=w>860&&o.x>w*.44?1:.4;g.globalAlpha=(.2+.6*f)*k;g.beginPath();g.moveTo(o.x,y);g.lineTo(o.x+o.l,y);g.stroke();g.beginPath();g.arc(o.x,y,3.5+2.5*f,0,6.3);g.fill();if(f>0){g.globalAlpha=f*.8*k;g.drawImage(spr,o.x-34,y-34,68,68)}}
+ g.globalAlpha=1}
+function tick(t){raf=requestAnimationFrame(tick);if(t-last<31)return;const dt=Math.min(.05,(t-last)/1000);last=t;draw(dt)}
+function run(){cancelAnimationFrame(raf);raf=0;if(shown&&!document.hidden&&!still.matches)raf=requestAnimationFrame(tick);else draw(0)}
+function size(){const nw=cv.clientWidth,nh=cv.clientHeight;if(!nw||(nw===w&&Math.abs(nh-h)<90&&h))return;w=nw;h=nh;R=Math.min(devicePixelRatio||1,1.5);cv.width=w*R;cv.height=h*R;g.setTransform(R,0,0,R,0,0);seed();draw(0)}
+box.innerHTML=W.map((x,i)=>`<button type="button" id="wx${i}" aria-pressed="${i===cur}">${x[0]}</button>`).join('');
+box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cur=+b.id.slice(2);[...box.children].forEach((x,i)=>x.setAttribute('aria-pressed',i===cur));say.textContent=W[cur][0]+': '+W[cur][4];seed();draw(0)});
+new ResizeObserver(size).observe(cv);size();
+new IntersectionObserver(e=>{shown=e[0].isIntersecting;run()}).observe(cv);
+document.addEventListener('visibilitychange',run);still.addEventListener('change',run);
+const pl=[document.getElementById('v10'),document.getElementById('a26')];pl.forEach((m,i)=>m.addEventListener('play',()=>pl[1-i].pause()));
+}
+</script>
 </body>
 </html>
