@@ -1,0 +1,26 @@
+@font-face{font-family:"DM Mono";src:url(fonts/DMMono-Regular.ttf);font-weight:400;font-display:swap}
+@font-face{font-family:"DM Mono";src:url(fonts/DMMono-Medium.ttf);font-weight:500;font-display:swap}
+@font-face{font-family:"Instrument Serif";src:url(fonts/InstrumentSerif-Regular.ttf);font-weight:400;font-display:swap}
+:root{--bg:#060609;--ink:#d8d6d0;--dim:#8c8aa2;--line:#1e1e35;--accent:#6b9fd8}
+@media (prefers-color-scheme:light){:root{--bg:#f7f7fa;--ink:#17171f;--dim:#5a5870;--line:#d9d9e4;--accent:#2f65a3}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Helvetica,Arial,sans-serif}
+.wrap{max-width:680px;margin:0 auto;padding:0 24px}
+header{border-bottom:1px solid var(--line)}
+header .wrap{display:flex;justify-content:space-between;align-items:baseline;padding-top:18px;padding-bottom:18px;gap:16px;flex-wrap:wrap}
+.mark{font:400 26px/1 "Instrument Serif",Georgia,serif;color:var(--ink);text-decoration:none}
+nav a,.label,footer{font-family:"DM Mono",ui-monospace,Menlo,monospace;font-size:12px;color:var(--dim)}
+nav a{text-decoration:none}
+nav a:hover{color:var(--ink)}
+main{padding:56px 0 72px}
+h1{font:400 46px/1.08 "Instrument Serif",Georgia,serif;margin:0 0 16px;text-wrap:balance}
+.lede{font-size:19px;line-height:1.55;margin:0 0 20px}
+h2{font:400 26px/1.2 "Instrument Serif",Georgia,serif;margin:40px 0 8px}
+p{margin:0 0 14px}
+ul{margin:0 0 14px;padding-left:20px}
+li{margin:0 0 10px}
+a{color:var(--accent);text-underline-offset:3px}
+a:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+footer{border-top:1px solid var(--line)}
+footer .wrap{padding-top:20px;padding-bottom:32px}
