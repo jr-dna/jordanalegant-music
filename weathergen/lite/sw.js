@@ -1,4 +1,4 @@
-const CACHE = 'weathergen-lite-2';
+const CACHE = 'weathergen-lite-3';
 const ASSETS = ['./', './manifest.json', './tz.js', './cities.txt', './zips.txt', './peerjs.min.js', './icon-192.png', './fonts/DMMono-Regular.ttf', './fonts/DMMono-Medium.ttf', './fonts/InstrumentSerif-Regular.ttf'];
 
 self.addEventListener('install', e => {

@@ -287,8 +287,8 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-off
         <div class="vol-row"><span class="vol-label">Delay</span><input class="vol-slider" type="range" min="0" max="100" value="30" id="delayWet" aria-label="Delay amount"></div>
       </div>
       <div class="meta-section"><div class="meta-title">Engine</div>
-        <div class="tape-row" style="display:flex;gap:6px;margin-bottom:10px"><button class="eng-btn active" data-eng="classic">Classic</button><button class="eng-btn" data-eng="nextgen">Next-gen</button></div>
-        <div class="ng-status" id="ngStatus" style="display:none">pulse <b id="ngPulse">—</b> · motif <b id="ngMotif">listening…</b><br>voice leading · motif memory · call &amp; response · shared pulse · spectral shadow</div>
+        <div class="tape-row" style="display:flex;gap:6px;margin-bottom:10px"><button class="eng-btn" data-eng="classic">Classic</button><button class="eng-btn active" data-eng="nextgen">Next-gen</button></div>
+        <div class="ng-status" id="ngStatus">pulse <b id="ngPulse">—</b> · motif <b id="ngMotif">listening…</b><br>voice leading · motif memory · call &amp; response · shared pulse · spectral shadow</div>
       </div>
       <div class="meta-section"><div class="meta-title">Tape</div>
         <div class="tape-row" style="display:flex;gap:6px;margin-bottom:14px"><button class="tape-btn active" data-tape="off">Off</button><button class="tape-btn" data-tape="subtle">Subtle</button><button class="tape-btn" data-tape="medium">Medium</button><button class="tape-btn" data-tape="heavy">Heavy</button></div>
@@ -389,7 +389,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-off
 <p><strong>Master Volume</strong> — overall output level.</p>
 <p><strong>Density</strong> — scales how often notes and events occur across all voices. Center is default (1×). Left is sparse, right is dense.</p>
 <p><strong>Sleep Timer</strong> — Off / 30m / 60m / 90m / 2hr. Starts a gentle 2-minute fade to silence before auto-stopping. Room connections are preserved — tap play to resume.</p>
-<p><strong>Engine</strong> — Classic or Next-gen (see below). Switches live, mid-performance.</p>
+<p><strong>Engine</strong> — Next-gen (see below) or Classic. The page starts on Next-gen and remembers your choice. Switches live, mid-performance.</p>
 </div>
 
 <div class="help-section"><h3>Next-gen Engine</h3>
@@ -1293,7 +1293,7 @@ function stopCloudRoll(){
 // ========== NEXT-GEN ENGINE (v7.0) ==========
 // A voice-led pad bank · C motif memory · D call & response (texture / self / bass / room peers)
 // F shared pulse with drifting presence · S spectral shadow (event-scheduled dynamic EQ)
-var NG={on:false,
+var NG={on:true,
   A:{maxStep:4,glide:1.8},C:{len:4,every:240},D:{delay:1.0,oct:12,gain:0.5},
   F:{bar:4,subdiv:2,drift:1},S:{depth:3,q:4,rel:1.2,fxDepth:10,fxQ:2.5},
   pulse:null,shadow:null};
@@ -2424,7 +2424,7 @@ window.addEventListener('load',function(){
   window.addEventListener('touchend',function(){try{stopFogStutter();stopCloudRoll();}catch(ex){}});
   document.querySelectorAll('.eng-btn').forEach(function(b){b.addEventListener('click',function(){setEngine(b.dataset.eng==='nextgen')})});
   document.getElementById('vizToggle').addEventListener('click',function(e){e.stopPropagation();setScoreView(!scoreView)});
-  try{if(localStorage.getItem('wg_engine')==='nextgen')setEngine(true);if(localStorage.getItem('wg_scoreview')==='1')setScoreView(true)}catch(e){}
+  try{if(localStorage.getItem('wg_engine')==='classic')setEngine(false);if(localStorage.getItem('wg_scoreview')==='1')setScoreView(true)}catch(e){}
   setInterval(function(){var p=document.getElementById('ngPulse');if(p&&NG.pulse)p.textContent=Math.round(NG.pulse.bpm)+' bpm · presence '+Math.round(NG.pulse.P*100)+'%'},2000);
   updateTransportClock();setInterval(function(){updateTransportClock();if(localLayers.length)updateLocalLayerList();if(document.getElementById("peerList").innerHTML)updatePeerList()},15000);
   S.melPhrase=genP(SCALES.sunny,12);S.melPP=[...S.melPhrase];updatePD(S.melPP,-1);
