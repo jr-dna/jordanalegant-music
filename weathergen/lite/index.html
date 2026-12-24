@@ -375,7 +375,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-off
 <div class="help-section"><h3>Shape Tab — Rooms (Multiplayer)</h3>
 <p>Create shared ambient sessions with other people in real time.</p>
 <p><strong>Create Room</strong> — generates a 4-letter room code. Share it with others to start a session.</p>
-<p><strong>Join Room</strong> — enter a room code to connect. You can also join via a shared link.</p>
+<p><strong>Join Room</strong> — enter a room code to connect. A shared link fills in the code for you.</p>
 <p><strong>Share</strong> — sends a join link (or copies it to clipboard).</p>
 <p><strong>Leave</strong> — disconnects from the room. Your local playback continues independently.</p>
 <p>Each peer’s weather shapes their own voice. All voices layer together through a shared mix. Peer colors appear in the peer list. Canvas taps are visible to all peers as colored ripples with quiet accompanying sounds.</p>
@@ -2163,8 +2163,8 @@ function handleHostConnection(conn){
         spawnRemoteVoice(peerId,data.city||'Peer',color,data.weather,data.mode);
       }else{
         var rv=remoteVoices[peerId];
-        rv.voice.weather=data.weather;rv.voice.mode=data.mode||'sunny';rv.voice.um();
-        rv.city=data.city||rv.city;rv.name=data.city||rv.name;
+        rv.voice.weather=wgWeather(data.weather,rv.voice.weather);rv.voice.mode=wgMode(data.mode);rv.voice.um();
+        rv.city=wgName(data.city,rv.city);rv.name=wgName(data.city,rv.name);
       }
       broadcastToAll({type:'peer_weather',peerId:peerId,weather:data.weather,mode:data.mode,city:data.city},peerId);
       updatePeerList();
@@ -2236,8 +2236,8 @@ function joinRoom(roomCode){
             spawnRemoteVoice(data.peerId,data.city||'Peer',COLORS[Object.keys(remoteVoices).length%COLORS.length],data.weather,data.mode);
           }else{
             var rv=remoteVoices[data.peerId];
-            rv.voice.weather=data.weather;rv.voice.mode=data.mode||'sunny';rv.voice.um();
-            rv.city=data.city||rv.city;rv.name=data.city||rv.name;
+            rv.voice.weather=wgWeather(data.weather,rv.voice.weather);rv.voice.mode=wgMode(data.mode);rv.voice.um();
+            rv.city=wgName(data.city,rv.city);rv.name=wgName(data.city,rv.name);
           }
           updatePeerList();
         }
@@ -2251,8 +2251,8 @@ function joinRoom(roomCode){
             spawnRemoteVoice('host',data.city||'Host','#4ad89c',data.weather,data.mode);
           }else{
             var rhv=remoteVoices['host'];
-            rhv.voice.weather=data.weather;rhv.voice.mode=data.mode||'sunny';rhv.voice.um();
-            rhv.city=data.city||rhv.city;
+            rhv.voice.weather=wgWeather(data.weather,rhv.voice.weather);rhv.voice.mode=wgMode(data.mode);rhv.voice.um();
+            rhv.city=wgName(data.city,rhv.city);
           }
           updatePeerList();
         }
@@ -2267,7 +2267,11 @@ function joinRoom(roomCode){
 }
 
 function spawnRemoteVoice(peerId,name,color,weather,mode){
-  if(remoteVoices[peerId])return;
+  // A peer's id, name, colour and weather arrive over the room: take only the shapes expected.
+  if(!wgId(peerId)||Object.prototype.hasOwnProperty.call(remoteVoices,peerId))return;
+  name=wgName(name,'Peer');color=wgColor(color);
+  if(!weather||typeof weather!=='object'||Array.isArray(weather))weather=null;
+  if(typeof mode!=='string'||!/^[a-z_-]{1,24}$/i.test(mode))mode=null;
   var bus=ensureBus();
   var v=new Voice(bus,Object.keys(remoteVoices).length+2);
   if(weather){v.weather=weather}
@@ -2322,19 +2326,32 @@ function broadcastWeather(){if(isTimeTraveling)return;
 
 
 function showToast(msg){}
+// Everything a room peer sends is text from a stranger. It goes into the page
+// only through these: wgEsc for anything written as HTML, wgColor and wgId for
+// values that land inside attributes.
+function wgEsc(v){
+  return String(v==null?'':v).slice(0,80).replace(/[&<>"'`]/g,function(c){return'&#'+c.charCodeAt(0)+';'});
+}
+function wgColor(v){return typeof v==='string'&&/^#[0-9a-fA-F]{3,8}$/.test(v)?v:'#4ad89c'}
+function wgId(v){return typeof v==='string'&&/^[A-Za-z0-9_-]{1,64}$/.test(v)&&v!=='__proto__'&&v!=='constructor'&&v!=='prototype'}
+function wgName(v,fallback){return typeof v==='string'&&v.trim()?v.replace(/[\u0000-\u001f\u007f]/g,'').trim().slice(0,60):fallback}
+function wgWeather(v,old){return v&&typeof v==='object'&&!Array.isArray(v)?v:old}
+function wgMode(v){return typeof v==='string'&&/^[a-z_-]{1,24}$/i.test(v)?v:'sunny'}
 function updatePeerList(){
   var el=document.getElementById('peerList');
   var city=document.getElementById('zipInput').value||'';
   var lv=getLocalVoice();
   var localCond=lv?lv.mode:'—';
-  var html='<div class="peer-row"><div class="pd-circle" style="background:var(--green)"></div><span class="pd-name">You'+(isHost?' (host)':'')+'</span><span class="pd-condition">'+city+' · '+localCond+(S.weather.utcOffset!==null?' · '+formatTimeAtOffset(S.weather.utcOffset):'')+'</span></div>';
+  var html='<div class="peer-row"><div class="pd-circle" style="background:var(--green)"></div><span class="pd-name">You'+(isHost?' (host)':'')+'</span><span class="pd-condition">'+wgEsc(city)+' · '+wgEsc(localCond)+(S.weather.utcOffset!==null?' · '+wgEsc(formatTimeAtOffset(S.weather.utcOffset)):'')+'</span></div>';
   Object.keys(remoteVoices).forEach(function(id){
+    if(!wgId(id))return;
     var rv=remoteVoices[id];
     var cond=rv.voice?rv.voice.mode:'—';
     var peerCity=rv.city||rv.name||'Peer';
     var peerCondText=rv.voice&&rv.voice.weather&&rv.voice.weather.conditionText?rv.voice.weather.conditionText:cond;
-    var peerTZ=rv.voice&&rv.voice.weather&&rv.voice.weather.utcOffset!=null?' \u00b7 '+formatTimeAtOffset(rv.voice.weather.utcOffset):'';
-    html+='<div class="peer-row" data-peer="'+id+'"><div class="pd-circle" id="dot-'+id+'" style="background:'+rv.color+';color:'+rv.color+'"></div><span class="pd-name">'+peerCity+peerTZ+'</span><span class="pd-condition">'+peerCondText+'</span><input type="range" class="pd-vol" min="0" max="100" value="'+(rv.vol||55)+'" data-peer-vol="'+id+'"><button class="pd-mute'+(rv.muted?' muted':'')+'" data-peer-mute="'+id+'">'+(rv.muted?'unmute':'mute')+'</button></div>';
+    var peerTZ=rv.voice&&rv.voice.weather&&typeof rv.voice.weather.utcOffset==='number'&&isFinite(rv.voice.weather.utcOffset)?' \u00b7 '+formatTimeAtOffset(rv.voice.weather.utcOffset):'';
+    var peerColor=wgColor(rv.color);
+    html+='<div class="peer-row" data-peer="'+id+'"><div class="pd-circle" id="dot-'+id+'" style="background:'+peerColor+';color:'+peerColor+'"></div><span class="pd-name">'+wgEsc(peerCity)+wgEsc(peerTZ)+'</span><span class="pd-condition">'+wgEsc(peerCondText)+'</span><input type="range" class="pd-vol" min="0" max="100" value="'+(parseInt(rv.vol,10)||55)+'" data-peer-vol="'+id+'"><button class="pd-mute'+(rv.muted?' muted':'')+'" data-peer-mute="'+id+'">'+(rv.muted?'unmute':'mute')+'</button></div>';
   });
   el.innerHTML=html;
   // Bind volume sliders
@@ -2478,15 +2495,12 @@ window.addEventListener('load',function(){
     }
   });
 
-  // Auto-join from URL ?room= parameter
+  // A link with ?room= fills in the code and waits: joining is always the visitor's own tap,
+  // so nobody is connected to a stranger's room just by opening a link.
   var urlRoom=new URLSearchParams(window.location.search).get('room');
-  if(urlRoom){
-    document.getElementById('roomCodeInput').value=urlRoom;
-    setTimeout(function(){
-      var bus=ensureBus();
-      if(!voices.length){voices.push(new Voice(bus,0));voices[0].weather=S.weather;voices[0].mode=S.mode;voices[0].um()}
-      joinRoom(urlRoom);
-    },1500);
+  if(urlRoom&&/^WG[A-Z0-9]{4}$/i.test(urlRoom.trim())){
+    document.getElementById('roomCodeInput').value=urlRoom.trim().toUpperCase();
+    document.getElementById('roomStatus').textContent='Room '+urlRoom.trim().toUpperCase()+' is filled in. Tap Join to connect.';
   }
 
 
