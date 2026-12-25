@@ -1,0 +1,14 @@
+[
+{"name": "Anchorage, Alaska", "lat": 61.22, "lon": -149.9, "time": "2026-12-25T00:00:00Z", "symbol": "lightsnow", "c": -5.3, "hum": 87.0, "wind": 2.7, "dir": 26.4, "hpa": 983.8},
+{"name": "The North Pole", "lat": 89.9, "lon": 0, "time": "2026-12-25T00:00:00Z", "symbol": "partlycloudy_night", "c": -29.7, "hum": 78.9, "wind": 11.4, "dir": 282.3, "hpa": 1004.9},
+{"name": "Sapporo, Japan", "lat": 43.06, "lon": 141.35, "time": "2026-12-25T00:00:00Z", "symbol": "cloudy", "c": -5.7, "hum": 74.5, "wind": 2.5, "dir": 98.4, "hpa": 1019.7},
+{"name": "Bergen, Norway", "lat": 60.39, "lon": 5.32, "time": "2026-12-25T00:00:00Z", "symbol": "rain", "c": 7.1, "hum": 91.5, "wind": 8.6, "dir": 155.0, "hpa": 1007.1},
+{"name": "Boston, Massachusetts", "lat": 42.36, "lon": -71.06, "time": "2026-12-25T00:00:00Z", "symbol": "heavyrain", "c": 14.7, "hum": 96.5, "wind": 11.9, "dir": 164.5, "hpa": 1005.2},
+{"name": "Buffalo, New York", "lat": 42.89, "lon": -78.88, "time": "2026-12-25T00:00:00Z", "symbol": "cloudy", "c": 3.1, "hum": 68.1, "wind": 12.3, "dir": 242.0, "hpa": 1005.8},
+{"name": "Lisbon, Portugal", "lat": 38.72, "lon": -9.14, "time": "2026-12-25T00:00:00Z", "symbol": "clearsky_night", "c": 10.5, "hum": 90.1, "wind": 3.3, "dir": 48.2, "hpa": 1030.9},
+{"name": "Denver, Colorado", "lat": 39.74, "lon": -104.99, "time": "2026-12-25T00:00:00Z", "symbol": "fair_night", "c": 1.5, "hum": 34.9, "wind": 6.9, "dir": 79.9, "hpa": 1010.7},
+{"name": "Honolulu, Hawaii", "lat": 21.31, "lon": -157.86, "time": "2026-12-25T00:00:00Z", "symbol": "partlycloudy_day", "c": 25.8, "hum": 59.0, "wind": 7.5, "dir": 65.3, "hpa": 1017.2},
+{"name": "Sydney, Australia", "lat": -33.87, "lon": 151.21, "time": "2026-12-25T00:00:00Z", "symbol": "heavyrain", "c": 18.9, "hum": 84.4, "wind": 18.3, "dir": 173.6, "hpa": 1008.9},
+{"name": "Jakarta, Indonesia", "lat": -6.2, "lon": 106.85, "time": "2026-12-25T00:00:00Z", "symbol": "heavyrain", "c": 24.8, "hum": 96.7, "wind": 3.3, "dir": 277.3, "hpa": 1011.3},
+{"name": "Reykjavík, Iceland", "lat": 64.15, "lon": -21.94, "time": "2026-12-24T23:00:00Z", "symbol": "lightsleetshowers_night", "c": 0.3, "hum": 96.0, "wind": 3.2, "dir": 131.1, "hpa": 971.1}
+]

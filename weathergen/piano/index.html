@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>The weather plays the piano</title>
+<meta name="description" content="A page that plays itself. The weather of a place picks the notes, an upright piano plays them, and twelve strings answer. A preview of WeatherGen, River and Marionette by Jordan Alegant.">
+<link rel="canonical" href="https://jordanalegant.music/weathergen/piano/">
+<meta property="og:title" content="The weather plays the piano"><meta property="og:type" content="website"><meta property="og:url" content="https://jordanalegant.music/weathergen/piano/">
+<meta property="og:description" content="The weather picks the notes, a piano plays them, and twelve strings answer. Click once, then just listen.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:"Instrument Serif";src:url(InstrumentSerif-Regular.ttf);font-display:swap}
+@font-face{font-family:"DM Mono";src:url(DMMono-Regular.ttf);font-display:swap}
+:root{color-scheme:dark;--ink:#f1f4f6;--dim:#b9c1c9;--mint:#8ce4ce;--floor:#08080a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--floor);color:var(--ink);font:16px/1.45 "DM Mono",ui-monospace,Menlo,monospace;overflow:hidden}
+#view{position:relative;height:100%;overflow:hidden}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#vizCanvas{display:none}
+header{position:absolute;inset:0 0 auto 0;padding:24px 28px 60px;display:flex;justify-content:space-between;gap:10px 32px;flex-wrap:wrap;z-index:3;pointer-events:none;background:linear-gradient(rgba(4,6,12,.55),rgba(4,6,12,0))}
+h1{font:400 clamp(30px,3.6vw,50px)/1.02 "Instrument Serif",Georgia,serif;margin:0;text-wrap:balance}
+.pre{margin:8px 0 0;font-size:13px}.hear i{font-style:normal}
+.where{pointer-events:auto;text-align:right}
+.where label{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+select{font:400 24px/1 "Instrument Serif",Georgia,serif;color:var(--ink);background:none;border:0;border-bottom:1px solid rgba(241,244,246,.45);height:44px;padding:0 2px;max-width:100%;cursor:pointer}
+select option{background:#0c0f16;font:16px sans-serif}
+#sky{margin:8px 0 0;font-size:14px}
+#go{position:absolute;inset:0;z-index:2;width:100%;border:0;background:none;color:var(--ink);cursor:pointer;font:inherit;padding:0 24px 34vh;display:grid;place-content:center;justify-items:center;text-shadow:0 0 24px rgba(4,6,12,.9),0 0 6px rgba(4,6,12,.6)}
+#go b{font:400 clamp(38px,6vw,76px)/1 "Instrument Serif",Georgia,serif;margin-top:80px}
+#go span{margin-top:14px;max-width:36ch}
+#go[hidden]{display:none}
+footer{position:absolute;inset:auto 0 0 0;display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;padding:14px 28px 16px;z-index:3}
+button.c{font:inherit;color:var(--dim);background:none;border:0;height:44px;padding:0 4px;cursor:pointer}
+button.c:hover:not(:disabled),summary:hover{color:var(--ink)}
+.hear{display:flex;gap:22px}
+.hear button{position:relative}
+.hear button::after{content:"";position:absolute;left:4px;right:4px;bottom:7px;height:2px;background:rgba(241,244,246,.2)}
+.hear button.on{color:var(--ink)}.hear button.on::after{background:var(--mint);box-shadow:0 0 12px var(--mint)}
+#say{flex:1 1 150px;margin:0;color:var(--dim);font-size:14px;text-align:center}
+details{font-size:14px;color:var(--dim)}summary{cursor:pointer;height:44px;line-height:44px;list-style:none}summary::-webkit-details-marker{display:none}
+details>div{position:absolute;right:16px;bottom:calc(100% - 6px);width:min(460px,calc(100vw - 32px));max-height:62vh;overflow-y:auto;background:rgba(10,11,16,.94);border-radius:4px;padding:20px 22px;color:var(--ink)}
+details p{margin:0 0 12px}details p:last-child{margin:0}a{color:var(--mint)}
+.duck{display:flex;align-items:center;gap:12px;min-height:44px;margin-bottom:12px;cursor:pointer}.duck input{width:20px;height:20px;accent-color:var(--mint);margin:0}#dip{margin-left:auto;color:var(--mint)}
+:focus-visible{outline:2px solid var(--mint);outline-offset:2px}#go:focus-visible{outline-offset:-6px}
+header,footer>*{transition:opacity .9s}
+.idle header,.idle footer>*{opacity:0}.idle{cursor:none}
+@media(max-width:760px){header{padding:16px 18px 44px;gap:6px 32px}.pre{margin-top:5px}.where{text-align:left}select{font-size:21px;height:40px}#sky{margin-top:5px}footer{padding:6px 18px 12px;gap:0 14px}.hear{gap:14px}.hear i,#full{display:none}#say{order:5;flex-basis:100%;min-height:2.9em;text-align:left;font-size:13px}button.c,details{font-size:14px}details{margin-left:auto}#go{padding-bottom:30vh}}
+@media(prefers-reduced-motion:reduce){header,footer>*{transition:none}}
+</style></head><body>
+<main id="view">
+ <canvas id="land" aria-hidden="true"></canvas><canvas id="vizCanvas"></canvas><canvas id="all" aria-hidden="true"></canvas>
+ <header><div><h1>The weather plays the piano</h1><p class="pre">A preview: WeatherGen, River, Marionette.</p></div>
+  <div class="where"><label for="place">Whose weather</label><select id="place"></select><p id="sky">&nbsp;</p></div></header>
+ <button id="go"><b><script>document.write(matchMedia('(pointer:coarse)').matches?'Tap':'Click')</script> to begin</b><span>Then leave your hands in your lap. It plays itself.</span></button>
+ <footer id="foot">
+  <div class="hear" role="group" aria-label="What you hear">
+   <button class="c" data-s="0" aria-pressed="false">Weather</button><button class="c" data-s="1" aria-pressed="false"><i>+ </i>Piano</button><button class="c" data-s="2" aria-pressed="false"><i>+ </i>Strings</button></div>
+  <button class="c" id="pause" disabled>Pause</button>
+  <p id="say" aria-live="polite">Nobody touches the keys. The sky picks every note.</p>
+  <button class="c" id="full">Full screen</button>
+  <details id="about"><summary>About</summary><div>
+   <label class="duck" for="prism"><input type="checkbox" id="prism" checked>Prism clears room for the melody<span id="dip">0.0 dB</span></label>
+   <p>Three instruments by Jordan Alegant, playing together. <a href="https://jordanalegant.music/weathergen/">WeatherGen</a> turns the weather into notes: an iPhone app, coming soon, with a <a href="https://jordanalegant.music/weathergen/lite/">free web version</a>. River is the upright piano, coming soon. Marionette is the twelve strings, tuned to the scale the weather chose; its iPhone app is coming soon.</p>
+   <p>The curtain of light is WeatherGen's pad, low notes to the left. When the melody plays, <a href="https://jordanalegant.music/valley/prism/">Prism</a> dips the pad by up to 4 dB around that note, or around its octave inside the pad, and the light parts there. The gap is drawn bigger than it sounds.</p>
+   <p>The sun and moon stand where they were over that place at the time shown. The hills are imagined.</p>
+   <p>No AI writes this music. It comes from patterns, rules and chance, steered by the weather.</p>
+   <p>Based on data from <a href="https://api.met.no/">MET Norway</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>), changed into music. Not for forecasts or safety. Your browser asks them for the weather itself, so they see your IP address and the place you picked. This page has no account, no analytics and no cookies. <a href="https://jordanalegant.music/weathergen/privacy/">Privacy</a></p>
+   <p>The strings run on <a href="https://github.com/csound/csound">Csound 7.0.0</a>, unmodified, under LGPL 2.1. Piano samples: VCSL, public domain. <a href="licences/README.txt">Licences and source code</a></p></div></details>
+ </footer>
+</main>
+<script>
+// What engine.js expects from the page around it
+var FALL=1.6,vc=document.getElementById('vizCanvas'),vx=vc.getContext('2d'),vp=[],onFall,onNote,paintSky,onChord=function(){};
+</script>
+<script src="engine.js"></script>
+<script src="scene.js"></script>
+<script src="lock.js"></script>
+<script src="page.js"></script>
+</body></html>

@@ -1,0 +1,365 @@
+
+ksmps = 32
+nchnls = 2
+0dbfs = 1
+
+chnk "revtime", 3
+chnk "shimmer", 3
+chnk "bowpres", 3
+
+gaRevL init 0
+gaRevR init 0
+
+; ═══ instr 1: BASIC — modal pluck ═══
+; p4=freq p5=vel p6=pan
+instr 1
+  ifreq = p4
+  ivel  = p5
+  ipan  = p6
+
+  aexc noise ivel, 0
+  aenv expon 1, 0.004, 0.001
+  aexc = aexc * aenv
+
+  a1 mode aexc, ifreq,         1200
+  a2 mode aexc, ifreq * 2.0,    800
+  a3 mode aexc, ifreq * 3.0,    500
+  a4 mode aexc, ifreq * 4.0,    300
+  a5 mode aexc, ifreq * 5.0,    200
+
+  asig = a1*0.40 + a2*0.28 + a3*0.18 + a4*0.10 + a5*0.06
+  asig = asig * ivel * 0.25
+
+  ; Soft onset to prevent clicks, then sustain and fade
+  kenv linsegr 1, p3 - 0.1, 0.8, 0.1, 0
+  asig = asig * kenv
+
+  aL = asig * sqrt(1 - ipan)
+  aR = asig * sqrt(ipan)
+  out aL, aR
+  gaRevL = gaRevL + aL * 0.3
+  gaRevR = gaRevR + aR * 0.3
+endin
+
+; ═══ instr 2: AMBIENT — warm pad + octave ═══
+; p4=freq p5=vel p6=pan p7=octdir
+; 1=+1oct 2=-1oct 3=both±1 4=+2oct 5=-2oct 6=all
+instr 2
+  ifreq = p4
+  ivel  = p5
+  ipan  = p6
+  iodir = p7
+
+  aexc noise ivel * 0.7, 0
+  aenv expon 1, 0.012, 0.001
+  aexc = aexc * aenv
+
+  a1 mode aexc, ifreq,          3000
+  a2 mode aexc, ifreq * 2.0,    2200
+  a3 mode aexc, ifreq * 3.0,    1500
+
+  aoct1up  mode aexc, ifreq * 2.0,  4000
+  aoct2up  mode aexc, ifreq * 4.0,  2800
+  aoct1dn  mode aexc, ifreq * 0.5,  4000
+  aoct2dn  mode aexc, ifreq * 0.25, 2800
+
+  aoct = 0
+  if iodir == 1 then
+    aoct = aoct1up * 0.22 + aoct2up * 0.08
+  elseif iodir == 2 then
+    aoct = aoct1dn * 0.22 + aoct2dn * 0.08
+  elseif iodir == 3 then
+    aoct = aoct1up * 0.15 + aoct1dn * 0.15
+  elseif iodir == 4 then
+    aoct = aoct2up * 0.28
+  elseif iodir == 5 then
+    aoct = aoct2dn * 0.28
+  else
+    aoct = aoct1up * 0.12 + aoct2up * 0.08 + aoct1dn * 0.12 + aoct2dn * 0.08
+  endif
+
+  asig = a1*0.35 + a2*0.20 + a3*0.10 + aoct
+  asig = asig * ivel * 0.22
+
+  kenv linsegr 1, p3 * 0.8, 0.6, p3 * 0.2, 0, 0.3, 0
+  asig = asig * kenv
+  asig tone asig, 4000 + ivel * 4000
+
+  aL = asig * sqrt(1 - ipan)
+  aR = asig * sqrt(ipan)
+  out aL, aR
+  gaRevL = gaRevL + aL * 0.5
+  gaRevR = gaRevR + aR * 0.5
+endin
+
+; ═══ instr 7: SWELL — continuous excitation pad, swell in/out ═══
+; p4=freq p5=vel p6=pan p7=octdir
+; 1=+1oct 2=-1oct 3=both±1 4=+2oct 5=-2oct 6=all
+instr 7
+  ifreq = p4
+  ivel  = p5
+  ipan  = p6
+  iodir = p7
+
+  ; Continuous noise excitation shaped by swell envelope
+  anoise noise ivel * 0.06, 0
+
+  ; Swell envelope — slow in, sustain, slow out
+  kswell linsegr 0, 1.5, 1, p3 - 3.0, 0.8, 1.0, 0, 1.5, 0
+  aexc = anoise * kswell
+
+  ; High Q resonators — ring long, fed continuously
+  a1 mode aexc, ifreq,          4000
+  a2 mode aexc, ifreq * 2.0,    3000
+  a3 mode aexc, ifreq * 3.0,    2000
+
+  ; Octave layers
+  aoct1up  mode aexc, ifreq * 2.0,  5000
+  aoct2up  mode aexc, ifreq * 4.0,  3500
+  aoct1dn  mode aexc, ifreq * 0.5,  5000
+  aoct2dn  mode aexc, ifreq * 0.25, 3500
+
+  aoct = 0
+  if iodir == 1 then
+    aoct = aoct1up * 0.22 + aoct2up * 0.08
+  elseif iodir == 2 then
+    aoct = aoct1dn * 0.22 + aoct2dn * 0.08
+  elseif iodir == 3 then
+    aoct = aoct1up * 0.15 + aoct1dn * 0.15
+  elseif iodir == 4 then
+    aoct = aoct2up * 0.28
+  elseif iodir == 5 then
+    aoct = aoct2dn * 0.28
+  else
+    aoct = aoct1up * 0.12 + aoct2up * 0.08 + aoct1dn * 0.12 + aoct2dn * 0.08
+  endif
+
+  asig = a1*0.35 + a2*0.20 + a3*0.10 + aoct
+  asig = asig * ivel * 0.020
+
+  ; LP for warmth
+  asig tone asig, 3000 + ivel * 3000
+
+  aL = asig * sqrt(1 - ipan)
+  aR = asig * sqrt(ipan)
+  out aL, aR
+  gaRevL = gaRevL + aL * 0.5
+  gaRevR = gaRevR + aR * 0.5
+endin
+
+; ═══ instr 3: HARMONIC — singing bowl, octave up, interval partials ═══
+; p4=freq p5=vel p6=pan p7=interval ratio
+instr 3
+  ifreq  = p4 * 2.0
+  ivel   = p5
+  ipan   = p6
+  iratio = p7
+
+  ; Soft strike — slightly longer for bowl character
+  aexc noise ivel * 0.8, 0
+  aenv expon 1, 0.003, 0.001
+  aexc = aexc * aenv
+
+  ; Singing bowl inharmonic partials — very high Q for long ring
+  a1   mode aexc, ifreq,              3500
+  a2   mode aexc, ifreq * 2.71,       2800
+  a3   mode aexc, ifreq * 5.18,       2000
+  a4   mode aexc, ifreq * 8.25,       1200
+
+  ; Interval partial — user-selected
+  aint  mode aexc, ifreq * iratio,    2600
+  ablow mode aexc, ifreq / iratio,    1800
+
+  asig = a1*0.30 + a2*0.20 + a3*0.12 + a4*0.06 + aint*0.20 + ablow*0.10
+  asig = asig * ivel * 0.20
+
+  ; Long slow decay
+  kenv linsegr 1, p3 * 0.6, 0.7, p3 * 0.4, 0, 0.4, 0
+  asig = asig * kenv
+
+  aL = asig * sqrt(1 - ipan)
+  aR = asig * sqrt(ipan)
+  out aL, aR
+  gaRevL = gaRevL + aL * 0.45
+  gaRevR = gaRevR + aR * 0.45
+endin
+
+; ═══ instr 4: GLASS — singing bowl / wine glass ═══
+; p4=freq p5=vel p6=pan
+instr 4
+  ifreq = p4
+  ivel  = p5
+  ipan  = p6
+
+  aexc noise ivel * 0.8, 0
+  aenv expon 1, 0.001, 0.001
+  aexc = aexc * aenv
+
+  ; Inharmonic glass partials (wine glass ratios)
+  a1 mode aexc, ifreq,             2800
+  a2 mode aexc, ifreq * 2.08,      2400
+  a3 mode aexc, ifreq * 3.41,      1800
+  a4 mode aexc, ifreq * 5.18,      1200
+  a5 mode aexc, ifreq * 6.98,       800
+
+  asig = a1*0.35 + a2*0.25 + a3*0.20 + a4*0.12 + a5*0.08
+  asig = asig * ivel * 0.20
+
+  kenv linsegr 1, p3 * 0.7, 0.5, p3 * 0.3, 0, 0.2, 0
+  asig = asig * kenv
+
+  ; Bright HP to emphasize glassy quality
+  asig atone asig, 200
+
+  aL = asig * sqrt(1 - ipan)
+  aR = asig * sqrt(ipan)
+  out aL, aR
+  gaRevL = gaRevL + aL * 0.45
+  gaRevR = gaRevR + aR * 0.45
+endin
+
+; ═══ instr 5: GRAIN — stochastic modal plucks, octave scatter ═══
+; p4=freq p5=vel p6=pan
+; Density driven by "bowpres" channel (mic RMS)
+; Spawns sub-grains via schedkwhen
+instr 5
+  ifreq = p4
+  ivel  = p5
+  ipan  = p6
+
+  ; Read mic density — maps to grain rate
+  ; Quiet (0.15) → 2-3 grains/sec, Loud (0.8) → 18-22 grains/sec
+  kdensity chnget "bowpres"
+  kdensity port kdensity, 0.08
+  krate = 2 + kdensity * 28
+
+  ; Jitter the metro for organic feel
+  kjit randh krate * 0.3, 8
+  ktrig metro krate + kjit
+
+  ; Master envelope — swell in, sustain, swell out
+  kmaster linsegr 0, 0.3, 1, p3 - 1.0, 0.9, 0.5, 0
+
+  ; Schedule grain sub-instrument on each trigger
+  schedkwhen ktrig * kmaster, 0, 16, 50, 0, 0.25, ifreq, ivel * kmaster, ipan
+endin
+
+; ═══ instr 50: individual grain ═══
+instr 50
+  ifreq = p4
+  ivel  = p5
+  ipan  = p6
+
+  ; Weighted octave scatter:
+  ;   +1 oct (40%), unison (25%), +2 oct (15%), -1 oct (15%), -2 oct (5%)
+  ioct random 0, 1
+  if ioct < 0.40 then
+    imul = 2
+  elseif ioct < 0.65 then
+    imul = 1
+  elseif ioct < 0.80 then
+    imul = 4
+  elseif ioct < 0.95 then
+    imul = 0.5
+  else
+    imul = 0.25
+  endif
+
+  igrainfreq = ifreq * imul
+
+  ; Softer excitation — longer burst, filtered
+  aexc noise ivel * 0.4, 0
+  aenv expon 1, 0.008, 0.001
+  aexc = aexc * aenv
+
+  ; Warm modal partials — high Q, fundamental-heavy
+  a1 mode aexc, igrainfreq,       2200
+  a2 mode aexc, igrainfreq * 2.0, 1400
+  a3 mode aexc, igrainfreq * 3.0,  700
+
+  asig = a1 * 0.60 + a2 * 0.22 + a3 * 0.08
+  asig = asig * ivel * 0.16
+
+  ; LP for warmth
+  asig tone asig, 3500 + igrainfreq * 2
+
+  ; Grain envelope — soft attack, slow decay
+  kenv linseg 0, 0.01, 1, p3 - 0.01, 0.001
+  asig = asig * kenv
+
+  ; Random pan scatter around base
+  ipanoff random -0.18, 0.18
+  ipf = ipan + ipanoff
+  if ipf < 0 then
+    ipf = 0
+  endif
+  if ipf > 1 then
+    ipf = 1
+  endif
+
+  aL = asig * sqrt(1 - ipf)
+  aR = asig * sqrt(ipf)
+  out aL, aR
+
+  gaRevL = gaRevL + aL * 0.35
+  gaRevR = gaRevR + aR * 0.35
+endin
+
+; ═══ instr 6: GHOST — octave up, distant ═══
+; p4=freq p5=vel p6=pan
+instr 6
+  ifreq = p4 * 2.0
+  ivel  = p5 * 0.5
+  ipan  = p6
+
+  aexc noise ivel, 0
+  aenv expon 1, 0.015, 0.001
+  aexc = aexc * aenv
+
+  a1 mode aexc, ifreq,         2400
+  a2 mode aexc, ifreq * 2.0,   1600
+  a3 mode aexc, ifreq * 3.0,    900
+
+  asig = a1*0.45 + a2*0.30 + a3*0.15
+  asig = asig * ivel * 0.18
+
+  ; Slow attack, long fade
+  kenv linsegr 0, 0.3, 1, p3 * 0.6, 0.7, p3 * 0.3, 0, 0.5, 0
+  asig = asig * kenv
+
+  ; LP for distance
+  asig tone asig, 4000
+
+  aL = asig * sqrt(1 - ipan)
+  aR = asig * sqrt(ipan)
+  out aL, aR
+  ; Very heavy reverb send
+  gaRevL = gaRevL + aL * 0.7
+  gaRevR = gaRevR + aR * 0.7
+endin
+
+; ═══ instr 99: SHIMMER REVERB ═══
+instr 99
+  krevtime chnget "revtime"
+  kshimmer chnget "shimmer"
+
+  if krevtime <= 0 then
+    krevtime = 0.88
+  endif
+
+  aL, aR reverbsc gaRevL, gaRevR, krevtime, 12000
+
+  if kshimmer > 0.001 then
+    kmod1 oscil 0.003, 0.7
+    kmod2 oscil 0.003, 0.9
+    ashL vdelay aL, 5 + kmod1 * 3, 12
+    ashR vdelay aR, 5 + kmod2 * 3, 12
+    ash2L, ash2R reverbsc ashL, ashR, krevtime * 0.97, 6000
+    aL = aL + ash2L * kshimmer
+    aR = aR + ash2R * kshimmer
+  endif
+
+  out aL * 0.4, aR * 0.4
+  gaRevL = 0
+  gaRevR = 0
+endin
