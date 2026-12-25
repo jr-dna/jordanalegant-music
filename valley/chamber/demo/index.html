@@ -20,7 +20,6 @@
 :root{--bg:light-dark(#faf9f7,#151413);--hair:light-dark(#e4e0da,#2b2926);--ink:light-dark(#1d1c1a,#ece9e4);--soft:light-dark(#66605a,#a39d92);--gold:light-dark(#a8781f,#d6a443);--on-gold:light-dark(#fff,#151413);--gold-text:light-dark(#866014,#d6a443);
 --trk:2px;--knob:18px;--rail:light-dark(#d9d4cc,#35322e);--fill:var(--gold);--knob-c:var(--gold);--knob-b:0}
 .get,#play,#t-play{background:light-dark(#8a6014,#d6a443)}
-.get.soon{background:none;border:1px dashed var(--gold);color:var(--gold-text);cursor:default}.get.soon:hover{filter:none}
 #chamber{aspect-ratio:46/43}
 #film-box{background:#151413}
 #read{top:auto!important;bottom:19%}
@@ -44,7 +43,7 @@
 </style>
 </head>
 <body>
-<div class="brand"><header class="top"><img src="icon.jpg" alt="" width="64" height="64"><div><h1>Cloud Chamber</h1><p>A delay whose echoes are particle trails.</p></div><span class="get soon">Coming soon</span></header></div>
+<div class="brand"><header class="top"><img src="icon.jpg" alt="" width="64" height="64"><div><h1>Cloud Chamber</h1><p>A delay whose echoes are particle trails.</p></div><a class="get" href="https://apps.apple.com/app/id6844840059">Get it on the App Store</a></header></div>
 <section class="tour" aria-label="Tour">
   <h2 class="big">A one-minute tour</h2>
   <div id="film-box" data-state="paused"><video id="film" src="tour.mp4" poster="tour.jpg" muted playsinline preload="metadata" disablepictureinpicture disableremoteplayback tabindex="-1" aria-label="A recording of Cloud Chamber being played with"></video><div id="read" aria-hidden="true"><span id="what"></span><b id="value" style="font-weight:500"></b></div></div>
@@ -78,7 +77,7 @@
     <div class="cell"><div class="cap"><span>Mode</span><small>Tank: a reverb box the trails open</small></div><div class="words" id="mode" aria-label="Mode"></div></div>
     <div class="cell"><div class="cap"><span>Look</span><small>echoes: <span id="events">0 a second</span></small></div><div class="words" id="look" aria-label="Look"></div></div>
   </section>
-  <footer class="foot"><span class="get soon">Coming soon to the App Store</span>
+  <footer class="foot"><a class="get" href="https://apps.apple.com/app/id6844840059">Get Cloud Chamber on the App Store</a>
     <p>This is Cloud Chamber’s own engine and picture, running in your browser. The app has more presets, keeps your own, and works inside GarageBand, Logic Pro and other music apps, on iPhone and iPad.</p>
     <p>The music was made for this page. The piano, drums and claps are from the VCSL library, which is free to use.</p>
     <p><a href="https://jordanalegant.music/valley/chamber/">About Cloud Chamber</a> · <a href="https://jordanalegant.music/valley/">All VALLEY apps</a> · <a href="https://jordanalegant.music/valley/privacy/">Privacy</a></p>

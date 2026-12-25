@@ -304,7 +304,7 @@ nav.scrolled{box-shadow:var(--shadow-sm)}
 /* It sits above the hero, clear of the fixed nav. The hero gives back the height, so both still fill
    one screen; when the bar hides itself or is commented out, the hero goes back to its own size. */
 .gig-bar{margin-top:73px}
-.gig-bar + .hero{min-height:calc(100vh - 73px - 118px);padding-top:72px}
+.gig-bar + .hero{min-height:calc(100vh - 73px - 148px);padding-top:72px}
 @media(max-height:53.75em){.gig-bar + .hero .scroll-hint{display:none}}
 .gig-bar-inner{max-width:1200px;margin:0 auto;display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap}
 .gig-bar-inner + .gig-bar-inner{margin-top:8px}
@@ -376,7 +376,7 @@ html.js .play-card.reveal{transition:opacity 0.7s ease,transform 0.7s ease,box-s
   .hero{padding:120px 24px 80px}
   .gig-bar{padding:12px 24px}
   .gig-bar-label{display:none}
-  .gig-bar + .hero{min-height:calc(100vh - 73px - 198px);padding-top:40px}
+  .gig-bar + .hero{min-height:calc(100vh - 73px - 251px);padding-top:40px}
   .section{padding:72px 24px}
   .play-card-inner{grid-template-columns:1fr}
   .play-preview{min-height:160px}
@@ -416,11 +416,15 @@ html.js .play-card.reveal{transition:opacity 0.7s ease,transform 0.7s ease,box-s
 <div class="gig-bar" data-until="2027-01-31">
   <div class="gig-bar-inner">
     <span class="gig-bar-label">Apps</span>
-    <span class="gig-bar-text">New on the App Store: <a href="https://apps.apple.com/app/id6849907639" target="_blank" rel="noopener">TearSheet</a>, a film camera with prints you fold and tear. <strong>$0.99.</strong></span>
+    <span class="gig-bar-text">New on the App Store: <a href="https://apps.apple.com/app/id6844840059" target="_blank" rel="noopener">Cloud Chamber</a>, a delay made of particle trails. <strong>$4.99</strong> launch price.</span>
   </div>
   <div class="gig-bar-inner">
     <span class="gig-bar-label">Apps</span>
     <span class="gig-bar-text">Also there: <a href="https://apps.apple.com/app/id6843863534" target="_blank" rel="noopener">Cistern</a>, a reverb you draw, and <a href="https://apps.apple.com/app/id6844162072" target="_blank" rel="noopener">Prism</a>, an EQ made of light and shadow.<span data-until="2026-12-30"> <strong>$4.99 each</strong> through December 30.</span></span>
+  </div>
+  <div class="gig-bar-inner">
+    <span class="gig-bar-label">Apps</span>
+    <span class="gig-bar-text">And <a href="https://apps.apple.com/app/id6849907639" target="_blank" rel="noopener">TearSheet</a>, a film camera with prints you fold and tear. <strong>$0.99.</strong></span>
   </div>
   <div class="gig-bar-inner">
     <span class="gig-bar-label">News</span>
