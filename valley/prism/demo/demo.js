@@ -126,7 +126,7 @@ export class Player {
     return this.opening = (async () => {
       await c.audioWorklet.addModule('worklet.js');
       this.node = new AudioWorkletNode(c, 'valley-demo', { numberOfInputs: 0, outputChannelCount: [2], processorOptions: { kind: this.kind, site: location.hostname, wasm: await this.wasm, ...this.options() } });
-      this.node.port.onmessage = (e) => { if (e.data.locked) { this.playing = false; return this.state('locked'); } if (e.data.low < 1) this.limited = Math.min(this.limited || 1, e.data.low); this.heard(e.data); };
+      this.node.port.onmessage = (e) => { if (e.data.locked) { this.playing = false; return this.state('locked'); } if (e.data.gap) return this.gap?.(); if (e.data.low < 1) this.limited = Math.min(this.limited || 1, e.data.low); this.heard(e.data); };
       this.node.onprocessorerror = () => { this.playing = false; this.state('error'); };
       this.node.connect(c.destination); this.opened(c.sampleRate);        // (anything moved while it loaded is sent again)
     })();
@@ -217,10 +217,13 @@ export function playButton(button, note, player) {
 
 // the choice of sounds, with "Your own" at the end
 export function sources(items, value, player, pick) {
-  const root = el('source'), input = document.createElement('input'), row = document.createElement('div'), name = document.createElement('b'), other = document.createElement('button'), say = document.createElement('p');
+  const root = el('source'), input = document.createElement('input'), row = document.createElement('div'), name = document.createElement('b'), other = document.createElement('button'), say = document.createElement('p'), quiet = document.createElement('p'), gap = document.createElement('div');
+  quiet.className = 'quiet'; quiet.textContent = 'The short silences are on purpose: about a second, every 30 to 40 seconds. The app doesn\u2019t have them.';
+  gap.id = 'gap'; gap.setAttribute('role', 'status'); document.body.append(gap); let gone = 0;
+  player.gap = () => { gap.textContent = 'This silence is on purpose. It\u2019s only in the demo, not in the app.'; gap.className = 'up'; clearTimeout(gone); gone = setTimeout(() => { gap.className = ''; }, 4500); };
   let last = value, has = false;
   input.type = 'file'; input.accept = 'audio/*,.mp3,.m4a,.wav,.aif,.aiff,.flac,.ogg'; input.hidden = true; input.setAttribute('aria-label', 'Choose a sound');
-  other.type = 'button'; other.textContent = 'Choose another'; row.id = 'own'; row.hidden = true; row.append(name, other, say); el('note').after(input, row);
+  other.type = 'button'; other.textContent = 'Choose another'; row.id = 'own'; row.hidden = true; row.append(name, other, quiet, say); el('note').after(input, row);
   const ask = () => { player.open().catch(() => {}); player.context.resume(); input.value = ''; input.click(); };
   const set = choice(root, [...items, ['own', 'Your own']], value, (v) => {
     if (v === 'own' && !has) { set.set(last); return ask(); }
@@ -230,7 +233,7 @@ export function sources(items, value, player, pick) {
   input.onchange = async () => {
     const f = input.files[0]; if (!f || !await player.own(f)) return;
     has = true; last = 'own'; set.set('own'); name.textContent = f.name; row.hidden = false;
-    say.textContent = `${player.cut ? 'This plays the first three minutes. ' : ''}Your sound stays on this device. The demo goes quiet for a second now and then. The app doesn\u2019t.`;
+    say.textContent = `${player.cut ? 'This plays the first three minutes. ' : ''}Your sound stays on this device.`;
     pick('own', true);
   };
   return { set(v) { last = v; row.hidden = v !== 'own'; set.set(v); } };

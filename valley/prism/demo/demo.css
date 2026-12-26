@@ -86,6 +86,10 @@ output{font-variant-numeric:tabular-nums;white-space:nowrap}
 #own b{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:min(60%,30em)}
 #own button{border:0;background:none;padding:0;min-height:44px;color:var(--soft);text-decoration:underline;text-underline-offset:4px}
 #own p{flex-basis:100%;margin:0;color:var(--soft);font-size:14px;line-height:1.4}
+#own .quiet{color:var(--ink);font-size:15px}
+#gap{position:fixed;z-index:9;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));width:max-content;max-width:calc(100vw - 40px);box-sizing:border-box;padding:13px 20px;border-radius:14px;background:var(--ink);color:var(--bg);font-size:16px;line-height:1.35;text-align:center;pointer-events:none;opacity:0;visibility:hidden;transform:translate(-50%,8px);transition:opacity .2s,transform .2s,visibility 0s .2s}
+#gap.up{opacity:1;visibility:visible;transform:translate(-50%,0);transition:opacity .12s,transform .12s}
+@media(prefers-reduced-motion:reduce){#gap{transition:none!important;transform:translate(-50%,0)}}
 
 /* phones: Play and Show me share the first row, on/off sits under them */
 @media(max-width:899px){.go{grid-column:1/-1}.go button{flex:1;width:auto!important}#source{grid-row:auto}#on{grid-column:1/-1}}

@@ -88,6 +88,7 @@ class Demo extends AudioWorkletProcessor {
       this.l = this.f32(out(0), B); this.r = this.f32(out(1), B); if (x.pa_scope) this.mono = this.f32(x.pa_scope(), B);
     }
     L.set(this.l); R.set(this.r);
+    if (x.l_gap() !== this.gap) { this.gap = x.l_gap(); if (this.gap) this.port.postMessage({ gap: true }); }     // a silence in the visitor's own sound begins
     if (this.scope) { this.scope.set(this.mono, this.scopeLen); this.scopeLen += B; }
     this.count += B;
     if (this.count >= sampleRate / 60) {
