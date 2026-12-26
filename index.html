@@ -15,7 +15,7 @@ d.setAttribute('data-theme',t);window.jaRevealFailsafe=setTimeout(function(){d.c
 <title>Jordan Alegant — Musician · Teacher · Builder</title>
 
 <!-- Meta & SEO -->
-<meta name="description" content="Jordan Alegant — lessons in cello, guitar, bass, and music technology in North Ridgeville, Ohio. Production, recording, and mixing. Audio tools for musicians.">
+<meta name="description" content="Jordan Alegant — lessons in cello, guitar, bass, and music technology in North Ridgeville, Ohio. Production, recording, and mixing. Apps and web audio tools for musicians.">
 <meta name="author" content="Jordan Alegant">
 <link rel="canonical" href="https://jordanalegant.music/">
 <meta name="theme-color" content="#FAF7F2" media="(prefers-color-scheme: light)">
@@ -23,7 +23,7 @@ d.setAttribute('data-theme',t);window.jaRevealFailsafe=setTimeout(function(){d.c
 
 <!-- Open Graph -->
 <meta property="og:title" content="Jordan Alegant — Musician · Teacher · Builder">
-<meta property="og:description" content="Private lessons in cello, guitar, bass, and music technology. Production, recording, and mixing. Audio tools built to teach, explore, and create.">
+<meta property="og:description" content="Private lessons in cello, guitar, bass, and music technology. Production, recording, and mixing. Apps and web audio tools built to teach, explore, and create.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://jordanalegant.music">
 <meta property="og:image" content="https://jordanalegant.music/og-image.jpg">
@@ -34,7 +34,7 @@ d.setAttribute('data-theme',t);window.jaRevealFailsafe=setTimeout(function(){d.c
 <!-- Twitter Card -->
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Jordan Alegant — Musician · Teacher · Builder">
-<meta name="twitter:description" content="Private music lessons, production and mixing, and audio tools for musicians. Based in North Ridgeville, Ohio.">
+<meta name="twitter:description" content="Private music lessons, production and mixing, and apps and web audio tools for musicians. Based in North Ridgeville, Ohio.">
 <meta name="twitter:image" content="https://jordanalegant.music/og-image.jpg">
 <meta name="twitter:image:alt" content="Jordan Alegant seated with his cello">
 
@@ -216,6 +216,12 @@ nav.scrolled{box-shadow:var(--shadow-sm)}
 @media(min-width:1000px){.build-preview{height:270px}}   /* the cards are wide here: a taller picture keeps the screenshot whole */
 .build-preview img{width:100%;height:100%;object-fit:cover;object-position:center top;display:block}
 .build-info{padding:28px}
+/* An odd card out at the end takes the whole row, picture beside the words. */
+@media(min-width:769px){
+  .build-card:last-child:nth-child(odd){grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:0 24px}
+  .build-card:last-child:nth-child(odd) .build-preview{height:100%;min-height:300px}
+  .build-card:last-child:nth-child(odd) .build-info{align-self:center}
+}
 .build-info h3{font-family:'Cormorant Garamond',serif;font-size:1.35rem;font-weight:500;margin-bottom:8px;color:var(--text-primary)}
 .build-info p{font-size:0.88rem;color:var(--text-secondary);line-height:1.6;font-weight:300;margin-bottom:16px}
 .build-tags{display:flex;gap:6px;flex-wrap:wrap;flex:1 1 auto;min-width:0}
@@ -463,7 +469,7 @@ html.js .play-card.reveal{transition:opacity 0.7s ease,transform 0.7s ease,box-s
   <div class="hero-content">
     <span class="hero-label">North Ridgeville, Ohio</span>
     <h1>Come find<br><em>your sound</em></h1>
-    <p class="hero-sub">Cellist by training. Developer by obsession. Teacher by choice. I run a private studio for cello, guitar, bass, and music technology. I produce, record, and mix with pro-grade gear and a minimal footprint. And I build the web audio tools to make the invisible parts of music visible.</p>
+    <p class="hero-sub">Cellist by training. Developer by obsession. Teacher by choice. I run a private studio for cello, guitar, bass, and music technology. I produce, record, and mix with pro-grade gear and a minimal footprint. And I build apps and web audio tools to make the invisible parts of music visible.</p>
     <div class="hero-actions">
       <a href="#teach" class="btn btn-primary">Start Lessons</a>
       <a href="#play" class="btn btn-secondary">Hear My Work</a>
@@ -494,7 +500,7 @@ html.js .play-card.reveal{transition:opacity 0.7s ease,transform 0.7s ease,box-s
   <div class="reveal">
     <p class="section-label">Build</p>
     <h2 class="section-title">Apps and experiments</h2>
-    <p class="section-desc">Tools and instruments for musicians, for iPhone, the browser and the Mac. Some solve real problems — tuning a cello, finding what's keeping a Mac awake. Others exist because the idea wouldn't leave me alone.</p>
+    <p class="section-desc">Tools and instruments, mostly for musicians, for iPhone, the browser and the Mac. Some solve real problems — tuning a cello, finding what's keeping a Mac awake. Others exist because the idea wouldn't leave me alone.</p>
   </div>
   <!-- VALLEY — each picture opens that plugin's demo; the pictures are the VALLEY page's own. -->
   <div class="valley-panel reveal">
@@ -524,6 +530,10 @@ html.js .play-card.reveal{transition:opacity 0.7s ease,transform 0.7s ease,box-s
     <div class="build-card" id="app-vigil">
       <div class="build-preview"><img src="app-vigil.jpg" width="798" height="734" loading="lazy" decoding="async" alt="Vigil's menu bar popover listing two caffeinate processes blocking display and system sleep, one of them orphaned to launchd, each with a Stop button"></div>
       <div class="build-info"><h3><a class="build-link" href="https://github.com/jr-dna/vigil" target="_blank" rel="noopener">Vigil</a></h3><p>A macOS menu bar app for the night your Mac won't sleep. It lists what's actually holding it awake, what started that, and gives you a button to stop it. Free and open source.</p><div class="build-foot"><div class="build-tags"><span class="build-tag">Swift</span><span class="build-tag">macOS 13+</span><span class="build-tag">Apple Silicon only</span></div><div class="build-acts"><a class="dl" href="https://github.com/jr-dna/vigil/releases/download/v0.3.3/Vigil-0.3.3.dmg" aria-label="Download Vigil 0.3.3 for macOS (.dmg, 743 KB)" title="Download Vigil 0.3.3 (.dmg)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></a><button class="share" type="button" aria-label="Share Vigil"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg></button></div></div></div>
+    </div>
+    <div class="build-card" id="app-tearsheet">
+      <div class="build-preview"><img src="app-tearsheet.jpg" width="1000" height="712" loading="lazy" decoding="async" style="object-position:center" alt="TearSheet's darkroom table, with a photo print torn in two along its fold"></div>
+      <div class="build-info"><h3><a class="build-link" href="/tearsheet/">TearSheet</a></h3><p>A film camera with prints you fold and tear. Made for iPhone Duo: hold it half open to shoot, open it flat for the darkroom, and fold the phone to crease your prints. It works on every other iPhone too.</p><div class="build-btns"><a class="build-btn solid" href="https://apps.apple.com/app/id6849907639" target="_blank" rel="noopener">Get the iPhone app</a></div><div class="build-foot"><div class="build-tags"><span class="build-tag">Film camera</span><span class="build-tag">Darkroom</span><span class="build-tag">iPhone</span></div><div class="build-acts"><button class="share" type="button" aria-label="Share TearSheet"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg></button></div></div></div>
     </div>
   </div>
 </div></section>

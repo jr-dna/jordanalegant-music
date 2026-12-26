@@ -21,7 +21,8 @@ h1{font:400 32px/1 var(--serif);margin:0}
 .top p{margin:5px 0 0;color:var(--soft);font-size:14px;line-height:1.35}
 .get{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:999px;background:var(--gold);color:var(--on-gold);font:500 14px/1.2 var(--mono);text-decoration:none;text-align:center;flex:none}
 .get:hover{filter:brightness(1.07)}
-.top .get{display:none}
+/* phones: just "Get"; the rest of the words stay for screen readers */
+.top .get{padding:0 16px}.top .soon{display:none}.top .more{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
 .play{grid-area:play;display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 14px;align-items:center;padding:0 0 12px}
 #play{display:flex;align-items:center;gap:10px;height:48px;width:112px;justify-content:center;border:0;border-radius:999px;background:var(--gold);color:var(--on-gold);font-weight:600}
@@ -49,7 +50,7 @@ output{font-variant-numeric:tabular-nums;white-space:nowrap}
 @media(min-width:900px){
   .page{display:grid;grid-template-columns:minmax(0,1fr) 380px;grid-template-rows:auto auto auto auto 1fr;grid-template-areas:"top top" "play play" "pic ctl" "hint ctl" "foot ctl";column-gap:36px;padding:0 32px}
   .top{padding:24px 0 20px}.top img{width:64px;height:64px;border-radius:15px}h1{font-size:42px}.top p{font-size:16px}
-  .top .get{display:inline-flex}
+  .top .get{padding:0 18px}.top .soon{display:inline-flex}.top .more{position:static;width:auto;height:auto;overflow:visible;clip-path:none;white-space:pre}
   .foot .get{display:none}.page{padding-bottom:40px}
   .play{grid-template-columns:auto auto 1fr;padding-bottom:16px;gap:16px}
   #source{grid-column:auto;grid-row:auto}
