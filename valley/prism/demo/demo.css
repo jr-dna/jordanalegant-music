@@ -58,11 +58,13 @@ output{font-variant-numeric:tabular-nums;white-space:nowrap}
 }
 @media(prefers-reduced-motion:reduce){#play i{animation:none!important}}
 
-/* the tour, above the playable demo */
-.tour{max-width:1240px;margin:0 auto;padding:0 20px 34px}
+/* the tour, below the playable demo */
+.tour{max-width:1240px;margin:0 auto;padding:0 20px 20px}
+.end{max-width:1240px;margin:0 auto;padding:0 20px}
+.tour::before{content:"";display:block;height:1px;background:var(--hair);margin:34px 0 26px}
 .big{font:400 28px/1.1 var(--serif);margin:0}
 .tour .big{margin:4px 0 12px}
-.page .top{padding:30px 0 16px;display:block;border-top:1px solid var(--hair)}
+.page .top{padding:2px 0 14px;display:block}
 .page .top p{margin-top:8px;font-size:15px}
 #film-box{position:relative;margin:0 -20px;background:#0c0b0a;aspect-ratio:1200/850;cursor:pointer;overflow:hidden}
 #film{display:block;width:100%;height:100%;object-fit:cover}
@@ -85,13 +87,13 @@ output{font-variant-numeric:tabular-nums;white-space:nowrap}
 .brand{max-width:1240px;margin:0 auto;padding:0 20px}
 @media(min-width:900px){
   .brand,.tour{padding-left:32px;padding-right:32px}.brand .top{padding-bottom:18px}
-  .tour{display:grid;grid-template-columns:minmax(0,1fr) 380px;column-gap:36px;grid-template-rows:auto auto auto auto 1fr;padding-bottom:52px;align-items:start}
-  .tour .big{grid-column:2;grid-row:1;font-size:32px;margin:0 0 4px}
-  #film-box{grid-column:1;grid-row:1/6;margin:0;border-radius:10px;max-height:72vh;width:100%}
-  .t-bar{grid-column:2;grid-row:3;padding:4px 0 14px}#t-note{grid-column:2;grid-row:4}
-  #say{grid-column:2;grid-row:2;margin:10px 0;min-height:5.8em}
-  #chapters{grid-column:2;grid-row:5}
-  .big{font-size:32px}.page .top{padding:36px 0 18px}
+  .tour{display:grid;grid-template-columns:minmax(0,1fr) 380px;column-gap:36px;grid-template-rows:auto auto auto auto auto 1fr;padding-bottom:32px;align-items:start}
+  .tour .big{grid-column:2;grid-row:2;font-size:32px;margin:0 0 4px}
+  #film-box{grid-column:1;grid-row:2/7;margin:0;border-radius:10px;max-height:72vh;width:100%}
+  .t-bar{grid-column:2;grid-row:4;padding:4px 0 14px}#t-note{grid-column:2;grid-row:5}
+  #say{grid-column:2;grid-row:3;margin:10px 0;min-height:5.8em}
+  #chapters{grid-column:2;grid-row:6}
+  .big{font-size:32px}.page .top{padding:4px 0 18px}.end{padding:0 32px}.tour::before{grid-column:1/-1;grid-row:1;margin:40px 0 36px}
 }
 @media(prefers-reduced-motion:reduce){#t-play i{animation:none!important}}
 

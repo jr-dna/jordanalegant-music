@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <title>Try Cistern in your browser</title>
 <meta name="claude:search" content="A playable demo of Cistern, a tank reverb plugin. The person presses Play, drags the walls of a drawn water tank, moves the source and the two pickups, and hears the reverb change as water ripples in the picture. Follows light or dark, with gold accents. Also: reverb simulator, audio plugin demo.">
-<meta name="description" content="Take a one-minute tour of VALLEY Cistern, then drag the walls of a water tank and hear its reverb change, in your browser.">
+<meta name="description" content="Drag the walls of a water tank and hear VALLEY Cistern’s reverb change, in your browser. Or take the one-minute tour.">
 <meta name="author" content="Jordan Alegant">
 <link rel="canonical" href="https://jordanalegant.music/valley/cistern/demo/">
 <link rel="icon" href="icon.jpg">
 <link rel="apple-touch-icon" href="icon.jpg">
 <meta property="og:title" content="Try Cistern in your browser">
-<meta property="og:description" content="Take a one-minute tour of VALLEY Cistern, then drag the walls of a water tank and hear its reverb change, in your browser.">
+<meta property="og:description" content="Drag the walls of a water tank and hear VALLEY Cistern’s reverb change, in your browser. Or take the one-minute tour.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://jordanalegant.music/valley/cistern/demo/">
 <meta property="og:image" content="https://jordanalegant.music/valley/cistern/demo/tour.jpg">
@@ -43,16 +43,8 @@ dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:1
 </head>
 <body>
 <div class="brand"><header class="top"><img src="icon.jpg" alt="" width="64" height="64"><div><h1>Cistern</h1><p>Draw a tank. Hear it ring.</p></div><a class="get" href="https://apps.apple.com/app/id6843863534">Get<span class="more"> it on the App Store</span></a></header></div>
-<section class="tour" aria-label="Tour">
-  <h2 class="big">A one-minute tour</h2>
-  <div id="film-box" data-state="paused"><video id="film" src="tour.mp4" poster="tour.jpg" muted playsinline preload="metadata" disablepictureinpicture disableremoteplayback tabindex="-1" aria-label="A recording of Cistern being played with"></video><div id="read" aria-hidden="true"><span id="what"></span><b id="value" style="font-weight:500"></b></div></div>
-  <p id="say" aria-live="polite"></p>
-  <div class="t-bar"><button id="t-play" type="button" data-state="paused"><i></i><span>Play the tour</span></button><div class="seg cmp" id="t-on" data-name="Cistern" aria-label="Compare"></div></div>
-  <div id="t-note" role="status"></div>
-  <ol id="chapters"></ol>
-</section>
 <main class="page">
-  <header class="top"><h2 class="big">Your turn</h2><p>Now the tank is yours. Drag the walls, the In and the pickups.</p></header>
+  <header class="top"><h2 class="big">Try it</h2><p>Press Play, then drag the walls, the In and the pickups. It’s the real reverb, running here.</p></header>
   <div class="play">
     <button id="play" type="button" data-state="stopped"><i></i><span>Play</span></button>
     <div class="seg" id="source" aria-label="Sound"></div>
@@ -72,12 +64,22 @@ dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:1
       <label class="tick"><input type="checkbox" id="paths">Always show the sound paths</label></div>
     <div class="card"><dl><dt>Reverb time</dt><dd id="r-time">–</dd><dt>First reflection</dt><dd id="r-first">–</dd><dt>Tank</dt><dd id="r-tank">–</dd></dl></div>
   </section>
+</main>
+<section class="tour" aria-label="Tour">
+  <h2 class="big">A one-minute tour</h2>
+  <div id="film-box" data-state="paused"><video id="film" src="tour.mp4" poster="tour.jpg" muted playsinline preload="metadata" disablepictureinpicture disableremoteplayback tabindex="-1" aria-label="A recording of Cistern being played with"></video><div id="read" aria-hidden="true"><span id="what"></span><b id="value" style="font-weight:500"></b></div></div>
+  <p id="say" aria-live="polite"></p>
+  <div class="t-bar"><button id="t-play" type="button" data-state="paused"><i></i><span>Play the tour</span></button><div class="seg cmp" id="t-on" data-name="Cistern" aria-label="Compare"></div></div>
+  <div id="t-note" role="status"></div>
+  <ol id="chapters"></ol>
+</section>
+<div class="end">
   <footer class="foot"><a class="get" href="https://apps.apple.com/app/id6843863534">Get Cistern on the App Store</a>
     <p>This is Cistern’s own reverb and picture, running in your browser. The app adds an EQ and a stereo input, and works inside GarageBand, Logic Pro and other music apps, on iPhone and iPad.</p>
-    <p>The music was made for this page. The piano, drums and claps are from the VCSL library, which is free to use.</p>
+    <p>The music was made for this page. The piano and drums are from the VCSL library, which is free to use.</p>
     <p><a href="https://jordanalegant.music/valley/cistern/">About Cistern</a> · <a href="https://jordanalegant.music/valley/">All VALLEY apps</a> · <a href="https://jordanalegant.music/valley/privacy/">Privacy</a></p>
     <p>© 2026 Jordan Alegant. All rights reserved.</p></footer>
-</main>
+</div>
 <script type="module" src="tour.js"></script>
 <script type="module" src="cistern.js"></script>
 </body>

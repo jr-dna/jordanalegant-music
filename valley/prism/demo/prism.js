@@ -77,7 +77,7 @@ const character = choice(el('character'), [[0, 'Clean'], [1, 'Colored']], 0, (v)
 choice(el('view'), [[0, 'Caustics'], [1, 'Panes']], 0, (v) => { panes = v; seen(); });
 // with the bass, the kick is the sidechain; anything else keys itself
 const key = () => { params()[17] = player.source === 'bass' ? 0 : 1; };
-const source = sources([['band', 'Band'], ['drums', 'Drums'], ['bass', 'Kick + bass']], 'band', player, pick);
+const source = sources([['band', 'Full piece'], ['drums', 'Drums'], ['bass', 'Kick + bass']], 'band', player, pick);
 function pick(v, going) { player.source = v; key(); send(); hint(); if (!going) player.choose(v); }
 choice(el('on'), [[true, 'Prism on'], [false, 'Off']], true, (v) => { on = v; player.send({ on }); });
 const tabs = choice(el('tabs'), [['eq', 'EQ'], ['shadow', 'Shadow']], 'eq', (v) => {

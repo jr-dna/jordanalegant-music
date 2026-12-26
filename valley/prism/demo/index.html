@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <title>Try Prism in your browser</title>
 <meta name="claude:search" content="A playable demo of Prism, an EQ plugin drawn as light passing through glass. The person presses Play, drags six dots to shape the sound, and opens Shadow to hear a kick drum duck a bass. Follows light or dark, with a gold curve. Also: equaliser, dynamic EQ, sidechain, audio plugin demo.">
-<meta name="description" content="Take a one-minute tour of VALLEY Prism, then drag its EQ curve and hear Shadow carve room for a kick, in your browser.">
+<meta name="description" content="Drag VALLEY Prism’s EQ curve and hear Shadow carve room for a kick, in your browser. Or take the one-minute tour.">
 <meta name="author" content="Jordan Alegant">
 <link rel="canonical" href="https://jordanalegant.music/valley/prism/demo/">
 <link rel="icon" href="icon.jpg">
 <link rel="apple-touch-icon" href="icon.jpg">
 <meta property="og:title" content="Try Prism in your browser">
-<meta property="og:description" content="Take a one-minute tour of VALLEY Prism, then drag its EQ curve and hear Shadow carve room for a kick, in your browser.">
+<meta property="og:description" content="Drag VALLEY Prism’s EQ curve and hear Shadow carve room for a kick, in your browser. Or take the one-minute tour.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://jordanalegant.music/valley/prism/demo/">
 <meta property="og:image" content="https://jordanalegant.music/valley/prism/demo/tour.jpg">
@@ -45,16 +45,8 @@
 </head>
 <body>
 <div class="brand"><header class="top"><img src="icon.jpg" alt="" width="64" height="64"><div><h1>Prism</h1><p>An EQ made of light and shadow.</p></div><a class="get" href="https://apps.apple.com/app/id6844162072">Get<span class="more"> it on the App Store</span></a></header></div>
-<section class="tour" aria-label="Tour">
-  <h2 class="big">A one-minute tour</h2>
-  <div id="film-box" data-state="paused"><video id="film" src="tour.mp4" poster="tour.jpg" muted playsinline preload="metadata" disablepictureinpicture disableremoteplayback tabindex="-1" aria-label="A recording of Prism being played with"></video><div id="read" aria-hidden="true"><span id="what"></span><b id="value" style="font-weight:500"></b></div></div>
-  <p id="say" aria-live="polite"></p>
-  <div class="t-bar"><button id="t-play" type="button" data-state="paused"><i></i><span>Play the tour</span></button><div class="words cmp" id="t-on" data-name="Prism" aria-label="Compare"></div></div>
-  <div id="t-note" role="status"></div>
-  <ol id="chapters"></ol>
-</section>
 <main class="page">
-  <header class="top"><h2 class="big">Your turn</h2><p>Now the glass is yours. Drag the dots, or open Shadow.</p></header>
+  <header class="top"><h2 class="big">Try it</h2><p>Press Play, then drag the dots, or open Shadow. It’s the real EQ, running here.</p></header>
   <div class="play">
     <button id="play" type="button" data-state="stopped"><i></i><span>Play</span></button>
     <div class="words" id="source" aria-label="Sound"></div>
@@ -83,12 +75,22 @@
     <div class="row pick"><span>View</span><div class="words" id="view" aria-label="View"></div></div>
     <button id="flat" type="button">Make it flat</button>
   </section>
+</main>
+<section class="tour" aria-label="Tour">
+  <h2 class="big">A one-minute tour</h2>
+  <div id="film-box" data-state="paused"><video id="film" src="tour.mp4" poster="tour.jpg" muted playsinline preload="metadata" disablepictureinpicture disableremoteplayback tabindex="-1" aria-label="A recording of Prism being played with"></video><div id="read" aria-hidden="true"><span id="what"></span><b id="value" style="font-weight:500"></b></div></div>
+  <p id="say" aria-live="polite"></p>
+  <div class="t-bar"><button id="t-play" type="button" data-state="paused"><i></i><span>Play the tour</span></button><div class="words cmp" id="t-on" data-name="Prism" aria-label="Compare"></div></div>
+  <div id="t-note" role="status"></div>
+  <ol id="chapters"></ol>
+</section>
+<div class="end">
   <footer class="foot"><a class="get" href="https://apps.apple.com/app/id6844162072">Get Prism on the App Store</a>
     <p>This is Prism’s own EQ and picture, running in your browser. The app adds two more Shadows, their timing and an output level, and works inside GarageBand, Logic Pro and other music apps, on iPhone and iPad.</p>
     <p>The music and the bass were made for this page. The piano and drums are from the VCSL library, which is free to use.</p>
     <p><a href="https://jordanalegant.music/valley/prism/">About Prism</a> · <a href="https://jordanalegant.music/valley/">All VALLEY apps</a> · <a href="https://jordanalegant.music/valley/privacy/">Privacy</a></p>
     <p>© 2026 Jordan Alegant. All rights reserved.</p></footer>
-</main>
+</div>
 <script type="module" src="tour.js"></script>
 <script type="module" src="prism.js"></script>
 </body>

@@ -16,7 +16,7 @@ const settings = () => [set.size, set.decay, set.damping, 0.35, 0, 1], levels = 
 const player = new Player({
   kind: 'cistern', wasm: file, options: () => ({ tank, settings: settings(), levels: levels() }), heard,
   opened: (fs) => { player.send({ tank, settings: settings(), levels: levels() }); design({ rate: fs }); },
-  sources: { piano: null, drums: null, claps: null } });
+  sources: { piano: null, piece: null, drums: null } });
 
 // ---- the designer: one tank at a time, always the newest next
 const worker = new Worker('designer.js', { type: 'module' }); let busy = true, waiting = null;
@@ -100,7 +100,7 @@ function walls() {
 const material = choice(el('material'), WALLS.map((n, i) => [i, n]), 0, (m) => { const own = shape; x.cv_material(m, 0); x.cv_took(0); shape = own; changed(read(x.cv_getTank())); });
 el('paths').onchange = (e) => x.cv_showPaths(e.target.checked ? 1 : 0);
 el('reset').onclick = () => { Object.assign(set, first); show(); shape = START; shapes.set(START); const t = shapeTank(START); x.cv_setTank(); turned(); changed(t); player.send({ levels: levels() }); };
-sources([['piano', 'Piano'], ['drums', 'Drums'], ['claps', 'Claps']], 'piano', player, (v, going) => { if (!going) player.choose(v); });
+sources([['piano', 'Piano'], ['piece', 'Full piece'], ['drums', 'Drums']], 'piano', player, (v, going) => { if (!going) player.choose(v); });
 const compare = choice(el('on'), [[true, 'Cistern on'], [false, 'Off']], true, (v) => { on = v; player.send({ levels: levels() }); });
 playButton(el('play'), el('note'), player);
 show(); walls();
