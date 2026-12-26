@@ -35,6 +35,10 @@ code{font-family:var(--mono);font-size:.9em;overflow-wrap:anywhere}
 
 .draft{background:var(--gold);color:#0f0d0b;font:500 13px/1.4 var(--mono);text-align:center;padding:8px 16px}
 
+/* the way back to the main site, above every page's menu */
+.up a{display:inline-flex;align-items:center;gap:.5em;min-height:44px;font:400 13px var(--mono);color:var(--soft);text-decoration:none}
+.up a:hover{color:var(--ink);text-decoration:underline}
+.up + header.top .wrap{min-height:56px}
 header.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--rule)}
 header.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:64px;flex-wrap:wrap}
 .mark{font:500 15px var(--mono);letter-spacing:.32em;color:var(--ink);text-decoration:none;padding:10px 0}

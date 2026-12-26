@@ -6,6 +6,9 @@
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Helvetica,Arial,sans-serif}
 .wrap{max-width:680px;margin:0 auto;padding:0 24px}
+.up a{display:inline-flex;align-items:center;gap:.5em;min-height:44px;font:12px "DM Mono",ui-monospace,Menlo,monospace;color:var(--dim);text-decoration:none}
+.up a:hover{color:var(--ink);text-decoration:underline}
+.up + header .wrap{padding-top:10px}
 header{border-bottom:1px solid var(--line)}
 header .wrap{display:flex;justify-content:space-between;align-items:center;padding-top:20px;padding-bottom:20px;gap:16px;flex-wrap:wrap}
 .mark,nav a,h2,.label,footer{font-family:"DM Mono",ui-monospace,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase}

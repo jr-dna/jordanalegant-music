@@ -85,6 +85,13 @@ output{font-variant-numeric:tabular-nums;white-space:nowrap}
 #chapters i{height:2px;background:var(--gold);transform:scaleX(0);transform-origin:left}
 #chapters button[aria-current],#chapters button:hover{color:var(--ink)}
 .brand{max-width:1240px;margin:0 auto;padding:0 20px}
+/* the way back: main site / VALLEY / this app's page */
+.up{display:flex;flex-wrap:wrap;font-size:13px}
+.up a{display:inline-flex;align-items:center;gap:.4em;min-height:44px;color:var(--soft);text-decoration:none;white-space:nowrap}
+.up a:hover{color:var(--ink);text-decoration:underline}
+.up a + a::before{content:"/";content:"/" / "";margin:0 .3em 0 .7em;opacity:.6}
+.brand .top{padding-top:4px}
+@media(max-width:374px){.up a:nth-child(3){display:none}}   /* no room for all three; the page links to its app at the foot */
 @media(min-width:900px){
   .brand,.tour{padding-left:32px;padding-right:32px}.brand .top{padding-bottom:18px}
   .tour{display:grid;grid-template-columns:minmax(0,1fr) 380px;column-gap:36px;grid-template-rows:auto auto auto auto auto 1fr;padding-bottom:32px;align-items:start}

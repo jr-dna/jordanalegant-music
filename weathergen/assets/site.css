@@ -7,6 +7,9 @@
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Helvetica,Arial,sans-serif}
 .wrap{max-width:680px;margin:0 auto;padding:0 24px}
+.up a{display:inline-flex;align-items:center;gap:.5em;min-height:44px;font:12px "DM Mono",ui-monospace,Menlo,monospace;color:var(--dim);text-decoration:none}
+.up a:hover{color:var(--ink);text-decoration:underline}
+.up + header .wrap{padding-top:8px}
 header{border-bottom:1px solid var(--line)}
 header .wrap{display:flex;justify-content:space-between;align-items:baseline;padding-top:18px;padding-bottom:18px;gap:16px;flex-wrap:wrap}
 .mark{font:400 26px/1 "Instrument Serif",Georgia,serif;color:var(--ink);text-decoration:none}

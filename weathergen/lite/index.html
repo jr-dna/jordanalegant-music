@@ -31,6 +31,7 @@ body::before{content:'';position:fixed;inset:0;z-index:9999;pointer-events:none;
 .app{display:flex;flex-direction:column;height:100%;padding-top:var(--safe-top);padding-bottom:var(--safe-bottom)}
 .header{padding:14px 20px 8px;display:flex;align-items:baseline;gap:12px;flex-shrink:0}
 .header h1{font-family:'Instrument Serif',serif;font-size:24px;font-weight:400;letter-spacing:-.3px;opacity:.9}
+.header h1 a{color:inherit;text-decoration:none;display:inline-block;padding:8px 0;margin:-8px 0}
 .header .sub{font-size:9px;color:var(--dim);letter-spacing:1.5px;text-transform:uppercase;opacity:.7}
 .header .credit{margin-left:auto;font-size:9px;color:var(--dim);opacity:.4}
 .help-btn{width:26px;height:26px;border-radius:50%;background:transparent;border:1px solid var(--border);color:var(--dim);font-family:'Instrument Serif',serif;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;opacity:.6}
@@ -221,7 +222,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-off
 </head>
 <body>
 <div class="app">
-  <div class="header"><h1>weathergen</h1><span class="sub">lite</span><a class="get" href="https://apps.apple.com/app/id6843739339">Get the iPhone app</a><button class="help-btn" id="helpBtn" aria-label="Help and info">?</button></div>
+  <div class="header"><h1><a href="https://jordanalegant.music/weathergen/">weathergen</a></h1><span class="sub">lite</span><a class="get" href="https://apps.apple.com/app/id6843739339">Get the iPhone app</a><button class="help-btn" id="helpBtn" aria-label="Help and info">?</button></div>
   <div class="weather-bar"><div class="wx-item"><span class="wx-label">Temp</span><span class="wx-val temp" id="wxTemp">--°</span></div><div class="wx-item"><span class="wx-label">Humidity</span><span class="wx-val humid" id="wxHumid">--%</span></div><div class="wx-item"><span class="wx-label">Wind</span><span class="wx-val wind" id="wxWind">-- mph</span></div><div class="wx-item"><span class="wx-label">Pressure</span><span class="wx-val pressure" id="wxPressure">--"</span></div><div class="wx-item"><span class="wx-label">Condition</span><span class="wx-val cond" id="wxCond">--</span></div></div>
   <div class="tabs"><div class="tab active" data-panel="main">Listen</div><div class="tab" data-panel="meta">Shape</div><div class="tab" data-panel="mix">Mix</div></div>
   <div class="panels">
@@ -239,7 +240,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-off
         <div class="activity"><span class="act-dot" id="actFX" style="color:var(--green)"></span><span class="act-label">field</span></div>
       </div>
       <div class="timbre-row"><button class="timbre-btn active" data-timbre="auto">Auto</button><button class="timbre-btn" data-timbre="warm">Warm</button><button class="timbre-btn" data-timbre="mellow">Mellow</button><button class="timbre-btn" data-timbre="dark">Dark</button><button class="timbre-btn" data-timbre="ethereal">Ethereal</button></div>
-      <p class="credit-line">Based on data from <a href="https://api.met.no/">MET Norway</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>), changed into music. Not for forecasts or safety. <a href="https://jordanalegant.music/weathergen/privacy/#lite">Privacy</a></p>
+      <p class="credit-line">Based on data from <a href="https://api.met.no/">MET Norway</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>), changed into music. Not for forecasts or safety. <a href="https://jordanalegant.music/weathergen/privacy/#lite">Privacy</a> · <a href="https://jordanalegant.music/">jordanalegant.music</a></p>
     </div>
     <div class="panel" id="panel-meta">
       <div class="meta-section"><div class="meta-title">Simulated Weather</div>

@@ -19,7 +19,9 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #vizCanvas{display:none}
 header{position:absolute;inset:0 0 auto 0;padding:24px 28px 60px;display:flex;justify-content:space-between;gap:10px 32px;flex-wrap:wrap;z-index:3;pointer-events:none;background:linear-gradient(rgba(4,6,12,.55),rgba(4,6,12,0))}
 h1{font:400 clamp(30px,3.6vw,50px)/1.02 "Instrument Serif",Georgia,serif;margin:0;text-wrap:balance}
-.pre{margin:8px 0 0;font-size:13px}.hear i{font-style:normal}
+.pre{margin:8px 0 0;font-size:13px}
+.up{display:flex;flex-wrap:wrap;margin-top:-12px;font-size:13px}.up a{pointer-events:auto;display:inline-flex;align-items:center;min-height:44px;color:var(--ink);text-decoration:none;white-space:pre}.up a:hover{text-decoration:underline}.up a + a::before{content:"/";content:"/" / "";margin:0 .7em;opacity:.6}
+.idle .up a{pointer-events:none}.hear i{font-style:normal}
 .where{pointer-events:auto;text-align:right}
 .where label{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
 select{font:400 24px/1 "Instrument Serif",Georgia,serif;color:var(--ink);background:none;border:0;border-bottom:1px solid rgba(241,244,246,.45);height:44px;padding:0 2px;max-width:100%;cursor:pointer}
@@ -45,11 +47,12 @@ details p{margin:0 0 12px}details p:last-child{margin:0}a{color:var(--mint)}
 header,footer>*{transition:opacity .9s}
 .idle header,.idle footer>*{opacity:0}.idle{cursor:none}
 @media(max-width:760px){header{padding:16px 18px 44px;gap:6px 32px}.pre{margin-top:5px}.where{text-align:left}select{font-size:21px;height:40px}#sky{margin-top:5px}footer{padding:6px 18px 12px;gap:0 14px}.hear{gap:14px}.hear i,#full{display:none}#say{order:5;flex-basis:100%;min-height:2.9em;text-align:left;font-size:13px}button.c,details{font-size:14px}details{margin-left:auto}#go{padding-bottom:30vh}}
+@media(max-width:760px) and (max-height:700px){#go{padding-bottom:20vh}}
 @media(prefers-reduced-motion:reduce){header,footer>*{transition:none}}
 </style></head><body>
 <main id="view">
  <canvas id="land" aria-hidden="true"></canvas><canvas id="vizCanvas"></canvas><canvas id="all" aria-hidden="true"></canvas>
- <header><div><h1>The weather plays the piano</h1><p class="pre">A preview: WeatherGen, River, Marionette.</p></div>
+ <header><div><nav class="up" aria-label="Back to"><a href="https://jordanalegant.music/"><span aria-hidden="true">← </span>jordanalegant.music</a><a href="https://jordanalegant.music/weathergen/">WeatherGen</a></nav><h1>The weather plays the piano</h1><p class="pre">A preview: WeatherGen, River, Marionette.</p></div>
   <div class="where"><label for="place">Whose weather</label><select id="place"></select><p id="sky">&nbsp;</p></div></header>
  <button id="go"><b><script>document.write(matchMedia('(pointer:coarse)').matches?'Tap':'Click')</script> to begin</b><span>Then leave your hands in your lap. It plays itself.</span></button>
  <footer id="foot">
@@ -68,6 +71,11 @@ header,footer>*{transition:opacity .9s}
    <p>The strings run on <a href="https://github.com/csound/csound">Csound 7.0.0</a>, unmodified, under LGPL 2.1. Piano samples: VCSL, public domain. <a href="licences/README.txt">Licences and source code</a></p></div></details>
  </footer>
 </main>
+<script>
+// The tap that brings the faded words back must not also follow the link hidden under it.
+(function(){var woke=false;addEventListener('pointerdown',function(){woke=document.body.classList.contains('idle')},true);
+document.querySelector('.up').addEventListener('click',function(e){if(woke&&e.detail)e.preventDefault()})})();
+</script>
 <script>
 // What engine.js expects from the page around it
 var FALL=1.6,vc=document.getElementById('vizCanvas'),vx=vc.getContext('2d'),vp=[],onFall,onNote,paintSky,onChord=function(){};
