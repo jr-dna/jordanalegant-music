@@ -1,5 +1,5 @@
-const CACHE = 'weathergen-lite-3';
-const ASSETS = ['./', './manifest.json', './tz.js', './cities.txt', './zips.txt', './peerjs.min.js', './icon-192.png', './fonts/DMMono-Regular.ttf', './fonts/DMMono-Medium.ttf', './fonts/InstrumentSerif-Regular.ttf'];
+const CACHE = 'weathergen-lite-4';
+const ASSETS = ['./', './manifest.json', './lite.js', './tz.js', './cities.txt', './zips.txt', './peerjs.min.js', './icon-192.png', './fonts/DMMono-Regular.ttf', './fonts/DMMono-Medium.ttf', './fonts/InstrumentSerif-Regular.ttf'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS.map(u => new Request(u, { cache: 'reload' })))));
@@ -25,6 +25,19 @@ self.addEventListener('fetch', e => {
         }
         return r;
       }).catch(() => caches.match('./'))
+    );
+    return;
+  }
+  // Its script goes with it: the network first too, so an old script never runs under a new page
+  if (url.origin === location.origin && url.pathname.endsWith('/lite.js')) {
+    e.respondWith(
+      fetch(e.request, { cache: 'no-cache' }).then(r => {
+        if (r.ok) {
+          const copy = r.clone();
+          e.waitUntil(caches.open(CACHE).then(c => c.put(e.request, copy)));
+        }
+        return r;
+      }).catch(() => caches.match(e.request))
     );
     return;
   }
