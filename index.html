@@ -204,7 +204,7 @@ nav.scrolled{box-shadow:var(--shadow-sm)}
 @media(hover:hover){.teach-row:hover{background:var(--accent-glow)}.teach-row:hover h3{color:var(--accent-text)}.teach-row:hover .teach-ask span{transform:translateX(4px)}}
 
 .build{background:var(--bg-warm)}
-.build-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:24px}
+.build-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:24px}
 .build-card{position:relative;isolation:isolate;background:var(--bg-card);border:1px solid var(--border-light);border-radius:2px;overflow:hidden;transition:transform 0.35s ease,box-shadow 0.35s ease}
 /* :has(:focus-visible) gives keyboard users the same lift. Not :focus-within,
    which sticks the lift on after a mouse click and never releases it. */
@@ -213,6 +213,7 @@ nav.scrolled{box-shadow:var(--shadow-sm)}
 .build-link{color:inherit;text-decoration:none}
 .build-link::after{content:'';position:absolute;inset:0;z-index:1}
 .build-preview{height:180px;background:var(--code-bg);position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden}
+@media(min-width:1000px){.build-preview{height:270px}}   /* the cards are wide here: a taller picture keeps the screenshot whole */
 .build-preview img{width:100%;height:100%;object-fit:cover;object-position:center top;display:block}
 .build-info{padding:28px}
 .build-info h3{font-family:'Cormorant Garamond',serif;font-size:1.35rem;font-weight:500;margin-bottom:8px;color:var(--text-primary)}
@@ -222,9 +223,24 @@ nav.scrolled{box-shadow:var(--shadow-sm)}
 .build-btns{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 18px}
 .build-btn{position:relative;z-index:2;display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border:1px solid var(--accent);border-radius:2px;color:var(--accent-text);font-size:0.85rem;font-weight:500;text-decoration:none;transition:background 0.2s ease}
 .build-btn:hover{background:var(--accent-glow)}
-.build-btn.solid{background:var(--accent);color:var(--bg)}
-.build-btn.solid:hover{background:var(--accent-hover)}
+.build-btn.solid{background:var(--accent-fill);border-color:var(--accent-fill);color:var(--bg)}
+.build-btn.solid:hover{background:var(--accent-fill-hover)}
 .build-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* VALLEY panel, above the cards: three pictures, each a link to a demo. */
+.valley-panel{background:var(--bg-card);border:1px solid var(--border-light);border-radius:2px;padding:28px;margin-bottom:24px}
+.valley-head{display:flex;align-items:center;justify-content:space-between;gap:20px 40px;margin-bottom:24px}
+.valley-head h3{font-family:'Cormorant Garamond',serif;font-size:1.9rem;font-weight:500;line-height:1.2;letter-spacing:0.08em;margin-bottom:6px;color:var(--text-primary)}
+.valley-head p{font-size:0.95rem;color:var(--text-secondary);line-height:1.6;font-weight:300;max-width:560px}
+.valley-head .build-btn{flex-shrink:0}
+.valley-tries{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.valley-try{display:flex;flex-direction:column;color:var(--text-secondary);text-decoration:none;font-size:0.88rem;line-height:1.6;font-weight:300}
+.valley-try img{display:block;width:100%;height:auto;aspect-ratio:900/560;object-fit:cover;border-radius:2px;background:var(--code-bg);margin-bottom:14px}
+.valley-say b{display:block;font-family:'Cormorant Garamond',serif;font-size:1.35rem;font-weight:500;line-height:1.3;color:var(--text-primary)}
+.valley-say{margin-bottom:14px}
+.valley-go{margin-top:auto;align-self:flex-start;justify-self:start;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 18px;border:1px solid var(--accent);border-radius:2px;color:var(--accent-text);font-size:0.85rem;font-weight:500;transition:background 0.2s ease}
+.valley-go span{display:inline-block;transition:transform 0.25s ease}
+.valley-try:focus-visible{outline:2px solid var(--accent);outline-offset:4px;border-radius:2px}
+@media(hover:hover){.valley-try:hover b{color:var(--accent-text)}.valley-try:hover .valley-go{background:var(--accent-glow)}.valley-try:hover .valley-go span{transform:translateX(4px)}}
 .build-foot{display:flex;align-items:center;gap:12px}
 .build-acts{display:flex;align-items:center;gap:14px;flex:0 0 auto}
 /* Above .build-link::after, so the buttons take the click instead of the card. */
@@ -308,7 +324,7 @@ nav.scrolled{box-shadow:var(--shadow-sm)}
 /* It sits above the hero, clear of the fixed nav. The hero gives back the height, so both still fill
    one screen; when the bar hides itself or is commented out, the hero goes back to its own size. */
 .gig-bar{margin-top:73px}
-.gig-bar + .hero{min-height:calc(100vh - 73px - 148px);padding-top:72px}
+.gig-bar + .hero{min-height:calc(100vh - 73px - 87px);padding-top:72px}
 @media(max-height:53.75em){.gig-bar + .hero .scroll-hint{display:none}}
 .gig-bar-inner{max-width:1200px;margin:0 auto;display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap}
 .gig-bar-inner + .gig-bar-inner{margin-top:8px}
@@ -380,7 +396,7 @@ html.js .play-card.reveal{transition:opacity 0.7s ease,transform 0.7s ease,box-s
   .hero{padding:120px 24px 80px}
   .gig-bar{padding:12px 24px}
   .gig-bar-label{display:none}
-  .gig-bar + .hero{min-height:calc(100vh - 73px - 273px);padding-top:40px}
+  .gig-bar + .hero{min-height:calc(100vh - 73px - 145px);padding-top:40px}
   .section{padding:72px 24px}
   .play-card-inner{grid-template-columns:1fr}
   .play-preview{min-height:160px}
@@ -388,6 +404,13 @@ html.js .play-card.reveal{transition:opacity 0.7s ease,transform 0.7s ease,box-s
   .about-content{grid-template-columns:1fr;gap:36px}
   .about-photo{max-width:300px;margin:0 auto}
   .build-grid{grid-template-columns:1fr}
+  /* Phones: picture beside the words, so the three fit on about one screen. */
+  .valley-panel{padding:24px 20px}
+  .valley-head{flex-direction:column;align-items:flex-start}
+  .valley-tries{grid-template-columns:1fr;gap:20px}
+  .valley-try{display:grid;grid-template-columns:minmax(96px,38%) 1fr;grid-template-rows:auto 1fr;column-gap:16px}
+  .valley-try img{grid-row:1/3;height:100%;aspect-ratio:auto;min-height:104px;margin-bottom:0}
+  .valley-say{margin-bottom:10px}
   .record-grid{grid-template-columns:1fr 1fr}
 }
 /* After the 768px block on purpose: both match on a phone, and at equal
@@ -416,19 +439,12 @@ html.js .play-card.reveal{transition:opacity 0.7s ease,transform 0.7s ease,box-s
 <main id="main">
 <!-- GIG BAR — one .gig-bar-inner per news item; edit, add or delete them freely.
      data-until is the last day something should show (YYYY-MM-DD); after that it hides
-     itself. It works on the whole bar, one item, or a few words such as a launch price. -->
+     itself. It works on the whole bar, one item, or a few words such as a launch price.
+     App names link to the app's own page, which has the store button (and the demo, if any). -->
 <div class="gig-bar" data-until="2027-01-31">
   <div class="gig-bar-inner">
     <span class="gig-bar-label">Apps</span>
-    <span class="gig-bar-text">New on the App Store: <a href="https://apps.apple.com/app/id6843739339" target="_blank" rel="noopener">WeatherGen</a>, ambient music made from the weather, and <a href="https://apps.apple.com/app/id6844840059" target="_blank" rel="noopener">Cloud Chamber</a>, a delay made of particle trails. <strong>$4.99 each</strong>, launch price.</span>
-  </div>
-  <div class="gig-bar-inner">
-    <span class="gig-bar-label">Apps</span>
-    <span class="gig-bar-text">Also there: <a href="https://apps.apple.com/app/id6843863534" target="_blank" rel="noopener">Cistern</a>, a reverb you draw, and <a href="https://apps.apple.com/app/id6844162072" target="_blank" rel="noopener">Prism</a>, an EQ made of light and shadow.<span data-until="2026-12-30"> <strong>$4.99 each</strong> through December 30.</span></span>
-  </div>
-  <div class="gig-bar-inner">
-    <span class="gig-bar-label">Apps</span>
-    <span class="gig-bar-text">And <a href="https://apps.apple.com/app/id6849907639" target="_blank" rel="noopener">TearSheet</a>, a film camera with prints you fold and tear. <strong>$0.99.</strong></span>
+    <span class="gig-bar-text">New on the App Store: <a href="/weathergen/">WeatherGen</a>, <a href="/valley/chamber/">Cloud Chamber</a>, <a href="/valley/cistern/">Cistern</a>, <a href="/valley/prism/">Prism</a> and <a href="/tearsheet/">TearSheet</a>.<span data-until="2026-12-30"> Cistern and Prism are <strong>$4.99</strong> through December 30.</span></span>
   </div>
   <div class="gig-bar-inner">
     <span class="gig-bar-label">News</span>
@@ -478,7 +494,19 @@ html.js .play-card.reveal{transition:opacity 0.7s ease,transform 0.7s ease,box-s
   <div class="reveal">
     <p class="section-label">Build</p>
     <h2 class="section-title">Apps and experiments</h2>
-    <p class="section-desc">Tools and instruments for musicians, mostly built for the browser. Some solve real problems — tuning a cello, finding what's keeping a Mac awake. Others exist because the idea wouldn't leave me alone. Most run as progressive web apps; one is also an iPhone app, and one is a native Mac utility.</p>
+    <p class="section-desc">Tools and instruments for musicians, for iPhone, the browser and the Mac. Some solve real problems — tuning a cello, finding what's keeping a Mac awake. Others exist because the idea wouldn't leave me alone.</p>
+  </div>
+  <!-- VALLEY — each picture opens that plugin's demo; the pictures are the VALLEY page's own. -->
+  <div class="valley-panel reveal">
+    <div class="valley-head">
+      <div><h3>VALLEY</h3><p>Plugins for iPhone and iPad that draw what they do to your sound. Play with these three in your browser. Nothing to install.</p></div>
+      <a class="build-btn solid" href="/valley/">See all of VALLEY</a>
+    </div>
+    <div class="valley-tries">
+      <a class="valley-try" href="/valley/cistern/demo/"><img src="/valley/assets/img/try-cistern.jpg" width="900" height="560" loading="lazy" decoding="async" alt="Cistern's tank, seen from above, with ripples between its walls" style="object-position:20% center"><span class="valley-say"><b>Cistern</b> <span>Drag the walls of a water tank and hear the reverb change.</span></span><span class="valley-go">Try it <span aria-hidden="true">→</span></span></a>
+      <a class="valley-try" href="/valley/prism/demo/"><img src="/valley/assets/img/try-prism.jpg" width="900" height="560" loading="lazy" decoding="async" alt="Prism's curve, with light falling through it" style="object-position:60% center"><span class="valley-say"><b>Prism</b> <span>Bend a beam of light and hear the EQ follow.</span></span><span class="valley-go">Try it <span aria-hidden="true">→</span></span></a>
+      <a class="valley-try" href="/valley/chamber/demo/"><img src="/valley/assets/img/try-chamber.jpg" width="900" height="560" loading="lazy" decoding="async" alt="Cloud Chamber's floor, with bright particle trails between three sources" style="object-position:90% center"><span class="valley-say"><b>Cloud Chamber</b> <span>Drop sources in the mist and hear an echo for every trail.</span></span><span class="valley-go">Try it <span aria-hidden="true">→</span></span></a>
+    </div>
   </div>
   <div class="build-grid reveal">
     <div class="build-card" id="app-marionette">
@@ -498,7 +526,6 @@ html.js .play-card.reveal{transition:opacity 0.7s ease,transform 0.7s ease,box-s
       <div class="build-info"><h3><a class="build-link" href="https://github.com/jr-dna/vigil" target="_blank" rel="noopener">Vigil</a></h3><p>A macOS menu bar app for the night your Mac won't sleep. It lists what's actually holding it awake, what started that, and gives you a button to stop it. Free and open source.</p><div class="build-foot"><div class="build-tags"><span class="build-tag">Swift</span><span class="build-tag">macOS 13+</span><span class="build-tag">Apple Silicon only</span></div><div class="build-acts"><a class="dl" href="https://github.com/jr-dna/vigil/releases/download/v0.3.3/Vigil-0.3.3.dmg" aria-label="Download Vigil 0.3.3 for macOS (.dmg, 743 KB)" title="Download Vigil 0.3.3 (.dmg)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></a><button class="share" type="button" aria-label="Share Vigil"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg></button></div></div></div>
     </div>
   </div>
-  <p class="credits-link reveal"><a href="/valley/">VALLEY: my music apps and audio plugins for iPhone and iPad</a></p>
 </div></section>
 
 <!-- PLAY: each card has streaming links and either a self-hosted 30s preview or a "Listen on" panel -->
