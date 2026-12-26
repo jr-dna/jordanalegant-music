@@ -6,9 +6,11 @@ const SOURCES = [['U-238', '4.47 billion years'], ['Pu-239', '24,110 years'], ['
 const PRESETS = [[0, 'First Light'], [2, 'Dotted Orbit'], [4, 'Chain Reaction'], [5, 'Drum Tracker'], [6, 'Sling Shot'], [8, 'Shimmer Tank'], [9, 'Stutter Tank']];
 const BPM = { piano: 56.25, piece: 56.25, drums: 56.25, claps: 120, 'voice-cello': 84, voice: 84, cello: 84, own: 120 }, GRAIN = ['1/64', '1/32', '1/16', '1/8', '1/4'];
 const DECAY = 0, CRIT = 1, FIELD = 2, TIME = 3, MIX = 4, MODE = 6, SYNC = 7;
+const LOUD = { 0: 0.6, 2: 0.5, 4: 0.6, 5: 0.55, 6: 0.6, 8: 0.55, 9: 0.4 };     // Mix, per preset: higher here than in the app, so that the echoes are easy to hear on any speaker
 const file = bytes('chamber.wasm'), x = await wasm((await file).slice(0)), seed = (Math.random() * 2 ** 31) | 0;
 const params = () => new Float32Array(x.memory.buffer, x.c_params(), 8), layout = () => new Uint8Array(x.memory.buffer, x.c_layout(), x.c_layoutSize()).slice();
-x.c_preset(4);                                                             // three sources near each other: there is something to see at once
+const recall = (v) => { x.c_preset(v); params()[MIX] = LOUD[v]; };
+recall(4);                                                                 // three sources near each other: there is something to see at once
 let on = true, theme = 1, detector = false, preset = 4;
 
 const player = new Player({
@@ -88,13 +90,13 @@ const s = {
   field: slide('field', FIELD, { from: (v) => Math.round((v * 2 - 1) * 100) / 100, to: (v) => (v + 1) / 2, words: (v) => `${v > 0.004 ? '+' : v < -0.004 ? '\u2212' : ''}${Math.abs(v).toFixed(2)}`, reset: 0.35 }),
   time: slide('time', TIME, { words: (v) => tank() ? GRAIN[Math.round(v * 4)] : `${(0.4 + 2.4 * v).toFixed(1)} s`, reset: 0.5 }),
   sync: slide('sync', SYNC, { words: (v) => v < 0.005 ? 'free' : v > 0.995 ? 'on the beat' : pc(v), reset: 0 }),
-  mix: slide('mix', MIX, { words: pc, reset: 0.35 }),
+  mix: slide('mix', MIX, { words: pc, reset: 0.6 }),
 };
 const drop = choice(el('drop'), [[0, 'Element'], [1, 'Trap'], [2, 'Sling']], 0, (v) => { x.cv_drop(v, -1); notes(); });
 const element = choice(el('element'), SOURCES.map(([n], i) => [i, n]), 5, (v) => { x.cv_drop(0, v); drop.set(0); notes(); });
 const mode = choice(el('mode'), [[0, 'Chamber'], [1, 'Tank']], 0, (v) => { params()[MODE] = v; send(); choosePreset(-1); refresh(); });
 const presets = choice(el('presets'), PRESETS, preset, (v) => {
-  x.c_preset(v); fresh = true; x.cv_layout(1); send(); player.send({ layout: layout() }); choosePreset(v); refresh();
+  recall(v); fresh = true; x.cv_layout(1); send(); player.send({ layout: layout() }); choosePreset(v); refresh();
   if (v === 5 && !['drums', 'claps', 'own'].includes(player.source)) { source.set('drums'); pick('drums'); }                 // (this one follows drums)
 });
 function choosePreset(v) { preset = v; presets.set(v); }
@@ -135,7 +137,7 @@ const parts = [
   { say: 'A trap catches a trail, and it repeats evenly.', act() { take(1, -1); }, drag: { at: 0.3, take: 1, from: spot(0.32, 0.64), to: spot(0.4, 0.64) } },
   { say: 'Turn up Criticality, and echoes set off more echoes.', turn: turn(CRIT, s.crit, 0.05, 0.85) },
   { say: 'Turn up Sync, and they land on the beat.', turn: turn(SYNC, s.sync, 0, 1, 0.3, 1.4) },
-  { say: 'Switch to Tank, and the trails open a reverb.', act() { x.c_preset(8); fresh = true; x.cv_layout(1); player.send({ layout: layout() }); send(); choosePreset(8); refresh(); } },
+  { say: 'Switch to Tank, and the trails open a reverb.', act() { recall(8); fresh = true; x.cv_layout(1); player.send({ layout: layout() }); send(); choosePreset(8); refresh(); } },
   { say: 'The lows are on its floor, and the highs at the top.' },
   { say: 'Your turn. Drop something in.', act() { take(0, 5); } },
 ].map((p, i) => ({ ...p, at: i * BAR }));
@@ -144,7 +146,7 @@ const show = showMe({
   pointer(what, a, b) { x.cv_pointer({ down: DOWN, drag: DRAG, up: UP }[what], 1001, a, b, 0); if (what === 'up') x.cv_pointer(LEAVE, 0, 0, 0, 0); },
   start() {
     on = true; onOff.set(true); player.send({ on }); x.c_preset(0); empty(); choosePreset(-1); source.set('piano'); el('credit').hidden = true; player.source = 'piano'; player.send({ bpm: BPM.piano }); x.ch_bpm(BPM.piano);
-    place({ [DECAY]: 0.45, [CRIT]: 0.05, [FIELD]: 0.1, [TIME]: 0.45, [MIX]: 0.5, [MODE]: 0, [SYNC]: 0 }, true);
+    place({ [DECAY]: 0.45, [CRIT]: 0.05, [FIELD]: 0.1, [TIME]: 0.45, [MIX]: 0.6, [MODE]: 0, [SYNC]: 0 }, true);
   },
 });
 window.demo = { show, x, player };

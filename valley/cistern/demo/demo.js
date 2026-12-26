@@ -23,7 +23,7 @@ let ruler = null;
 function width(t, size, weight, kern) {
   ruler = ruler || document.createElement('canvas').getContext('2d');
   ruler.font = `${weight} ${size * 0.84}px ${face}`; return ruler.measureText(t).width + kern * size * t.length; }
-export function draw(g, x, water, back) {                           // back: a cached layer's drawing instead of the picture's
+export function draw(g, x, water, back, named) {                    // back: a cached layer's drawing instead of the picture's; named: may take a word over from the picture
   const f = new Float32Array(x.memory.buffer, back ? x.b_cmds() : x.v_cmds(), back ? x.b_cmdsLen() : x.v_cmdsLen()), n = f.length;
   const text = !back && x.v_textLen() ? new Uint8Array(x.memory.buffer, x.v_text(), x.v_textLen()) : null;
   const W = g.canvas.width, H = g.canvas.height;
@@ -51,10 +51,11 @@ export function draw(g, x, water, back) {                           // back: a c
       trace(); g.stroke(); if (k) g.setLineDash([]); g.lineCap = 'butt'; g.lineJoin = 'miter'; break; }
     case 9: {
       const [tx, ty, align, mid, size, weight, kern, tab, at, len] = f.subarray(i, i + 10); i += 10;
+      const word = decoder.decode(text.slice(at, at + len)); if (named && named(word, tx, ty)) break;
       use(); const px = size * 0.84;                                   // JUCE measures a font by its whole height
       g.font = `${weight} ${px}px ${face}`; if ('letterSpacing' in g) g.letterSpacing = (kern * size) + 'px';
       g.textAlign = ['left', 'center', 'right'][align]; g.textBaseline = mid ? 'middle' : 'alphabetic';
-      g.fillText(decoder.decode(text.slice(at, at + len)), tx, ty); break; }
+      g.fillText(word, tx, ty); break; }
     case 10: if (water) g.drawImage(water(), f[i], f[i + 1], f[i + 2], f[i + 3]); i += 4; break;
     case 11: use(); g.beginPath(); g.roundRect ? g.roundRect(f[i], f[i + 1], f[i + 2], f[i + 3], f[i + 4]) : g.rect(f[i], f[i + 1], f[i + 2], f[i + 3]); g.fill(); i += 5; break;
     case 12: g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = `rgb(${f[i]},${f[i + 1]},${f[i + 2]})`; g.fillRect(0, 0, W, H); g.restore(); i += 3; break;

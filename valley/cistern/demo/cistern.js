@@ -54,15 +54,24 @@ const waterNow = () => {
 };
 x.cv_start(1);
 new Float64Array(x.memory.buffer, x.c_tank(), tank.length).set(tank); x.cv_setTank(); x.cv_params(1, 0, 1);
-look((dark) => x.cv_dark(dark ? 1 : 0));
+let darkNow = false; look((dark) => { darkNow = dark; x.cv_dark(dark ? 1 : 0); });
 const DOES = { move: 0, enter: 1, leave: 2, down: 3, drag: 4, up: 5, double: 6 }, CURSOR = ['default', 'pointer', 'grabbing', 'ew-resize', 'ns-resize', 'nesw-resize'];
 let invited = false;
+// the In is where the sound comes in, and the dot most worth dragging: it gets a ring and a clear name, which asks to be dragged until it has been
+let asking = true;
+const nameIn = (word, a, b) => {
+  if (word !== 'In') return false;
+  const tag = el('in'), px = a - (darkNow ? 14 : 11), py = b - 4, ask = asking && !show.showing, say = ask ? 'Drag the In' : 'In';
+  tag.hidden = false; tag.style.transform = `translate(${px}px,${py}px)`; tag.className = (ask ? 'ask' : '') + (px > el('tank').clientWidth - 130 ? ' left' : '');
+  if (tag.lastElementChild.textContent !== say) tag.lastElementChild.textContent = say;
+  return true;
+};
 stage(el('tank'), {
   size: (w, h) => x.cv_size(w, h),
   tick(t, g) {
     const go = x.cv_tick(t); if (!invited) { invited = true; x.cv_invite(8); }
-    if (go) draw(g, x, waterNow);
-    if (x.cv_took(0)) { shape = -1; shapes.set(-1); changed(read(x.cv_getTank())); }
+    if (go) draw(g, x, waterNow, null, nameIn);
+    if (x.cv_took(0)) { const t = read(x.cv_getTank()); if (!show.showing && (t[5] !== tank[5] || t[6] !== tank[6]) && t[3] === tank[3] && t[18] === tank[18]) asking = false; shape = -1; shapes.set(-1); changed(read(x.cv_getTank())); }
     if (x.cv_took(1)) walls();
   },
   grabs: (px, py) => x.cv_grabs(px, py) === 1,
@@ -103,7 +112,7 @@ function sizes() { sliders.size.set(set.size); }
 function walls() {
   const w = x.cv_wall(), c = corners(tank);
   el('wall').textContent = tank[0] ? (tank[3] === tank[4] ? 'Round wall' : 'Oval wall') : w >= 0 && w < c.length ? `Wall ${w + 1} of ${c.length}` : 'All walls';
-  el('hint').textContent = shape === KM ? 'Nearly four kilometers of wood. Every note becomes a long pad.' : tank[0] ? 'Drag the rim, the In or a pickup.' : 'Drag a corner, a wall, the In or a pickup. Tap a wall to choose what it’s made of.';
+  el('hint').textContent = shape === KM ? 'Nearly four kilometers of wood. Every note becomes a long pad. Drag the gold In to move where the sound comes in.' : tank[0] ? 'Drag the gold In, where the sound comes in. Or drag the rim or a pickup.' : 'Drag the gold In, where the sound comes in. Or drag a corner, a wall or a pickup. Tap a wall to choose what it’s made of.';
   const m = tank[0] || w < 0 ? (c.every((p) => p[2] === c[0][2]) ? c[0][2] : -1) : c[w][2]; material.set(m);
 }
 const material = choice(el('material'), WALLS.map((n, i) => [i, n]), 0, (m) => { const own = shape; x.cv_material(m, 0); x.cv_took(0); shape = own; changed(read(x.cv_getTank())); });

@@ -39,6 +39,14 @@ label{display:grid;grid-template-columns:1fr auto;font-size:15px;margin-top:6px}
 .tick input:checked::after{content:"";width:10px;height:5px;border:solid var(--on-gold);border-width:0 0 2px 2px;transform:rotate(-45deg) translate(1px,-1px)}
 dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:15px}dt{color:var(--soft)}dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
 @media(min-width:900px){#tank{aspect-ratio:auto;height:min(62vh,600px);min-height:420px}.play .cmp{justify-self:end}.play .seg button{padding:0 18px}}
+/* the In: a ring round the picture's gold dot, and its name beside it */
+#in{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none}
+#in i{position:absolute;left:-14px;top:-14px;width:28px;height:28px;box-sizing:border-box;border:2.5px solid var(--gold);border-radius:50%;box-shadow:0 0 0 2px var(--bg),inset 0 0 0 2px var(--bg)}
+#in.ask i::after{content:"";position:absolute;inset:-2.5px;border:2px solid var(--gold);border-radius:50%;animation:ask 1.8s ease-out infinite}
+@keyframes ask{from{transform:scale(1);opacity:.9}to{transform:scale(2.1);opacity:0}}
+#in b{position:absolute;left:22px;top:-13px;height:26px;box-sizing:border-box;padding:0 10px;border-radius:13px;background:var(--gold);color:var(--on-gold);font-size:14px;font-weight:600;line-height:26px;white-space:nowrap}
+#in.left b{left:auto;right:22px}
+@media(prefers-reduced-motion:reduce){#in.ask i::after{animation:none;transform:scale(1.4);opacity:.5}}
 </style>
 </head>
 <body>
@@ -53,7 +61,7 @@ dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:1
     <div id="note" role="status"></div>
     <p id="credit" hidden>“Man On A String” - Jordan Alegant</p>
   </div>
-  <section class="pic"><canvas id="tank" role="img" aria-label="The tank from above, with its walls, the In and the two pickups. Drag them with a finger or a mouse, or use the controls."></canvas><i id="hand" hidden></i></section>
+  <section class="pic"><canvas id="tank" role="img" aria-label="The tank from above, with its walls, the In and the two pickups. Drag them with a finger or a mouse, or use the controls."></canvas><div id="in" class="ask" aria-hidden="true" hidden><i></i><b></b></div><i id="hand" hidden></i></section>
   <div class="hint"><p id="hint"></p><p id="step" aria-live="polite" hidden></p></div>
   <section class="ctl" aria-label="Controls">
     <div class="card"><h2>Tank <button id="reset" type="button">Reset</button></h2>
