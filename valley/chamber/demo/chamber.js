@@ -1,5 +1,6 @@
 // chamber.js — the Cloud Chamber demo page. The picture, the touch handling and the sound are the plugin's own C++ (chamber.wasm).
 import { el, bytes, wasm, draw, stage, look, Player, choice, sources, slider, playButton } from './demo.js';
+import { showMe } from './showme.js';
 
 const SOURCES = [['U-238', '4.47 billion years'], ['Pu-239', '24,110 years'], ['Rn-222', '3.8 days'], ['Am-241', '432 years'], ['Sr-90', '28.8 years'], ['Cs-137', '30.1 years'], ['Co-60', '5.27 years'], ['Track', '']];
 const PRESETS = [[0, 'First Light'], [2, 'Dotted Orbit'], [4, 'Chain Reaction'], [5, 'Drum Tracker'], [6, 'Sling Shot'], [8, 'Shimmer Tank'], [9, 'Stutter Tank']];
@@ -68,7 +69,7 @@ canvas.addEventListener('pointerdown', (e) => {
 });
 canvas.addEventListener('pointermove', (e) => {
   const h = held.get(e.pointerId), p = at(e);
-  if (!h) { if (e.pointerType === 'mouse') { x.cv_pointer(HOVER, 0, ...p, 0); canvas.style.cursor = x.cv_grabs(...p, 0) ? 'pointer' : 'crosshair'; } return; }
+  if (!h) { if (e.pointerType === 'mouse' && !show.showing) { x.cv_pointer(HOVER, 0, ...p, 0); canvas.style.cursor = x.cv_grabs(...p, 0) ? 'pointer' : 'crosshair'; } return; }
   if (h.finger && held.size === 1 && x.cv_pending()) { if (Math.hypot(p[0] - h.p[0], p[1] - h.p[1]) > 10) { x.cv_pointer(GONE, h.id, ...p, 1); held.delete(e.pointerId); } return; }
   x.cv_pointer(DRAG, h.id, ...p, h.finger);
 });
@@ -91,13 +92,13 @@ const s = {
 };
 const drop = choice(el('drop'), [[0, 'Element'], [1, 'Trap'], [2, 'Sling']], 0, (v) => { x.cv_drop(v, -1); notes(); });
 const element = choice(el('element'), SOURCES.map(([n], i) => [i, n]), 5, (v) => { x.cv_drop(0, v); drop.set(0); notes(); });
-const mode = choice(el('mode'), [[0, 'Chamber'], [1, 'Tank']], 0, (v) => { params()[MODE] = v; send(); choosePreset(-1); show(); });
+const mode = choice(el('mode'), [[0, 'Chamber'], [1, 'Tank']], 0, (v) => { params()[MODE] = v; send(); choosePreset(-1); refresh(); });
 const presets = choice(el('presets'), PRESETS, preset, (v) => {
-  x.c_preset(v); fresh = true; x.cv_layout(1); send(); player.send({ layout: layout() }); choosePreset(v); show();
+  x.c_preset(v); fresh = true; x.cv_layout(1); send(); player.send({ layout: layout() }); choosePreset(v); refresh();
   if (v === 5 && (player.source === 'piano' || player.source === 'piece')) { source.set('drums'); pick('drums'); }                 // (this one follows drums)
 });
 function choosePreset(v) { preset = v; presets.set(v); }
-function show() {
+function refresh() {
   const p = params(); s.decay.set(p[DECAY]); s.crit.set(p[CRIT]); s.field.set(p[FIELD]); s.time.set(p[TIME]); s.sync.set(p[SYNC]); s.mix.set(p[MIX]); mode.set(tank() ? 1 : 0); element.set(x.cv_kind()); notes();
 }
 function notes() {
@@ -108,11 +109,41 @@ function notes() {
 }
 const source = sources([['piano', 'Piano'], ['piece', 'Full piece'], ['drums', 'Drums'], ['claps', 'Claps']], 'piano', player, pick);
 function pick(v, going) { player.source = v; player.send({ bpm: BPM[v] }); x.ch_bpm(BPM[v]); notes(); if (!going) player.choose(v); }
-choice(el('on'), [[true, 'Cloud Chamber on'], [false, 'Off']], true, (v) => { on = v; player.send({ on }); });
+const onOff = choice(el('on'), [[true, 'Cloud Chamber on'], [false, 'Off']], true, (v) => { on = v; player.send({ on }); });
 window.looks = choice(el('look'), [[0, 'Light'], [1, 'Dark'], [2, 'Detector']], 1, (v) => { detector = v === 2; document.documentElement.dataset.theme = v ? 'dark' : 'light'; seen(); });
 look((dark) => { theme = dark ? 1 : 0; if (!dark) detector = false; seen(); });
 el('undo').onclick = () => { x.cv_undo(); };
 if (matchMedia('(pointer: fine)').matches) el('hint').textContent = 'The round buttons turn it and zoom.';
 playButton(el('play'), el('note'), player);
-show();
-window.demo = { x, player };
+refresh();
+
+// ---- "Show me": the demo playing itself. Each part starts with a bar of the music (4.27 s).
+const BAR = 51200 * 4 / 48000;
+const place = (o, layoutToo) => { Object.assign(params(), o); if (layoutToo) { fresh = true; x.cv_layout(1); player.send({ layout: layout() }); } send(); refresh(); };
+const empty = () => {                                                  // no sources and no magnets: ten places, sixteen bytes each, the kind first
+  const d = new DataView(x.memory.buffer, x.c_layout(), x.c_layoutSize());
+  for (let i = 0; i < 10; i++) { d.setInt8(16 * i, i < 6 ? -1 : 0); d.setFloat32(16 * i + 4, 0, true); d.setFloat32(16 * i + 8, 0, true); d.setFloat32(16 * i + 12, 1, true); }
+};
+const spot = (u, v) => () => [canvas.clientWidth * u, canvas.clientHeight * v];
+const take = (what, kind) => { x.cv_drop(what, kind); drop.set(what); if (kind >= 0) element.set(kind); notes(); };
+const turn = (k, slide, a, b, when = 0.6, long = 2.6) => ({ at: when, take: long, set: (u) => { params()[k] = a + (b - a) * u; slide.set(params()[k]); send(); notes(); } });
+const parts = [
+  { say: 'This is the dry piano, in an empty chamber.' },
+  { say: 'Drop in a source. Every trail it throws is an echo.', act() { take(0, 2); }, drag: { at: 0.3, take: 0.15, from: spot(0.44, 0.52), to: spot(0.44, 0.52) } },
+  { say: 'Drop in another. Each element decays its own way.', act() { take(0, 4); }, drag: { at: 0.3, take: 0.15, from: spot(0.64, 0.6), to: spot(0.64, 0.6) } },
+  { say: 'A trap catches a trail, and it repeats evenly.', act() { take(1, -1); }, drag: { at: 0.3, take: 1, from: spot(0.32, 0.64), to: spot(0.4, 0.64) } },
+  { say: 'Turn up Criticality, and echoes set off more echoes.', turn: turn(CRIT, s.crit, 0.05, 0.85) },
+  { say: 'Turn up Sync, and they land on the beat.', turn: turn(SYNC, s.sync, 0, 1, 0.3, 1.4) },
+  { say: 'Switch to Tank, and the trails open a reverb.', act() { x.c_preset(8); fresh = true; x.cv_layout(1); player.send({ layout: layout() }); send(); choosePreset(8); refresh(); } },
+  { say: 'The lows are on its floor, and the highs at the top.' },
+  { say: 'Your turn. Drop something in.', act() { take(0, 5); } },
+].map((p, i) => ({ ...p, at: i * BAR }));
+const show = showMe({
+  button: el('show'), player, canvas, parts: () => ({ parts, seconds: parts.length * BAR }),
+  pointer(what, a, b) { x.cv_pointer({ down: DOWN, drag: DRAG, up: UP }[what], 1001, a, b, 0); if (what === 'up') x.cv_pointer(LEAVE, 0, 0, 0, 0); },
+  start() {
+    on = true; onOff.set(true); player.send({ on }); x.c_preset(0); empty(); choosePreset(-1); source.set('piano'); player.source = 'piano'; player.send({ bpm: BPM.piano }); x.ch_bpm(BPM.piano);
+    place({ [DECAY]: 0.45, [CRIT]: 0.05, [FIELD]: 0.1, [TIME]: 0.45, [MIX]: 0.5, [MODE]: 0, [SYNC]: 0 }, true);
+  },
+});
+window.demo = { show, x, player };

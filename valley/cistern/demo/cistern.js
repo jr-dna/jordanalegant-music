@@ -1,5 +1,6 @@
 // cistern.js — the Cistern demo page. The picture, the touch handling and the sound are the plugin's own C++ (cistern.wasm).
 import { el, bytes, wasm, draw, stage, look, Player, choice, sources, slider, playButton } from './demo.js';
+import { showMe } from './showme.js';
 
 const SHAPES = ['Rectangle', 'Long', 'Round end', 'Splayed', 'L', 'Round', 'Oval'], WALLS = ['Glass', 'Wood', 'Felt', 'Marble'], START = 3;
 const first = { size: 1, decay: 1, damping: 0.35, wet: -4 };
@@ -58,7 +59,7 @@ stage(el('tank'), {
     if (x.cv_took(1)) walls();
   },
   grabs: (px, py) => x.cv_grabs(px, py) === 1,
-  pointer(what, px, py) { x.cv_pointer(DOES[what], px, py); el('tank').style.cursor = CURSOR[x.cv_cursor()] || 'default'; },
+  pointer(what, px, py) { if (show.showing && what !== 'down') return; x.cv_pointer(DOES[what], px, py); el('tank').style.cursor = CURSOR[x.cv_cursor()] || 'default'; },
 });
 function heard(m) { if (m.totals) x.cv_totals(...m.totals, player.context.sampleRate, 0); }
 
@@ -89,7 +90,7 @@ const sliders = {
   damping: slide('damping', { from: (v) => v, to: (v) => v, words: (v) => `${Math.round(v * 100)}%`, reset: 0.35 }, turned),
   wet: slide('wet', { from: (v) => v * 66 - 60, to: (v) => (v + 60) / 66, words: db, reset: -4 }, () => { if (!on) { on = true; compare.set(true); } player.send({ levels: levels() }); }),
 };
-const show = () => { for (const k in sliders) sliders[k].set(set[k]); };
+const showAll = () => { for (const k in sliders) sliders[k].set(set[k]); };
 function sizes() { sliders.size.set(set.size); }
 function walls() {
   const w = x.cv_wall(), c = corners(tank);
@@ -99,9 +100,45 @@ function walls() {
 }
 const material = choice(el('material'), WALLS.map((n, i) => [i, n]), 0, (m) => { const own = shape; x.cv_material(m, 0); x.cv_took(0); shape = own; changed(read(x.cv_getTank())); });
 el('paths').onchange = (e) => x.cv_showPaths(e.target.checked ? 1 : 0);
-el('reset').onclick = () => { Object.assign(set, first); show(); shape = START; shapes.set(START); const t = shapeTank(START); x.cv_setTank(); turned(); changed(t); player.send({ levels: levels() }); };
-sources([['piano', 'Piano'], ['piece', 'Full piece'], ['drums', 'Drums']], 'piano', player, (v, going) => { if (!going) player.choose(v); });
-const compare = choice(el('on'), [[true, 'Cistern on'], [false, 'Off']], true, (v) => { on = v; player.send({ levels: levels() }); });
+const reset = () => { Object.assign(set, first); showAll(); shape = START; shapes.set(START); const t = shapeTank(START); x.cv_setTank(); turned(); changed(t); player.send({ levels: levels() }); };
+el('reset').onclick = reset;
+const source = sources([['piano', 'Piano'], ['piece', 'Full piece'], ['drums', 'Drums']], 'piano', player, (v, going) => { if (!going) player.choose(v); });
+const wetOn = (v) => { on = v; player.send({ levels: levels() }); };
+const compare = choice(el('on'), [[true, 'Cistern on'], [false, 'Off']], true, wetOn);
 playButton(el('play'), el('note'), player);
-show(); walls();
-window.demo = { x, player };
+showAll(); walls();
+
+// ---- "Show me": half a minute of the demo playing itself. Each part starts with a bar of the music (4.27 s).
+// where a point of the tank is on the screen: the picture's own handles reach equally far past the tank on every side, so their edges give its scale and place
+const onScreen = () => {
+  const w = el('tank').clientWidth, h = el('tank').clientHeight, c = corners(tank), xs = c.map((p) => p[0]), ys = c.map((p) => p[1]);
+  const mid = (v) => (Math.min(...v) + Math.max(...v)) / 2, wide = (v) => Math.max(...v) - Math.min(...v);
+  let x0 = w, x1 = 0, y0 = h, y1 = 0;
+  for (let b = 0; b < h; b += 2) for (let a = 0; a < w; a += 2) if ((a < x0 || a > x1 || b < y0 || b > y1) && x.cv_grabs(a, b)) { x0 = Math.min(x0, a); x1 = Math.max(x1, a); y0 = Math.min(y0, b); y1 = Math.max(y1, b); }
+  const s = (x1 - x0 - (y1 - y0)) / (wide(xs) - wide(ys));
+  return (u, v) => [(x0 + x1) / 2 + (u - mid(xs)) * s, (y0 + y1) / 2 + (v - mid(ys)) * s];
+};
+let px = null; const corner = (i) => [tank[19 + 4 * i], tank[20 + 4 * i]];
+const pick = (s, m) => { shape = s; shapes.set(s); shapeTank(s); x.cv_setTank(); x.cv_material(m, 1); x.cv_took(0); changed(read(x.cv_getTank())); };
+const hall = () => {                                                  // where it starts: a long stone room, the In at one end and the pickups at the other
+  const t = Float64Array.from([0, 0, 0, 0, 0, 3, 3, 15.5, 3.8, 18, 6.4, -2.5, -2.6, 0, 0, 0, 0, 0, 4, 0, 0, 3, 0, 22, 0, 3, 0, 22, 11, 3, 0, 0, 11, 3, 0]);
+  shape = -1; shapes.set(-1); new Float64Array(x.memory.buffer, x.c_tank(), t.length).set(t); x.cv_setTank(); changed(t);
+};
+const sized = (v) => { set.size = v; sliders.size.set(v); turned(); };
+const wallAt = (i, u) => { const a = corner(i), b = corner((i + 1) % tank[18]); return [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u]; };
+const show = showMe({
+  button: el('show'), player, canvas: el('tank'),
+  pointer(what, a, b) { x.cv_pointer(DOES[what], a, b); if (what === 'up') x.cv_pointer(DOES.leave, a, b); },
+  start() { reset(); hall(); wetOn(false); compare.set(false); source.set('piano'); player.source = 'piano'; },
+  parts: () => ({ seconds: 34, parts: [
+    { at: 0, say: 'This is the dry piano, with no reverb.' },
+    { at: 4.27, say: 'Now it’s in a long stone tank.', act() { wetOn(true); compare.set(true); } },
+    { at: 8.53, say: 'Drag the In to the pickups, and the piano steps forward.', drag: { at: 0.6, take: 2.2, from: () => (px = onScreen())(tank[5], tank[6]), to: () => px((tank[7] + tank[9]) / 2 - 1.2, (tank[8] + tank[10]) / 2) } },
+    { at: 12.8, say: 'Pull the walls in, and the room gets small.', drag: [
+      { at: 0.3, take: 1.4, from: () => (px = onScreen())(...wallAt(2, 0.25)), to: ([a]) => [a, px(0, 7.6)[1]] },
+      { at: 2.1, take: 1.5, from: () => (px = onScreen())(...wallAt(3, 0.27)), to: ([, b]) => [px(12.6, 0)[0], b] }] },
+    { at: 17.07, say: 'Line it with felt, and the ring goes away.', act() { x.cv_material(2, 1); x.cv_took(0); changed(read(x.cv_getTank())); } },
+    { at: 21.33, say: 'Now a marble oval, growing to the size of a cathedral.', act() { sized(0.5); pick(6, 3); }, turn: { at: 0.8, take: 5, set: (u) => sized(0.5 * 6 ** u) } },
+    { at: 29.87, say: 'Your turn. Drag anything.' },
+  ] }) });
+window.demo = { show, x, player };

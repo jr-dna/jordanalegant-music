@@ -6,7 +6,7 @@ export async function wasm(bytes) {
   const time = (a, b, p) => { new DataView(x.memory.buffer).setBigUint64(p, BigInt(Math.round(performance.now() * 1e6)), true); return 0; };
   const { instance } = await WebAssembly.instantiate(bytes, {
     wasi_snapshot_preview1: new Proxy({}, { get: (_, k) => k === 'clock_time_get' ? time : () => 0 }),
-    env: { emscripten_notify_memory_growth() {} } });
+    env: { emscripten_notify_memory_growth() {}, text_width: (at, len, size, weight, kern) => width(decoder.decode(new Uint8Array(x.memory.buffer, at, len)), size, weight, kern) } });
   x = instance.exports; x._initialize();
   return x;
 }
@@ -19,9 +19,13 @@ export async function bytes(url) {
 // ---- the plugin's own drawing, call by call, on a canvas
 const face = '-apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, Roboto, sans-serif';
 const TAU = Math.PI * 2, decoder = new TextDecoder();
-export function draw(g, x, water) {
-  const f = new Float32Array(x.memory.buffer, x.v_cmds(), x.v_cmdsLen()), n = f.length;
-  const text = x.v_textLen() ? new Uint8Array(x.memory.buffer, x.v_text(), x.v_textLen()) : null;
+let ruler = null;
+function width(t, size, weight, kern) {
+  ruler = ruler || document.createElement('canvas').getContext('2d');
+  ruler.font = `${weight} ${size * 0.84}px ${face}`; return ruler.measureText(t).width + kern * size * t.length; }
+export function draw(g, x, water, back) {                           // back: a cached layer's drawing instead of the picture's
+  const f = new Float32Array(x.memory.buffer, back ? x.b_cmds() : x.v_cmds(), back ? x.b_cmdsLen() : x.v_cmdsLen()), n = f.length;
+  const text = !back && x.v_textLen() ? new Uint8Array(x.memory.buffer, x.v_text(), x.v_textLen()) : null;
   const W = g.canvas.width, H = g.canvas.height;
   let paint = '#000', last = -1, i = 0;
   const use = () => { g.fillStyle = paint; };
@@ -54,6 +58,15 @@ export function draw(g, x, water) {
     case 10: if (water) g.drawImage(water(), f[i], f[i + 1], f[i + 2], f[i + 3]); i += 4; break;
     case 11: use(); g.beginPath(); g.roundRect ? g.roundRect(f[i], f[i + 1], f[i + 2], f[i + 3], f[i + 4]) : g.rect(f[i], f[i + 1], f[i + 2], f[i + 3]); g.fill(); i += 5; break;
     case 12: g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = `rgb(${f[i]},${f[i + 1]},${f[i + 2]})`; g.fillRect(0, 0, W, H); g.restore(); i += 3; break;
+    case 13: g.save(); break;
+    case 14: g.restore(); break;
+    case 15: g.transform(f[i], f[i + 1], f[i + 2], f[i + 3], f[i + 4], f[i + 5]); i += 6; break;
+    case 16: g.beginPath(); g.rect(f[i], f[i + 1], f[i + 2], f[i + 3]); g.clip(); i += 4; break;
+    case 17: { use(); let k = f[i++]; while (k-- > 0) { g.fillRect(f[i], f[i + 1], f[i + 2], f[i + 3]); i += 4; } break; }
+    case 18: {
+      const [radial, x1, y1, x2, y2] = f.subarray(i, i + 5); let k = f[i + 5]; i += 6; last = -1;
+      const q = radial ? g.createRadialGradient(x1, y1, 0, x1, y1, Math.max(0.01, Math.hypot(x2 - x1, y2 - y1))) : g.createLinearGradient(x1, y1, x2, y2);
+      while (k-- > 0) { q.addColorStop(f[i], `rgba(${f[i + 1]},${f[i + 2]},${f[i + 3]},${f[i + 4] / 255})`); i += 5; } paint = q; break; }
     default: return;
   }
 }
@@ -73,6 +86,7 @@ export function stage(canvas, { size, tick, grabs, pointer }) {
   new IntersectionObserver((e) => { seen = e[e.length - 1].isIntersecting; }).observe(canvas);
   const frame = (t) => { requestAnimationFrame(frame); if (!seen || !w) return; g.setTransform(scale, 0, 0, scale, 0, 0); tick(t, g); };
   requestAnimationFrame(frame);
+  if (!pointer) return;                                                // (a page that takes fingers its own way)
 
   const at = (e) => { const r = canvas.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
   let held = null, tap = null, took = false;
@@ -99,8 +113,8 @@ export function look(tell) {
 
 // ---- the sound. Nothing starts until Play is pressed.
 export class Player {
-  constructor({ kind, wasm, options, sources, heard, opened }) {
-    Object.assign(this, { kind, wasm, options, sources, heard, opened });
+  constructor({ kind, wasm, options, sources, heard, opened, mixes }) {
+    Object.assign(this, { kind, wasm, options, sources, heard, opened, mixes });   // mixes: a source's parts, by name, for a page that plays several at once
     this.source = Object.keys(sources)[0]; this.playing = false; this.ready = {};
   }
   send(m, move) { if (this.node) this.node.port.postMessage(m, move || []); }
@@ -118,7 +132,13 @@ export class Player {
     })();
   }
   pausedByPhone() { this.playing = false; this.send({ play: null }); this.state('stopped'); }
+  part(name) {
+    return this.ready[name] || (this.ready[name] = (async () => {
+      const file = WebAssembly.Module.customSections(await WebAssembly.compile(await bytes(name + '.wasm')), 'loop')[0]; await this.open(); this.send({ part: { name, file } }, [file]);
+    })().catch((e) => { delete this.ready[name]; throw e; }));
+  }
   fetch(name) {
+    if (this.mixes && name !== 'own') return Promise.all(this.mixes(name).flat().map((n) => this.part(n)));
     return this.ready[name] || (this.ready[name] = (async () => {
       const files = [name, this.sources[name]].filter(Boolean);           // the loop, and the one that keys it
       const got = await Promise.all(files.map(async (n) => WebAssembly.Module.customSections(await WebAssembly.compile(await bytes(n + '.wasm')), 'loop')[0]));
@@ -132,7 +152,8 @@ export class Player {
       const opened = this.open(), going = this.context.resume();
       await opened; await this.fetch(this.source); await going;
       if (turn !== this.turn || !this.playing) return;
-      this.send({ play: this.source, key: this.sources[this.source] }); this.state('playing');
+      if (this.mixes && this.source !== 'own') this.send({ mix: this.mixes(this.source) }); else this.send({ play: this.source, key: this.sources[this.source] });
+      this.state('playing');
     } catch (e) { console.error(e); if (turn === this.turn) { this.playing = false; this.state('error'); } }
   }
   stop() { this.turn = (this.turn || 0) + 1; this.playing = false; this.send({ play: null }); this.state('stopped'); }
