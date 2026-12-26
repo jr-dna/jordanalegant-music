@@ -209,22 +209,38 @@ export function playButton(button, note, player) {
 }
 
 // the choice of sounds, with "Your own" at the end
-export function sources(items, value, player, pick) {
-  const root = el('source'), input = document.createElement('input'), row = document.createElement('div'), name = document.createElement('b'), other = document.createElement('button'), say = document.createElement('p');
-  let last = value, has = false;
+// groups: [[kind, label, items]]: a switch between kinds of music, and a row of sounds for each. Or just the items, for one row.
+export function sources(groups, value, player, pick) {
+  const one = typeof groups[0][2] === 'undefined'; if (one) groups = [['', '', groups]];
+  const first = el('source'), input = document.createElement('input'), row = document.createElement('div'), name = document.createElement('b'), other = document.createElement('button'), say = document.createElement('p');
+  let last = value, has = false, kind = groups.find((g) => g[2].some(([v]) => v === value))[0];
   input.type = 'file'; input.accept = 'audio/*,.mp3,.m4a,.wav,.aif,.aiff,.flac,.ogg'; input.hidden = true; input.setAttribute('aria-label', 'Choose a sound');
   other.type = 'button'; other.textContent = 'Choose another'; row.id = 'own'; row.hidden = true; row.append(name, other, say); el('note').after(input, row);
   const ask = () => { player.open().catch(() => {}); player.context.resume(); input.value = ''; input.click(); };
-  const set = choice(root, [...items, ['own', 'Your own']], value, (v) => {
-    if (v === 'own' && !has) { set.set(last); return ask(); }
-    last = v; row.hidden = v !== 'own'; pick(v);
-  });
+  const rows = Object.fromEntries(groups.map(([k, , items]) => {
+    const root = k === kind ? first : first.cloneNode(false); if (root !== first) { root.removeAttribute('id'); root.hidden = true; first.after(root); }
+    root.classList.add('source');
+    const r = { root, last: items[0][0], has: (v) => items.some(([n]) => n === v) };
+    r.set = choice(root, [...items, ['own', 'Your own']], value, (v) => {
+      if (v === 'own' && !has) { show(last); return ask(); }
+      show(v); pick(v);
+    }).set;
+    return [k, r];
+  }));
+  const kinds = one ? null : choice(el('kind'), groups.map(([k, label]) => [k, label]), kind, (k) => { kind = k; show(rows[k].last); pick(last); });
+  function show(v) {
+    last = v; row.hidden = v !== 'own';
+    if (v !== 'own') { kind = Object.keys(rows).find((k) => rows[k].has(v)); rows[kind].last = v; }
+    for (const k in rows) { rows[k].root.hidden = k !== kind; rows[k].set(v); }
+    if (kinds) kinds.set(kind);
+  }
   other.onclick = ask;
   input.onchange = async () => {
     const f = input.files[0]; if (!f || !await player.own(f)) return;
-    has = true; last = 'own'; set.set('own'); name.textContent = f.name; row.hidden = false;
+    has = true; show('own'); name.textContent = f.name;
     say.textContent = `${player.cut ? 'This plays the first three minutes. ' : ''}Your sound stays on this device. The demo goes quiet for a second now and then. The app doesn\u2019t.`;
     pick('own', true);
   };
-  return { set(v) { last = v; row.hidden = v !== 'own'; set.set(v); } };
+  show(value);
+  return { set: show };
 }

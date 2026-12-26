@@ -4,7 +4,7 @@ import { showMe } from './showme.js';
 
 const SOURCES = [['U-238', '4.47 billion years'], ['Pu-239', '24,110 years'], ['Rn-222', '3.8 days'], ['Am-241', '432 years'], ['Sr-90', '28.8 years'], ['Cs-137', '30.1 years'], ['Co-60', '5.27 years'], ['Track', '']];
 const PRESETS = [[0, 'First Light'], [2, 'Dotted Orbit'], [4, 'Chain Reaction'], [5, 'Drum Tracker'], [6, 'Sling Shot'], [8, 'Shimmer Tank'], [9, 'Stutter Tank']];
-const BPM = { piano: 56.25, piece: 56.25, drums: 56.25, claps: 120, own: 120 }, GRAIN = ['1/64', '1/32', '1/16', '1/8', '1/4'];
+const BPM = { piano: 56.25, piece: 56.25, drums: 56.25, claps: 120, 'voice-cello': 84, voice: 84, cello: 84, own: 120 }, GRAIN = ['1/64', '1/32', '1/16', '1/8', '1/4'];
 const DECAY = 0, CRIT = 1, FIELD = 2, TIME = 3, MIX = 4, MODE = 6, SYNC = 7;
 const file = bytes('chamber.wasm'), x = await wasm((await file).slice(0)), seed = (Math.random() * 2 ** 31) | 0;
 const params = () => new Float32Array(x.memory.buffer, x.c_params(), 8), layout = () => new Uint8Array(x.memory.buffer, x.c_layout(), x.c_layoutSize()).slice();
@@ -14,7 +14,7 @@ let on = true, theme = 1, detector = false, preset = 4;
 const player = new Player({
   kind: 'chamber', wasm: file, options: () => ({ params: params().slice(), layout: layout(), seed }), heard,
   opened: () => { player.send({ on, params: params().slice(), layout: layout(), bpm: BPM[player.source] }); designer.postMessage({ start: atOpen, decay: params()[DECAY] }); },
-  sources: { piano: null, piece: null, drums: null, claps: null } });
+  sources: { piano: null, piece: null, drums: null, claps: null, 'voice-cello': null, voice: null, cello: null } });
 let atOpen = params()[DECAY];
 const options = player.options; player.options = () => { atOpen = params()[DECAY]; return options(); };
 const designer = new Worker('designer.js', { type: 'module' });
@@ -95,7 +95,7 @@ const element = choice(el('element'), SOURCES.map(([n], i) => [i, n]), 5, (v) =>
 const mode = choice(el('mode'), [[0, 'Chamber'], [1, 'Tank']], 0, (v) => { params()[MODE] = v; send(); choosePreset(-1); refresh(); });
 const presets = choice(el('presets'), PRESETS, preset, (v) => {
   x.c_preset(v); fresh = true; x.cv_layout(1); send(); player.send({ layout: layout() }); choosePreset(v); refresh();
-  if (v === 5 && (player.source === 'piano' || player.source === 'piece')) { source.set('drums'); pick('drums'); }                 // (this one follows drums)
+  if (v === 5 && !['drums', 'claps', 'own'].includes(player.source)) { source.set('drums'); pick('drums'); }                 // (this one follows drums)
 });
 function choosePreset(v) { preset = v; presets.set(v); }
 function refresh() {
@@ -107,8 +107,9 @@ function notes() {
   el('l-time').textContent = tank() ? 'Grain' : 'Time'; el('n-time').textContent = tank() ? `of a note at ${Math.round(BPM[player.source])} bpm` : 'the longest echo';
   el('n-element').textContent = SOURCES[k][1] ? `half-life ${SOURCES[k][1]}` : 'fires with the sound\u2019s own hits';
 }
-const source = sources([['piano', 'Piano'], ['piece', 'Full piece'], ['drums', 'Drums'], ['claps', 'Claps']], 'piano', player, pick);
-function pick(v, going) { player.source = v; player.send({ bpm: BPM[v] }); x.ch_bpm(BPM[v]); notes(); if (!going) player.choose(v); }
+const SONG = [['voice-cello', 'Together'], ['voice', 'Voice'], ['cello', 'Cello']];
+const source = sources([['piano', 'Piano and drums', [['piano', 'Piano'], ['piece', 'Full piece'], ['drums', 'Drums'], ['claps', 'Claps']]], ['song', 'Voice and cello', SONG]], 'piano', player, pick);
+function pick(v, going) { el('credit').hidden = !SONG.some(([n]) => n === v); player.source = v; player.send({ bpm: BPM[v] }); x.ch_bpm(BPM[v]); notes(); if (!going) player.choose(v); }
 const onOff = choice(el('on'), [[true, 'Cloud Chamber on'], [false, 'Off']], true, (v) => { on = v; player.send({ on }); });
 window.looks = choice(el('look'), [[0, 'Light'], [1, 'Dark'], [2, 'Detector']], 1, (v) => { detector = v === 2; document.documentElement.dataset.theme = v ? 'dark' : 'light'; seen(); });
 look((dark) => { theme = dark ? 1 : 0; if (!dark) detector = false; seen(); });
@@ -142,7 +143,7 @@ const show = showMe({
   button: el('show'), player, canvas, parts: () => ({ parts, seconds: parts.length * BAR }),
   pointer(what, a, b) { x.cv_pointer({ down: DOWN, drag: DRAG, up: UP }[what], 1001, a, b, 0); if (what === 'up') x.cv_pointer(LEAVE, 0, 0, 0, 0); },
   start() {
-    on = true; onOff.set(true); player.send({ on }); x.c_preset(0); empty(); choosePreset(-1); source.set('piano'); player.source = 'piano'; player.send({ bpm: BPM.piano }); x.ch_bpm(BPM.piano);
+    on = true; onOff.set(true); player.send({ on }); x.c_preset(0); empty(); choosePreset(-1); source.set('piano'); el('credit').hidden = true; player.source = 'piano'; player.send({ bpm: BPM.piano }); x.ch_bpm(BPM.piano);
     place({ [DECAY]: 0.45, [CRIT]: 0.05, [FIELD]: 0.1, [TIME]: 0.45, [MIX]: 0.5, [MODE]: 0, [SYNC]: 0 }, true);
   },
 });

@@ -25,7 +25,7 @@
 .words button{min-height:44px;padding:0 9px;border:0;background:none;color:var(--soft);font-size:15px;position:relative}
 .words button[aria-checked=true]{color:var(--ink)}
 .words button[aria-checked=true]::after{content:"";position:absolute;left:9px;right:9px;bottom:8px;height:1.5px;background:var(--gold)}
-#source{margin:0 -9px}
+#kind,.source{margin:0 -9px}
 .cell{border-top:1px solid var(--hair);padding:12px 0 6px}
 .cell .words{margin:0 -9px}
 .cap{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--soft)}
@@ -37,7 +37,8 @@
 .cap>span{white-space:nowrap}
 #undo{border:0;background:none;color:var(--soft);min-height:44px;padding:0;text-decoration:underline;text-underline-offset:4px;font-size:14px}
 .hint{display:flex;justify-content:space-between;align-items:center;gap:14px;min-height:60px;padding:4px 0 8px!important}
-@media(min-width:900px){#chamber{aspect-ratio:auto;height:min(68vh,640px);min-height:460px}.play .cmp{justify-self:end}#source{margin:0}.cell:first-child{border-top:0;padding-top:0}}
+@media(min-width:900px){#chamber{aspect-ratio:auto;height:min(68vh,640px);min-height:460px}.play .cmp{justify-self:end}.source{margin:0 -9px}#kind{margin:0}.cell:first-child{border-top:0;padding-top:0}}
+@media(max-width:480px){#kind,.source{margin:0 -5px}#kind button,.source button{flex:none;padding:0 5px}#kind button[aria-checked=true]::after,.source button[aria-checked=true]::after{left:5px;right:5px}}
 </style>
 </head>
 <body>
@@ -46,9 +47,11 @@
   <header class="top"><h2 class="big">Try it</h2><p>Press Play and drop something in. Every trail you see is an echo you hear. Or press Show me and watch.</p></header>
   <div class="play">
     <div class="go"><button id="play" type="button" data-state="stopped"><i></i><span>Play</span></button><button id="show" type="button" data-state="stopped"><span>Show me</span></button></div>
+    <div class="words" id="kind" aria-label="Music"></div>
     <div class="words" id="source" aria-label="Sound"></div>
     <div class="words cmp" id="on" aria-label="Compare"></div>
     <div id="note" role="status"></div>
+    <p id="credit" hidden>“Man On A String” - Jordan Alegant</p>
   </div>
   <section class="pic"><canvas id="chamber" role="img" aria-label="The chamber, seen from above: sources throw particle trails, and each trail is an echo. Tap the floor to drop something, or choose a preset below."></canvas><i id="hand" hidden></i></section>
   <div class="hint"><span id="hint">Two fingers zoom and turn it.</span><p id="step" aria-live="polite" hidden></p><button id="undo" type="button" hidden>Undo</button></div>
@@ -85,7 +88,7 @@
 <div class="end">
   <footer class="foot"><a class="get" href="https://apps.apple.com/app/id6844840059">Get Cloud Chamber on the App Store</a>
     <p>This is Cloud Chamber’s own engine and picture, running in your browser. The app has more presets, keeps your own, and works inside GarageBand, Logic Pro and other music apps, on iPhone and iPad.</p>
-    <p>The music was made for this page. The piano, drums and claps are from the VCSL library, which is free to use.</p>
+    <p>Voice and cello: “Man On A String” - Jordan Alegant. The piano and drums piece was made for this page. Its sounds and the claps are from the VCSL library, which is free to use.</p>
     <p><a href="https://jordanalegant.music/valley/chamber/">About Cloud Chamber</a> · <a href="https://jordanalegant.music/valley/">All VALLEY apps</a> · <a href="https://jordanalegant.music/valley/privacy/">Privacy</a></p>
     <p>© 2026 Jordan Alegant. All rights reserved.</p></footer>
 </div>

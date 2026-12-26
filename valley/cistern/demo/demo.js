@@ -6,7 +6,7 @@ export async function wasm(bytes) {
   const time = (a, b, p) => { new DataView(x.memory.buffer).setBigUint64(p, BigInt(Math.round(performance.now() * 1e6)), true); return 0; };
   const { instance } = await WebAssembly.instantiate(bytes, {
     wasi_snapshot_preview1: new Proxy({}, { get: (_, k) => k === 'clock_time_get' ? time : () => 0 }),
-    env: { emscripten_notify_memory_growth() {} } });
+    env: { emscripten_notify_memory_growth() {}, text_width: (at, len, size, weight, kern) => width(decoder.decode(new Uint8Array(x.memory.buffer, at, len)), size, weight, kern) } });
   x = instance.exports; x._initialize();
   return x;
 }
@@ -19,9 +19,13 @@ export async function bytes(url) {
 // ---- the plugin's own drawing, call by call, on a canvas
 const face = '-apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, Roboto, sans-serif';
 const TAU = Math.PI * 2, decoder = new TextDecoder();
-export function draw(g, x, water) {
-  const f = new Float32Array(x.memory.buffer, x.v_cmds(), x.v_cmdsLen()), n = f.length;
-  const text = x.v_textLen() ? new Uint8Array(x.memory.buffer, x.v_text(), x.v_textLen()) : null;
+let ruler = null;
+function width(t, size, weight, kern) {
+  ruler = ruler || document.createElement('canvas').getContext('2d');
+  ruler.font = `${weight} ${size * 0.84}px ${face}`; return ruler.measureText(t).width + kern * size * t.length; }
+export function draw(g, x, water, back) {                           // back: a cached layer's drawing instead of the picture's
+  const f = new Float32Array(x.memory.buffer, back ? x.b_cmds() : x.v_cmds(), back ? x.b_cmdsLen() : x.v_cmdsLen()), n = f.length;
+  const text = !back && x.v_textLen() ? new Uint8Array(x.memory.buffer, x.v_text(), x.v_textLen()) : null;
   const W = g.canvas.width, H = g.canvas.height;
   let paint = '#000', last = -1, i = 0;
   const use = () => { g.fillStyle = paint; };
@@ -54,6 +58,15 @@ export function draw(g, x, water) {
     case 10: if (water) g.drawImage(water(), f[i], f[i + 1], f[i + 2], f[i + 3]); i += 4; break;
     case 11: use(); g.beginPath(); g.roundRect ? g.roundRect(f[i], f[i + 1], f[i + 2], f[i + 3], f[i + 4]) : g.rect(f[i], f[i + 1], f[i + 2], f[i + 3]); g.fill(); i += 5; break;
     case 12: g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = `rgb(${f[i]},${f[i + 1]},${f[i + 2]})`; g.fillRect(0, 0, W, H); g.restore(); i += 3; break;
+    case 13: g.save(); break;
+    case 14: g.restore(); break;
+    case 15: g.transform(f[i], f[i + 1], f[i + 2], f[i + 3], f[i + 4], f[i + 5]); i += 6; break;
+    case 16: g.beginPath(); g.rect(f[i], f[i + 1], f[i + 2], f[i + 3]); g.clip(); i += 4; break;
+    case 17: { use(); let k = f[i++]; while (k-- > 0) { g.fillRect(f[i], f[i + 1], f[i + 2], f[i + 3]); i += 4; } break; }
+    case 18: {
+      const [radial, x1, y1, x2, y2] = f.subarray(i, i + 5); let k = f[i + 5]; i += 6; last = -1;
+      const q = radial ? g.createRadialGradient(x1, y1, 0, x1, y1, Math.max(0.01, Math.hypot(x2 - x1, y2 - y1))) : g.createLinearGradient(x1, y1, x2, y2);
+      while (k-- > 0) { q.addColorStop(f[i], `rgba(${f[i + 1]},${f[i + 2]},${f[i + 3]},${f[i + 4] / 255})`); i += 5; } paint = q; break; }
     default: return;
   }
 }
@@ -73,6 +86,7 @@ export function stage(canvas, { size, tick, grabs, pointer }) {
   new IntersectionObserver((e) => { seen = e[e.length - 1].isIntersecting; }).observe(canvas);
   const frame = (t) => { requestAnimationFrame(frame); if (!seen || !w) return; g.setTransform(scale, 0, 0, scale, 0, 0); tick(t, g); };
   requestAnimationFrame(frame);
+  if (!pointer) return;                                                // (a page that takes fingers its own way)
 
   const at = (e) => { const r = canvas.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
   let held = null, tap = null, took = false;
@@ -195,22 +209,38 @@ export function playButton(button, note, player) {
 }
 
 // the choice of sounds, with "Your own" at the end
-export function sources(items, value, player, pick) {
-  const root = el('source'), input = document.createElement('input'), row = document.createElement('div'), name = document.createElement('b'), other = document.createElement('button'), say = document.createElement('p');
-  let last = value, has = false;
+// groups: [[kind, label, items]]: a switch between kinds of music, and a row of sounds for each. Or just the items, for one row.
+export function sources(groups, value, player, pick) {
+  const one = typeof groups[0][2] === 'undefined'; if (one) groups = [['', '', groups]];
+  const first = el('source'), input = document.createElement('input'), row = document.createElement('div'), name = document.createElement('b'), other = document.createElement('button'), say = document.createElement('p');
+  let last = value, has = false, kind = groups.find((g) => g[2].some(([v]) => v === value))[0];
   input.type = 'file'; input.accept = 'audio/*,.mp3,.m4a,.wav,.aif,.aiff,.flac,.ogg'; input.hidden = true; input.setAttribute('aria-label', 'Choose a sound');
   other.type = 'button'; other.textContent = 'Choose another'; row.id = 'own'; row.hidden = true; row.append(name, other, say); el('note').after(input, row);
   const ask = () => { player.open().catch(() => {}); player.context.resume(); input.value = ''; input.click(); };
-  const set = choice(root, [...items, ['own', 'Your own']], value, (v) => {
-    if (v === 'own' && !has) { set.set(last); return ask(); }
-    last = v; row.hidden = v !== 'own'; pick(v);
-  });
+  const rows = Object.fromEntries(groups.map(([k, , items]) => {
+    const root = k === kind ? first : first.cloneNode(false); if (root !== first) { root.removeAttribute('id'); root.hidden = true; first.after(root); }
+    root.classList.add('source');
+    const r = { root, last: items[0][0], has: (v) => items.some(([n]) => n === v) };
+    r.set = choice(root, [...items, ['own', 'Your own']], value, (v) => {
+      if (v === 'own' && !has) { show(last); return ask(); }
+      show(v); pick(v);
+    }).set;
+    return [k, r];
+  }));
+  const kinds = one ? null : choice(el('kind'), groups.map(([k, label]) => [k, label]), kind, (k) => { kind = k; show(rows[k].last); pick(last); });
+  function show(v) {
+    last = v; row.hidden = v !== 'own';
+    if (v !== 'own') { kind = Object.keys(rows).find((k) => rows[k].has(v)); rows[kind].last = v; }
+    for (const k in rows) { rows[k].root.hidden = k !== kind; rows[k].set(v); }
+    if (kinds) kinds.set(kind);
+  }
   other.onclick = ask;
   input.onchange = async () => {
     const f = input.files[0]; if (!f || !await player.own(f)) return;
-    has = true; last = 'own'; set.set('own'); name.textContent = f.name; row.hidden = false;
+    has = true; show('own'); name.textContent = f.name;
     say.textContent = `${player.cut ? 'This plays the first three minutes. ' : ''}Your sound stays on this device. The demo goes quiet for a second now and then. The app doesn\u2019t.`;
     pick('own', true);
   };
-  return { set(v) { last = v; row.hidden = v !== 'own'; set.set(v); } };
+  show(value);
+  return { set: show };
 }

@@ -47,9 +47,11 @@ dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:1
   <header class="top"><h2 class="big">Try it</h2><p>Press Play and drag anything in the tank. Or press Show me and watch.</p></header>
   <div class="play">
     <div class="go"><button id="play" type="button" data-state="stopped"><i></i><span>Play</span></button><button id="show" type="button" data-state="stopped"><span>Show me</span></button></div>
+    <div class="seg" id="kind" aria-label="Music"></div>
     <div class="seg" id="source" aria-label="Sound"></div>
     <div class="seg cmp" id="on" aria-label="Compare"></div>
     <div id="note" role="status"></div>
+    <p id="credit" hidden>“Man On A String” - Jordan Alegant</p>
   </div>
   <section class="pic"><canvas id="tank" role="img" aria-label="The tank from above, with its walls, the In and the two pickups. Drag them with a finger or a mouse, or use the controls."></canvas><i id="hand" hidden></i></section>
   <div class="hint"><p id="hint"></p><p id="step" aria-live="polite" hidden></p></div>
@@ -82,7 +84,7 @@ dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:1
 <div class="end">
   <footer class="foot"><a class="get" href="https://apps.apple.com/app/id6843863534">Get Cistern on the App Store</a>
     <p>This is Cistern’s own reverb and picture, running in your browser. The app adds an EQ and a stereo input, and works inside GarageBand, Logic Pro and other music apps, on iPhone and iPad.</p>
-    <p>The music was made for this page. The piano and drums are from the VCSL library, which is free to use.</p>
+    <p>Voice and cello: “Man On A String” - Jordan Alegant. The piano and drums piece was made for this page, with sounds from the VCSL library, which is free to use.</p>
     <p><a href="https://jordanalegant.music/valley/cistern/">About Cistern</a> · <a href="https://jordanalegant.music/valley/">All VALLEY apps</a> · <a href="https://jordanalegant.music/valley/privacy/">Privacy</a></p>
     <p>© 2026 Jordan Alegant. All rights reserved.</p></footer>
 </div>

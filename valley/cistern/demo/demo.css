@@ -30,10 +30,11 @@ h1{font:400 32px/1 var(--serif);margin:0}
 #play[data-state=playing] i{width:12px;height:12px;border:0;background:currentColor;border-radius:2px}
 #play[data-state=loading] i{width:13px;height:13px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:turn .8s linear infinite}
 @keyframes turn{to{transform:rotate(1turn)}}
-#source{grid-column:1/-1;grid-row:2}
+.source{grid-column:1/-1}.source[hidden]{display:none}#kind{grid-column:1/-1}
 .go{display:flex;gap:10px}
 #show{height:48px;width:112px;border:1.5px solid var(--gold);border-radius:999px;background:none;color:var(--gold-text);font-weight:600;white-space:nowrap}
 #show[data-state=showing]{background:var(--gold);color:var(--on-gold)}
+#credit{grid-column:1/-1;margin:0;color:var(--soft);font-size:14px}#credit[hidden]{display:none}
 #note{grid-column:1/-1;color:var(--soft);font-size:14px}#note:empty{display:none}
 .pic{position:relative;grid-area:pic;margin:0 -20px;background:var(--bg)}
 @media(max-width:899px) and (min-height:620px){.pic{position:sticky;top:0;z-index:2}}     /* the picture stays, as in the app, while the controls move under it */
@@ -58,7 +59,7 @@ output{font-variant-numeric:tabular-nums;white-space:nowrap}
   .top .get{padding:0 18px}.top .soon{display:inline-flex}.top .more{position:static;width:auto;height:auto;overflow:visible;clip-path:none;white-space:pre}
   .foot .get{display:none}.page{padding-bottom:40px}
   .play{grid-template-columns:auto auto 1fr;padding-bottom:16px;gap:16px}
-  #source{grid-column:auto;grid-row:auto}
+  #kind{grid-column:2;grid-row:1}.go{grid-row:1}#on{grid-column:3;grid-row:1}.source{grid-row:2;justify-self:start}
   .pic{margin:0;align-self:start}.hint{padding:12px 0 0}
 }
 @media(prefers-reduced-motion:reduce){#play i{animation:none!important}}
@@ -88,9 +89,10 @@ output{font-variant-numeric:tabular-nums;white-space:nowrap}
 #own p{flex-basis:100%;margin:0;color:var(--soft);font-size:14px;line-height:1.4}
 
 /* phones: Play and Show me share the first row, on/off sits under them */
-@media(max-width:899px){.go{grid-column:1/-1}.go button{flex:1;width:auto!important}#source{grid-row:auto}#on{grid-column:1/-1}}
+@media(max-width:899px){.go{grid-column:1/-1}.go button{flex:1;width:auto!important}#on{grid-column:1/-1}}
 
 /* what a browser that can't run the demo gets instead */
 #clip{max-width:1240px;margin:0 auto;padding:0 20px 26px}#clip p{margin:0 0 12px}#clip video{display:block;width:100%;max-width:820px;border-radius:10px;background:#0c0b0a}
 .cannot .play,.cannot .pic,.cannot .hint,.cannot .ctl{display:none}
 @media(min-width:900px){#clip{padding:0 32px 30px}}
+@media(max-width:480px){#kind button,.source button{flex:1 1 auto;padding-left:6px;padding-right:6px}}

@@ -17,7 +17,7 @@ const settings = () => [set.size, set.decay, set.damping, 0.35, 0, 1], levels = 
 const player = new Player({
   kind: 'cistern', wasm: file, options: () => ({ tank, settings: settings(), levels: levels() }), heard,
   opened: (fs) => { player.send({ tank, settings: settings(), levels: levels() }); design({ rate: fs }); },
-  sources: { piano: null, piece: null, drums: null } });
+  sources: { piano: null, piece: null, drums: null, 'voice-cello': null, voice: null, cello: null } });
 
 // ---- the designer: one tank at a time, always the newest next
 const worker = new Worker('designer.js', { type: 'module' }); let busy = true, waiting = null;
@@ -102,7 +102,9 @@ const material = choice(el('material'), WALLS.map((n, i) => [i, n]), 0, (m) => {
 el('paths').onchange = (e) => x.cv_showPaths(e.target.checked ? 1 : 0);
 const reset = () => { Object.assign(set, first); showAll(); shape = START; shapes.set(START); const t = shapeTank(START); x.cv_setTank(); turned(); changed(t); player.send({ levels: levels() }); };
 el('reset').onclick = reset;
-const source = sources([['piano', 'Piano'], ['piece', 'Full piece'], ['drums', 'Drums']], 'piano', player, (v, going) => { if (!going) player.choose(v); });
+const SONG = [['voice-cello', 'Together'], ['voice', 'Voice'], ['cello', 'Cello']];
+const source = sources([['piano', 'Piano and drums', [['piano', 'Piano'], ['piece', 'Full piece'], ['drums', 'Drums']]], ['song', 'Voice and cello', SONG]], 'piano', player,
+  (v, going) => { el('credit').hidden = !SONG.some(([n]) => n === v); if (!going) player.choose(v); });
 const wetOn = (v) => { on = v; player.send({ levels: levels() }); };
 const compare = choice(el('on'), [[true, 'Cistern on'], [false, 'Off']], true, wetOn);
 playButton(el('play'), el('note'), player);
@@ -129,7 +131,7 @@ const wallAt = (i, u) => { const a = corner(i), b = corner((i + 1) % tank[18]); 
 const show = showMe({
   button: el('show'), player, canvas: el('tank'),
   pointer(what, a, b) { x.cv_pointer(DOES[what], a, b); if (what === 'up') x.cv_pointer(DOES.leave, a, b); },
-  start() { reset(); hall(); wetOn(false); compare.set(false); source.set('piano'); player.source = 'piano'; },
+  start() { reset(); hall(); wetOn(false); compare.set(false); source.set('piano'); el('credit').hidden = true; player.source = 'piano'; },
   parts: () => ({ seconds: 34, parts: [
     { at: 0, say: 'This is the dry piano, with no reverb.' },
     { at: 4.27, say: 'Now it’s in a long stone tank.', act() { wetOn(true); compare.set(true); } },
