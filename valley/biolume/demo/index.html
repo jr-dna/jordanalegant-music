@@ -45,6 +45,18 @@
   <p>Music: “Man On A String” - Jordan Alegant.</p>
   <p><a href="https://jordanalegant.music/valley/biolume/">About Biolume</a> · <a href="https://jordanalegant.music/valley/">All VALLEY apps</a> · <a href="https://jordanalegant.music/valley/privacy/">Privacy</a></p>
   <p>© 2026 Jordan Alegant. All rights reserved.</p></footer>
+<script>
+// a press on Play before the tour has loaded: it's kept, and the tour starts as soon as it can (tour.js)
+(function () {
+  var b = document.getElementById('t-play'), box = document.getElementById('film-box'), AC = window.AudioContext || window.webkitAudioContext;
+  function say(s) { b.dataset.state = box.dataset.state = s; b.lastElementChild.textContent = s === 'loading' ? 'Loading' : 'Play the tour'; }
+  b.onclick = box.onclick = function (e) {
+    e.stopPropagation(); var on = window.early = window.early || {}; on.play = !on.play; say(on.play ? 'loading' : 'paused');
+    if (navigator.audioSession) navigator.audioSession.type = 'playback';
+    if (!on.ctx && AC) { on.ctx = new AC(); on.ctx.resume(); }          // (made inside the press, which phones insist on)
+  };
+})();
+</script>
 <script type="module" src="tour.js"></script>
 </body>
 </html>

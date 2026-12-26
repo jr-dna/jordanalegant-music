@@ -14,7 +14,7 @@ function state(s) {
 }
 function open() {
   if (navigator.audioSession) navigator.audioSession.type = 'playback';
-  ctx = new (window.AudioContext || window.webkitAudioContext)();
+  ctx = window.early?.ctx || new (window.AudioContext || window.webkitAudioContext)();
   ctx.onstatechange = () => { if (playing && ctx.state !== 'running') pause(); };     // a phone call, or another app
   gains = [0, 1].map(() => { const g = ctx.createGain(); g.connect(ctx.destination); return g; }); mix(0);
 }
@@ -70,4 +70,5 @@ else choice(el('t-on'), [[true, el('t-on').dataset.name + ' on'], [false, 'Off']
 document.addEventListener('sounding', (e) => { if (e.detail !== 'tour' && (playing || button.dataset.state === 'loading')) pause(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden && playing) pause(); });
 state('paused'); show();
+if (window.early?.play) play();                                                      // (Play was pressed while this was loading)
 window.tour = { now, play, pause, video, get ctx() { return ctx; }, get gains() { return gains; } };
