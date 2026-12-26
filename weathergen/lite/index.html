@@ -212,6 +212,11 @@ body::before{content:'';position:fixed;inset:0;z-index:9999;pointer-events:none;
 .location-row .btn{min-height:44px;font-size:12px;opacity:1}
 .location-row .zip-input{flex:1 1 150px;min-width:0;max-width:340px;min-height:44px;font-size:16px}
 .transport-detail{opacity:1;color:#a5a3b8;font-size:12px}
+.piano-line{margin:16px 0 -12px}
+.piano-line a{display:inline-flex;align-items:center;gap:.5em;min-height:44px;font-size:14px;color:var(--accent)}
+.transport-btn.invite{opacity:1;animation:invite 2s ease-out infinite}
+@keyframes invite{0%{box-shadow:0 0 0 0 rgba(106,159,216,.75)}70%,100%{box-shadow:0 0 0 16px rgba(106,159,216,0)}}
+@media(prefers-reduced-motion:reduce){.transport-btn.invite{animation:none;box-shadow:0 0 0 4px rgba(106,159,216,.35)}}
 .credit-line{font-size:12px;line-height:1.7;color:#a5a3b8;margin:20px 0 0}
 .credit-line a,.help-section a{color:var(--accent)}
 a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -240,6 +245,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-off
         <div class="activity"><span class="act-dot" id="actFX" style="color:var(--green)"></span><span class="act-label">field</span></div>
       </div>
       <div class="timbre-row"><button class="timbre-btn active" data-timbre="auto">Auto</button><button class="timbre-btn" data-timbre="warm">Warm</button><button class="timbre-btn" data-timbre="mellow">Mellow</button><button class="timbre-btn" data-timbre="dark">Dark</button><button class="timbre-btn" data-timbre="ethereal">Ethereal</button></div>
+      <p class="piano-line"><a href="https://jordanalegant.music/weathergen/piano/">Hear the weather play a piano <span aria-hidden="true">→</span></a></p>
       <p class="credit-line">Based on data from <a href="https://api.met.no/">MET Norway</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>), changed into music. Not for forecasts or safety. <a href="https://jordanalegant.music/weathergen/privacy/#lite">Privacy</a> · <a href="https://jordanalegant.music/">jordanalegant.music</a></p>
     </div>
     <div class="panel" id="panel-meta">
@@ -445,7 +451,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-off
 <button class="help-close" id="helpClose" aria-label="Close help">Got it</button></div>
   <audio id="airplayAudio" style="display:none" x-webkit-airplay="allow"></audio>
   
-  <div class="transport"><button class="transport-btn" id="transportBtn" aria-label="Play or stop"><svg id="playIcon" viewBox="0 0 24 24"><polygon points="7,4 19,12 7,20"/></svg><svg id="stopIcon" style="display:none" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg></button><div class="transport-info"><div class="transport-mode" id="transportMode">Ready</div><div class="transport-detail" id="transportDetail">Enter city or ZIP</div></div><div class="clock-area" id="clockArea" style="position:relative;align-self:center;display:flex;align-items:center">
+  <div class="transport"><button class="transport-btn invite" id="transportBtn" aria-label="Play or stop"><svg id="playIcon" viewBox="0 0 24 24"><polygon points="7,4 19,12 7,20"/></svg><svg id="stopIcon" style="display:none" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg></button><div class="transport-info"><div class="transport-mode" id="transportMode">Ready</div><div class="transport-detail" id="transportDetail">Enter city or ZIP</div></div><div class="clock-area" id="clockArea" style="position:relative;align-self:center;display:flex;align-items:center">
   <div class="tl-bar" id="tlBar"><div class="tl-vinyl" id="tlVinyl"></div><div class="tl-track" id="tlTrack"><div class="tl-fill" id="tlFill" style="width:100%"></div><div class="tl-thumb" id="tlThumb" style="left:100%"></div></div><div class="tl-age" id="tlAge">now</div></div>
   <div class="drag-hint-left" id="dragHintLeft"><svg viewBox="0 0 24 24"><path d="M19 12H5"/><path d="M12 5l-7 7 7 7"/></svg></div>
   <div class="drag-hint-up" id="dragHintUp"><svg viewBox="0 0 24 24"><path d="M12 19V5"/><path d="M5 12l7-7 7 7"/></svg></div>

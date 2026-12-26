@@ -1135,7 +1135,7 @@ function updatePD(phrase,idx){var el=document.getElementById('melPhrase');if(!ph
   var h='';var n=Math.min(phrase.length,12);for(var i=0;i<n;i++){var ht=4+((phrase[i]-mn)/rng)*28;var a=i===((idx-1+n)%n);
   h+='<div class="phrase-bar'+(a?' active':'')+'" style="height:'+ht+'px;background:'+col+';opacity:'+(a?1:.25)+'"></div>'}el.innerHTML=h}
 function flashDot(id){var el=document.getElementById(id);if(!el)return;el.style.background=el.style.color;el.classList.add('on');setTimeout(function(){el.style.background='var(--border)';el.classList.remove('on')},400)}
-function updateUI(){var b=document.getElementById('transportBtn'),p=document.getElementById('playIcon'),s=document.getElementById('stopIcon');
+function updateUI(){var b=document.getElementById('transportBtn'),p=document.getElementById('playIcon'),s=document.getElementById('stopIcon');if(S.playing)b.classList.remove('invite');
   if(S.playing){b.classList.add('playing');p.style.display='none';s.style.display='block'}else{b.classList.remove('playing');p.style.display='block';s.style.display='none'}}
 var vc=document.getElementById('vizCanvas'),vx=vc.getContext('2d');var vp=[];
 function initV(){var dpr=window.devicePixelRatio||1;var r=vc.getBoundingClientRect();vc.width=r.width*dpr;vc.height=r.height*dpr;vx.scale(dpr,dpr);
