@@ -3,15 +3,16 @@
   Referrer-Policy: strict-origin-when-cross-origin
   X-Frame-Options: DENY
   Permissions-Policy: geolocation=(self), camera=(), microphone=(), payment=(), usb=()
-  # Content policy, report-only: the browser console names what it would block, and nothing is
-  # blocked. To enforce, rename both headers to Content-Security-Policy. Once enforced, any new
-  # outside script, font, image, player or address the page fetches must be added here first.
-  Content-Security-Policy-Report-Only: default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' blob:; connect-src 'self' https://api.met.no https://0.peerjs.com wss://0.peerjs.com; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+  # Content policy, enforced: browsers block anything not listed. Any new outside script, font,
+  # image, player or address a page fetches must be added here first, or it silently won't load
+  # (the browser console names it). To pause it, rename both headers to
+  # Content-Security-Policy-Report-Only.
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' blob:; connect-src 'self' https://api.met.no https://0.peerjs.com wss://0.peerjs.com; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
 
 # WeatherGen Lite takes messages from strangers in its rooms, so no inline script there: its code
 # is in lite.js. Keep this no looser than the policy above, as both may apply at once.
 /weathergen/lite/*
-  Content-Security-Policy-Report-Only: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' blob:; connect-src 'self' https://api.met.no https://0.peerjs.com wss://0.peerjs.com; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' blob:; connect-src 'self' https://api.met.no https://0.peerjs.com wss://0.peerjs.com; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
 
 # Font files carry their version in the name, so they can be kept.
 /fonts/*
