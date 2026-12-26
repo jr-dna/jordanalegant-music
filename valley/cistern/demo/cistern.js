@@ -2,14 +2,21 @@
 import { el, bytes, wasm, draw, stage, look, Player, choice, sources, slider, playButton } from './demo.js';
 import { showMe } from './showme.js';
 
-const SHAPES = ['Rectangle', 'Long', 'Round end', 'Splayed', 'L', 'Round', 'Oval'], WALLS = ['Glass', 'Wood', 'Felt', 'Marble'], START = 3;
+const SHAPES = ['Rectangle', 'Long', 'Round end', 'Splayed', 'L', 'Round', 'Oval', '4km'], WALLS = ['Glass', 'Wood', 'Felt', 'Marble'], START = 3, KM = 7;
 const first = { size: 1, decay: 1, damping: 0.35, wet: -4 };
 const set = { ...first }; let on = true, shape = START;
 const file = bytes('cistern.wasm'), x = await wasm((await file).slice(0));
 
 // ---- the tank, as plain numbers: curve cen ra rb | src mic axis loose off | n (x y material bend)*n
 const read = (n) => new Float64Array(x.memory.buffer, x.c_tank(), n).slice();
-const shapeTank = (s) => read(x.c_shape(s));
+const shapeTank = (s) => read(s === KM ? fourKm() : x.c_shape(s));
+// Jordan's "4km": a wooden oval 3742 by 394 metres, the In by the lower rim and a pickup near each tip. The piano comes back as a long pad.
+function fourKm() {
+  const n = x.c_shape(6), t = new Float64Array(x.memory.buffer, x.c_tank(), n), [, cx, cy, ra, rb] = t, a = 1871, b = 197.199;      // (the plugin's oval, stretched)
+  for (let i = 19; i < n; i += 4) { t[i] = cx + (t[i] - cx) * a / ra; t[i + 1] = cy + (t[i + 1] - cy) * b / rb; t[i + 2] = 1; }
+  t.set([a, b, cx, cy + 188, cx - 1628, cy + 4, cx + 1754, cy - 25.5], 3);
+  return n;
+}
 let tank = shapeTank(START);
 const corners = (t) => Array.from({ length: t[18] }, (_, i) => t.subarray(19 + 4 * i, 23 + 4 * i));
 const settings = () => [set.size, set.decay, set.damping, 0.35, 0, 1], levels = () => [0, on ? set.wet : -60];
@@ -65,6 +72,7 @@ function heard(m) { if (m.totals) x.cv_totals(...m.totals, player.context.sample
 
 // ---- the controls
 const icon = (t) => {
+  if (t[3] > 9 * t[4]) return '<ellipse cx="22" cy="14" rx="20" ry="2.6"/>';
   if (t[0]) return `<ellipse cx="22" cy="14" rx="${12 * Math.min(1.6, t[3] / t[4])}" ry="12"/>`;
   const c = corners(t), xs = c.map((p) => p[0]), ys = c.map((p) => p[1]), x0 = Math.min(...xs), y0 = Math.min(...ys), w = Math.max(...xs) - x0 + Math.max(...c.map((p) => p[3])), h = Math.max(...ys) - y0;
   const area = c.reduce((a, p, i) => { const q = c[(i + 1) % c.length]; return a + p[0] * q[1] - q[0] * p[1]; }, 0), sg = area > 0 ? 1 : -1;
@@ -74,7 +82,7 @@ const icon = (t) => {
     if (Math.abs(b) > 0.05) { const r = (L * L / 4 + b * b) / (2 * Math.abs(b)) * k; d += `A${r.toFixed(1)} ${r.toFixed(1)} 0 0 ${b * sg > 0 ? 1 : 0} ${X(q[0])} ${Y(q[1])}`; } else d += `L${X(q[0])} ${Y(q[1])}`; });
   return `<path d="${d}Z"/>`;
 };
-const shapes = choice(el('shapes'), SHAPES.map((n, i) => [i, n]), START, (s) => { shape = s; const t = shapeTank(s); x.cv_setTank(); changed(t); x.cv_invite(4); });
+const shapes = choice(el('shapes'), SHAPES.map((n, i) => [i, n]), START, (s) => { shape = s; const t = shapeTank(s); x.cv_setTank(); if (s === KM) { Object.assign(set, first); showAll(); turned(); player.send({ levels: levels() }); } changed(t); x.cv_invite(4); });
 [...el('shapes').children].forEach((b, i) => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 44 28'); s.setAttribute('aria-hidden', 'true'); s.innerHTML = icon(shapeTank(i)); b.prepend(s); });
 
 const across = () => {
@@ -95,7 +103,7 @@ function sizes() { sliders.size.set(set.size); }
 function walls() {
   const w = x.cv_wall(), c = corners(tank);
   el('wall').textContent = tank[0] ? (tank[3] === tank[4] ? 'Round wall' : 'Oval wall') : w >= 0 && w < c.length ? `Wall ${w + 1} of ${c.length}` : 'All walls';
-  el('hint').textContent = tank[0] ? 'Drag the rim, the In or a pickup.' : 'Drag a corner, a wall, the In or a pickup. Tap a wall to choose what it’s made of.';
+  el('hint').textContent = shape === KM ? 'Nearly four kilometers of wood. Every note becomes a long pad.' : tank[0] ? 'Drag the rim, the In or a pickup.' : 'Drag a corner, a wall, the In or a pickup. Tap a wall to choose what it’s made of.';
   const m = tank[0] || w < 0 ? (c.every((p) => p[2] === c[0][2]) ? c[0][2] : -1) : c[w][2]; material.set(m);
 }
 const material = choice(el('material'), WALLS.map((n, i) => [i, n]), 0, (m) => { const own = shape; x.cv_material(m, 0); x.cv_took(0); shape = own; changed(read(x.cv_getTank())); });
