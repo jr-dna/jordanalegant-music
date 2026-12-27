@@ -36,6 +36,8 @@
 .two small{display:block;color:var(--soft);font-size:13px;line-height:1.35}
 .cap>span{white-space:nowrap}
 #undo{border:0;background:none;color:var(--soft);min-height:44px;padding:0;text-decoration:underline;text-underline-offset:4px;font-size:14px}
+#reset{border:0;border-radius:999px;background:var(--hair);color:var(--ink);font-size:14px;font-weight:600;min-height:44px;padding:0 16px;flex:none}
+.hint>:first-child,#step{flex:1}
 .hint{display:flex;justify-content:space-between;align-items:center;gap:14px;min-height:60px;padding:4px 0 8px!important}
 @media(min-width:900px){#chamber{aspect-ratio:auto;height:min(68vh,640px);min-height:460px}.play .cmp{justify-self:end}.source{margin:0 -9px}#kind{margin:0}.cell:first-child{border-top:0;padding-top:0}}
 @media(max-width:480px){#kind,.source{margin:0 -5px}#kind button,.source button{flex:none;padding:0 5px}#kind button[aria-checked=true]::after,.source button[aria-checked=true]::after{left:5px;right:5px}}
@@ -54,7 +56,7 @@
     <p id="credit" hidden>“Man On A String” - Jordan Alegant</p>
   </div>
   <section class="pic"><canvas id="chamber" role="img" aria-label="The chamber, seen from above: sources throw particle trails, and each trail is an echo. Tap the floor to drop something, or choose a preset below."></canvas><i id="hand" hidden></i></section>
-  <div class="hint"><span id="hint">Two fingers zoom and turn it.</span><p id="step" aria-live="polite" hidden></p><button id="undo" type="button" hidden>Undo</button></div>
+  <div class="hint"><span id="hint">Two fingers zoom and turn it.</span><p id="step" aria-live="polite" hidden></p><button id="undo" type="button" hidden>Undo</button><button id="reset" type="button">Reset</button></div>
   <section class="ctl" aria-label="Controls">
     <div class="cell"><div class="cap"><span>Drop</span><small id="n-drop">then tap the floor</small></div><div class="words" id="drop" aria-label="Drop"></div></div>
     <div class="cell"><div class="cap"><span>Element</span><small id="n-element"></small></div><div class="words" id="element" aria-label="Element"></div></div>

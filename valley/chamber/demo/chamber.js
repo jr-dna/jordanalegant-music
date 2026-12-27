@@ -43,14 +43,17 @@ stage(canvas, {
   tick(t, g) {
     if (t - last < 30) return; last = t;                                   // thirty pictures a second, as the plugin's
     x.cv_tick(t); draw(g, x, slow);
-    if (x.cv_took(0)) { x.cv_getLayout(); player.send({ layout: layout() }); if (!fresh) choosePreset(-1); fresh = false; }
-    if (x.cv_took(1)) { el('undo').hidden = !x.cv_canUndo(); }
+    if (x.cv_took(0)) { x.cv_getLayout(); player.send({ layout: layout() }); notes(); if (!fresh) choosePreset(-1); fresh = false; }
+    if (x.cv_took(1)) { canUndo(); }
     if (t - rates > 1000) { rates = t; const [a, b, c] = new Float32Array(x.memory.buffer, x.cv_rates(), 3); el('events').textContent = `${Math.round(a + b + c)} a second`; }
   },
 });
-let fresh = true;
+let fresh = true, before = null, deaf = 0;                                    // before: what Reset took away
+const bare = () => { const d = new DataView(x.memory.buffer, x.c_layout(), x.c_layoutSize()); for (let i = 0; i < 10; i++) if (i < 6 ? d.getInt8(16 * i) >= 0 : d.getInt8(16 * i)) return false; return true; };
+function canUndo() { el('undo').hidden = !x.cv_canUndo() && !before; }
 function heard(m) {
   if (m.clock === undefined) return;
+  if (performance.now() < deaf) { m.n = 0; m.ended = null; }                 // (news from before the Reset)
   if (m.n) new Uint8Array(x.memory.buffer, x.c_events(), m.events.byteLength).set(new Uint8Array(m.events));
   if (m.ended) new Uint32Array(x.memory.buffer, x.c_ended(), m.ended.length).set(m.ended);
   x.cv_hear(m.n, m.ended ? m.ended.length : 0, m.clock, m.beat, m.level);
@@ -97,7 +100,7 @@ const drop = choice(el('drop'), [[0, 'Source'], [1, 'Trap magnet'], [2, 'Sling m
 const element = choice(el('element'), SOURCES.map(([n], i) => [i, n]), 5, (v) => { x.cv_drop(0, v); drop.set(dropping = 0); notes(); });
 const mode = choice(el('mode'), [[0, 'Chamber'], [1, 'Tank']], 0, (v) => { params()[MODE] = v; send(); choosePreset(-1); refresh(); });
 const presets = choice(el('presets'), PRESETS, preset, (v) => {
-  recall(v); fresh = true; x.cv_layout(1); send(); player.send({ layout: layout() }); choosePreset(v); refresh();
+  recall(v); before = null; fresh = true; x.cv_layout(1); send(); player.send({ layout: layout() }); choosePreset(v); refresh();
   if (v === 5 && !['drums', 'claps', 'own'].includes(player.source)) { source.set('drums'); pick('drums'); }                 // (this one follows drums)
 });
 function choosePreset(v) { preset = v; presets.set(v); }
@@ -106,7 +109,7 @@ function refresh() {
 }
 function notes() {
   const p = params(), k = x.cv_kind();
-  el('hint').textContent = [`${tapIt} the floor to drop a source, or pick a magnet to make its echoes repeat. ${mouse ? 'The round buttons turn it and zoom.' : 'Two fingers zoom and turn it.'}`,
+  el('hint').textContent = !dropping && bare() ? `The chamber is empty. ${tapIt} the floor to drop a source.` : [`${tapIt} the floor to drop a source, or pick a magnet to make its echoes repeat. ${mouse ? 'The round buttons turn it and zoom.' : 'Two fingers zoom and turn it.'}`,
     `${tapIt} near a source to drop a trap. Trails it catches repeat evenly.`, `${tapIt} near a source to drop a sling. Trails it catches repeat, spreading out.`][dropping];
   el('n-decay').textContent = `half-life ${(life(p[DECAY]) * (1 - 0.5 ** 0.8)).toFixed(1)} s`;
   el('l-time').textContent = tank() ? 'Grain' : 'Time'; el('n-time').textContent = tank() ? `of a note at ${Math.round(BPM[player.source])} bpm` : 'the longest echo';
@@ -119,7 +122,18 @@ function pick(v, going) { el('credit').hidden = !SONG.some(([n]) => n === v); pl
 const onOff = choice(el('on'), [[true, 'Cloud Chamber on'], [false, 'Off']], true, (v) => { on = v; player.send({ on }); });
 window.looks = choice(el('look'), [[0, 'Light'], [1, 'Dark'], [2, 'Detector']], 1, (v) => { detector = v === 2; document.documentElement.dataset.theme = v ? 'dark' : 'light'; seen(); });
 look((dark) => { theme = dark ? 1 : 0; if (!dark) detector = false; seen(); });
-el('undo').onclick = () => { x.cv_undo(); };
+// ---- Reset: the chamber is emptied, and what's still ringing stops. The music and the knobs stay as they are, and Undo brings it all back.
+el('undo').onclick = () => {
+  if (x.cv_canUndo() || !before) return x.cv_undo();
+  const b = before; before = null; new Uint8Array(x.memory.buffer, x.c_layout(), b.layout.length).set(b.layout); fresh = true; x.cv_layout(1); player.send({ layout: layout() }); choosePreset(b.preset); canUndo(); notes();
+};
+el('reset').onclick = () => {
+  x.cv_getLayout(); const was = layout(), kind = x.cv_kind(), full = !bare();
+  empty(); if (full) before = { layout: was, preset };
+  x.cv_start(1, seed); seen(); x.cv_size(canvas.clientWidth, canvas.clientHeight); backAt = -1; last = 0;          // (a new picture: no trails left in the air)
+  x.cv_drop(0, kind); drop.set(dropping = 0); choosePreset(-1); canUndo(); deaf = performance.now() + 200;
+  player.send({ clear: 1 + (Math.random() * 2 ** 30 | 0), layout: layout() }); notes();
+};
 playButton(el('play'), el('note'), player);
 refresh();
 
@@ -148,7 +162,7 @@ const show = showMe({
   button: el('show'), player, canvas, parts: () => ({ parts, seconds: parts.length * BAR }),
   pointer(what, a, b) { x.cv_pointer({ down: DOWN, drag: DRAG, up: UP }[what], 1001, a, b, 0); if (what === 'up') x.cv_pointer(LEAVE, 0, 0, 0, 0); },
   start() {
-    on = true; onOff.set(true); player.send({ on }); x.c_preset(0); empty(); choosePreset(-1); source.set('piano'); el('credit').hidden = true; player.source = 'piano'; player.send({ bpm: BPM.piano }); x.ch_bpm(BPM.piano);
+    on = true; onOff.set(true); player.send({ on }); x.c_preset(0); empty(); before = null; choosePreset(-1); source.set('piano'); el('credit').hidden = true; player.source = 'piano'; player.send({ bpm: BPM.piano }); x.ch_bpm(BPM.piano);
     place({ [DECAY]: 0.45, [CRIT]: 0.05, [FIELD]: 0.1, [TIME]: 0.45, [MIX]: 0.6, [MODE]: 0, [SYNC]: 0 }, true);
   },
 });

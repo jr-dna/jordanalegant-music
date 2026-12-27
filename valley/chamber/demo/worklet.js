@@ -68,10 +68,18 @@ class Demo extends AudioWorkletProcessor {
       new Uint8Array(x.memory.buffer, p, m.plan.byteLength).set(new Uint8Array(m.plan));
       x.ca_plan(p);
     }
+    if (m.clear) { if (this.resting) x.ch_start(sampleRate, m.clear); else { this.wipe = 0; this.wipeSeed = m.clear; } }     // the echoes still ringing go too
     if (m.layout) { this.put(x.c_layout(), m.layout); x.ch_layout(); }
     if (m.bpm) x.ch_bpm(m.bpm);
     if (m.params && this.chamber) this.put(x.c_params(), m.params);
     else if (m.params) this.f32(x.p_params(), m.params.length).set(m.params);
+  }
+  // Everything still ringing stops: the sound dips for a moment, and in the dip the engine starts afresh (starting takes it longer than one block).
+  wiping(L, R) {
+    const FADE = 10, HUSH = 8, k = this.wipe++;
+    for (let i = 0; i < B; i++) { const t = k + i / B, g = k < FADE ? 1 - t / FADE : Math.max(0, (t - FADE - HUSH) / FADE); L[i] *= g; if (R !== L) R[i] *= g; }
+    if (k === FADE + 2) this.x.ch_start(sampleRate, this.wipeSeed);
+    if (k === 2 * FADE + HUSH - 1) this.wipe = undefined;
   }
   process(_, outputs) {
     const L = outputs[0][0], R = outputs[0][1] || L, x = this.x;
@@ -88,6 +96,7 @@ class Demo extends AudioWorkletProcessor {
       this.l = this.f32(out(0), B); this.r = this.f32(out(1), B); if (x.pa_scope) this.mono = this.f32(x.pa_scope(), B);
     }
     L.set(this.l); R.set(this.r);
+    if (this.wipe !== undefined) this.wiping(L, R);
     if (x.l_gap() !== this.gap) { this.gap = x.l_gap(); if (this.gap) this.port.postMessage({ gap: true }); }     // a silence in the visitor's own sound begins
     if (this.scope) { this.scope.set(this.mono, this.scopeLen); this.scopeLen += B; }
     this.count += B;
