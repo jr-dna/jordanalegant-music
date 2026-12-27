@@ -56,9 +56,9 @@
   <section class="pic"><canvas id="chamber" role="img" aria-label="The chamber, seen from above: sources throw particle trails, and each trail is an echo. Tap the floor to drop something, or choose a preset below."></canvas><i id="hand" hidden></i></section>
   <div class="hint"><span id="hint">Two fingers zoom and turn it.</span><p id="step" aria-live="polite" hidden></p><button id="undo" type="button" hidden>Undo</button></div>
   <section class="ctl" aria-label="Controls">
+    <div class="cell"><div class="cap"><span>Drop</span><small id="n-drop">then tap the floor</small></div><div class="words" id="drop" aria-label="Drop"></div></div>
+    <div class="cell"><div class="cap"><span>Element</span><small id="n-element"></small></div><div class="words" id="element" aria-label="Element"></div></div>
     <div class="cell"><div class="cap"><span>Presets</span></div><div class="words" id="presets" aria-label="Presets"></div></div>
-    <div class="cell"><div class="cap"><span>Source</span><small id="n-element"></small></div><div class="words" id="element" aria-label="Source"></div></div>
-    <div class="cell"><div class="cap"><span>Drop</span><small>trap: even repeats, sling: spreading out</small></div><div class="words" id="drop" aria-label="Drop"></div></div>
     <div class="two">
       <label><span class="cap"><span>Decay</span><output id="o-decay"></output></span><input type="range" id="decay" aria-label="Decay"><small id="n-decay"></small></label>
       <label><span class="cap"><span>Criticality</span><output id="o-crit"></output></span><input type="range" id="crit" aria-label="Criticality"><small>echoes set off more echoes</small></label>

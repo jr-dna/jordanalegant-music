@@ -92,8 +92,9 @@ const s = {
   sync: slide('sync', SYNC, { words: (v) => v < 0.005 ? 'free' : v > 0.995 ? 'on the beat' : pc(v), reset: 0 }),
   mix: slide('mix', MIX, { words: pc, reset: 0.6 }),
 };
-const drop = choice(el('drop'), [[0, 'Element'], [1, 'Trap'], [2, 'Sling']], 0, (v) => { x.cv_drop(v, -1); notes(); });
-const element = choice(el('element'), SOURCES.map(([n], i) => [i, n]), 5, (v) => { x.cv_drop(0, v); drop.set(0); notes(); });
+let dropping = 0; const mouse = matchMedia('(pointer: fine)').matches, tapIt = mouse ? 'Click' : 'Tap';
+const drop = choice(el('drop'), [[0, 'Source'], [1, 'Trap magnet'], [2, 'Sling magnet']], 0, (v) => { x.cv_drop(v, -1); dropping = v; notes(); });
+const element = choice(el('element'), SOURCES.map(([n], i) => [i, n]), 5, (v) => { x.cv_drop(0, v); drop.set(dropping = 0); notes(); });
 const mode = choice(el('mode'), [[0, 'Chamber'], [1, 'Tank']], 0, (v) => { params()[MODE] = v; send(); choosePreset(-1); refresh(); });
 const presets = choice(el('presets'), PRESETS, preset, (v) => {
   recall(v); fresh = true; x.cv_layout(1); send(); player.send({ layout: layout() }); choosePreset(v); refresh();
@@ -105,8 +106,11 @@ function refresh() {
 }
 function notes() {
   const p = params(), k = x.cv_kind();
+  el('hint').textContent = [`${tapIt} the floor to drop a source, or pick a magnet to make its echoes repeat. ${mouse ? 'The round buttons turn it and zoom.' : 'Two fingers zoom and turn it.'}`,
+    `${tapIt} near a source to drop a trap. Trails it catches repeat evenly.`, `${tapIt} near a source to drop a sling. Trails it catches repeat, spreading out.`][dropping];
   el('n-decay').textContent = `half-life ${(life(p[DECAY]) * (1 - 0.5 ** 0.8)).toFixed(1)} s`;
   el('l-time').textContent = tank() ? 'Grain' : 'Time'; el('n-time').textContent = tank() ? `of a note at ${Math.round(BPM[player.source])} bpm` : 'the longest echo';
+  el('n-drop').textContent = `then ${tapIt.toLowerCase()} the floor`;
   el('n-element').textContent = SOURCES[k][1] ? `half-life ${SOURCES[k][1]}` : 'fires with the sound\u2019s own hits';
 }
 const SONG = [['voice-cello', 'Together'], ['voice', 'Voice'], ['cello', 'Cello']];
@@ -116,7 +120,6 @@ const onOff = choice(el('on'), [[true, 'Cloud Chamber on'], [false, 'Off']], tru
 window.looks = choice(el('look'), [[0, 'Light'], [1, 'Dark'], [2, 'Detector']], 1, (v) => { detector = v === 2; document.documentElement.dataset.theme = v ? 'dark' : 'light'; seen(); });
 look((dark) => { theme = dark ? 1 : 0; if (!dark) detector = false; seen(); });
 el('undo').onclick = () => { x.cv_undo(); };
-if (matchMedia('(pointer: fine)').matches) el('hint').textContent = 'The round buttons turn it and zoom.';
 playButton(el('play'), el('note'), player);
 refresh();
 
@@ -128,13 +131,13 @@ const empty = () => {                                                  // no sou
   for (let i = 0; i < 10; i++) { d.setInt8(16 * i, i < 6 ? -1 : 0); d.setFloat32(16 * i + 4, 0, true); d.setFloat32(16 * i + 8, 0, true); d.setFloat32(16 * i + 12, 1, true); }
 };
 const spot = (u, v) => () => [canvas.clientWidth * u, canvas.clientHeight * v];
-const take = (what, kind) => { x.cv_drop(what, kind); drop.set(what); if (kind >= 0) element.set(kind); notes(); };
+const take = (what, kind) => { x.cv_drop(what, kind); drop.set(dropping = what); if (kind >= 0) element.set(kind); notes(); };
 const turn = (k, slide, a, b, when = 0.6, long = 2.6) => ({ at: when, take: long, set: (u) => { params()[k] = a + (b - a) * u; slide.set(params()[k]); send(); notes(); } });
 const parts = [
   { say: 'This is the dry piano, in an empty chamber.' },
   { say: 'Drop in a source. Every trail it throws is an echo.', act() { take(0, 2); }, drag: { at: 0.3, take: 0.15, from: spot(0.44, 0.52), to: spot(0.44, 0.52) } },
   { say: 'Drop in another. Each element decays its own way.', act() { take(0, 4); }, drag: { at: 0.3, take: 0.15, from: spot(0.64, 0.6), to: spot(0.64, 0.6) } },
-  { say: 'A trap catches a trail, and it repeats evenly.', act() { take(1, -1); }, drag: { at: 0.3, take: 1, from: spot(0.32, 0.64), to: spot(0.4, 0.64) } },
+  { say: 'A trap is a magnet. It catches a trail, and it repeats evenly.', act() { take(1, -1); }, drag: { at: 0.3, take: 1, from: spot(0.32, 0.64), to: spot(0.4, 0.64) } },
   { say: 'Turn up Criticality, and echoes set off more echoes.', turn: turn(CRIT, s.crit, 0.05, 0.85) },
   { say: 'Turn up Sync, and they land on the beat.', turn: turn(SYNC, s.sync, 0, 1, 0.3, 1.4) },
   { say: 'Switch to Tank, and the trails open a reverb.', act() { recall(8); fresh = true; x.cv_layout(1); player.send({ layout: layout() }); send(); choosePreset(8); refresh(); } },
