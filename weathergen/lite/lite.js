@@ -86,10 +86,9 @@ function clockSquishCollapse(){
       document.getElementById('tlFill').style.width='100%';
       document.getElementById('tlThumb').style.left='100%';
       document.getElementById('tlAge').textContent='now';clockCurrentPct=100;
-      goLive();
     }
   }
-  requestAnimationFrame(anim);
+  requestAnimationFrame(anim);goLive();// not after the animation: a hidden tab has none
 }
 
 function onClockDown(e){
@@ -97,7 +96,7 @@ function onClockDown(e){
   var picker=document.getElementById('sleepPicker');
   if(picker.classList.contains('open')){squishCloseSleepPicker();return;}
   var p=getClockXY(e);clockStartX=p.x;clockStartY=p.y;clockDragDir=null;
-  if(clockIsSnapped)return;
+  if(clockIsSnapped){clockSquishCollapse();return;}
   clockHoldTimer=setTimeout(function(){
     clockIsHeld=true;
     document.getElementById('nixieClock').classList.add('held');
@@ -107,7 +106,7 @@ function onClockDown(e){
   document.addEventListener('mousemove',onClockMove);
   document.addEventListener('mouseup',onClockUp);
   document.addEventListener('touchmove',onClockMove,{passive:false});
-  document.addEventListener('touchend',onClockUp);
+  document.addEventListener('touchend',onClockUp);document.addEventListener('touchcancel',onClockUp);
 }
 
 function onClockMove(e){
@@ -158,30 +157,31 @@ function onClockUp(){
   document.removeEventListener('mousemove',onClockMove);
   document.removeEventListener('mouseup',onClockUp);
   document.removeEventListener('touchmove',onClockMove);
-  document.removeEventListener('touchend',onClockUp);
+  document.removeEventListener('touchend',onClockUp);document.removeEventListener('touchcancel',onClockUp);
   if(!clockIsSnapped){if(clockDragDir!=='up')clockSquishCollapse();}
   else if(clockCurrentPct>=98){clockSquishCollapse();}
   clockIsHeld=false;clockDragDir=null;clockIsDragging=false;
 }
 
 function onTlTrackDown(e){
-  e.preventDefault();e.stopPropagation();clockIsDragging=true;
+  e.preventDefault();e.stopPropagation();if(!clockIsSnapped)return;clockIsDragging=true;
   clockUpdateFromEvent(e);
   document.addEventListener('mousemove',onTlTrackMove);
   document.addEventListener('mouseup',onTlTrackUp);
   document.addEventListener('touchmove',onTlTrackMove,{passive:false});
-  document.addEventListener('touchend',onTlTrackUp);
+  document.addEventListener('touchend',onTlTrackUp);document.addEventListener('touchcancel',onTlTrackUp);
 }
 function onTlTrackMove(e){e.preventDefault();clockUpdateFromEvent(e);}
 function onTlTrackUp(){
   document.removeEventListener('mousemove',onTlTrackMove);
   document.removeEventListener('mouseup',onTlTrackUp);
   document.removeEventListener('touchmove',onTlTrackMove);
-  document.removeEventListener('touchend',onTlTrackUp);
+  document.removeEventListener('touchend',onTlTrackUp);document.removeEventListener('touchcancel',onTlTrackUp);
   clockIsDragging=false;
   if(clockCurrentPct>=98)clockSquishCollapse();
 }
 function clockUpdateFromEvent(e){
+  if(!clockIsSnapped)return;// closing already
   var r=document.getElementById('tlTrack').getBoundingClientRect();
   var x=(e.touches?e.touches[0].clientX:e.clientX);
   var pct=Math.max(0,Math.min(100,((x-r.left)/r.width)*100));
@@ -349,18 +349,21 @@ class AudioBus{
     // Shared buses
     this.dry=c.createGain();this.dry.gain.value=0.55;
     this.revSend=c.createGain();this.revSend.gain.value=0.55;
-    this.delaySend=c.createGain();this.delaySend.gain.value=0.3;
+    this.delaySend=c.createGain();this.delaySend.gain.value=document.getElementById('delayWet').value/100;
+    // Snow wind, fog and tape hiss pass these two gates, open only while the visitor's own voice plays
+    this.bed=c.createGain();this.bed.gain.value=0;this.bed.connect(this.dry);
+    this.hiss=c.createGain();this.hiss.gain.value=0;
     // Reverb
     var rlen=c.sampleRate*5;var rbuf=c.createBuffer(2,rlen,c.sampleRate);
     for(var ch=0;ch<2;ch++){var d=rbuf.getChannelData(ch);for(var i=0;i<rlen;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/rlen,2.5)}
-    this.rev=c.createConvolver();this.rev.buffer=rbuf;this.rw=c.createGain();this.rw.gain.value=0.55;
+    this.rev=c.createConvolver();this.rev.buffer=rbuf;this.rw=c.createGain();this.rw.gain.value=document.getElementById('reverbWet').value/100;
     this.revSend.connect(this.rev);this.rev.connect(this.rw);
     // Delay
     var del=c.createDelay(2);del.delayTime.value=0.5;var dfb=c.createGain();dfb.gain.value=0.25;
     var dfl=c.createBiquadFilter();dfl.type='lowpass';dfl.frequency.value=2000;
     del.connect(dfl);dfl.connect(dfb);dfb.connect(del);del.connect(this.dry);this.delaySend.connect(del);
     // Master
-    this.mg=c.createGain();this.mg.gain.value=0.7;this.dry.connect(this.mg);this.rw.connect(this.mg);
+    this.mg=c.createGain();this.mg.gain.value=S.vol.master;this.dry.connect(this.mg);this.rw.connect(this.mg);
     // Snow LP
     this.snowLP=c.createBiquadFilter();this.snowLP.type='lowpass';this.snowLP.frequency.value=20000;this.snowLP.Q.value=0.7;this.snowActive=false;this.fogActive=false;this.delNode=del;this.delFb=dfb;
     this.shadow=new ShadowChain(c,6);this.shadow.output.connect(this.dry);this.shadow.output.connect(this.revSend);NG.shadow=this.shadow;
@@ -380,7 +383,7 @@ class AudioBus{
     this.tapeNoiseG=c.createGain();this.tapeNoiseG.gain.value=0;
     var tnLen=c.sampleRate*2;var tnBuf=c.createBuffer(1,tnLen,c.sampleRate);var tnD=tnBuf.getChannelData(0);for(var ti=0;ti<tnLen;ti++)tnD[ti]=(Math.random()*2-1);
     this.tapeNoise=c.createBufferSource();this.tapeNoise.buffer=tnBuf;this.tapeNoise.loop=true;
-    this.tapeNoise.connect(this.tapeNoiseG);
+    this.tapeNoise.connect(this.hiss);this.hiss.connect(this.tapeNoiseG);
     comp.connect(this.tapeIn);this.tapeIn.connect(this.tapeDel);this.tapeDel.connect(this.tapeLPF);this.vinylLP=c.createBiquadFilter();this.vinylLP.type='lowpass';this.vinylLP.frequency.value=20000;
     this.vinylLP.Q.value=0.7;
     this.vinylHP=c.createBiquadFilter();this.vinylHP.type='highpass';this.vinylHP.frequency.value=20;this.vinylHP.Q.value=0.5;
@@ -405,15 +408,18 @@ class AudioBus{
     // AirPlay
     try{var msd=c.createMediaStreamDestination();this.guard.connect(msd);var ael=document.getElementById('airplayAudio');ael.srcObject=msd.stream;ael.play().catch(function(){})}catch(e){}
   }
+  wake(){if(!sleepSilenced)return;sleepSilenced=false;var g=this.mg.gain,n=this.c.currentTime;g.cancelScheduledValues(n);g.setValueAtTime(0,n);g.linearRampToValueAtTime(S.vol.master,n+0.3)}
+  noise(on){var t=this.c.currentTime;[this.bed,this.hiss].forEach(function(g){g.gain.setTargetAtTime(on?1:0,t,on?0.1:0.5)})}
   setTape(mode){var T=TAPE[mode]||TAPE.off;var t=this.c.currentTime+0.3;
     this.tapeWowG.gain.linearRampToValueAtTime(T.wow*0.0001,t);
     this.tapeFlutG.gain.linearRampToValueAtTime(T.flutter*0.00001,t);
     this.tapeNoiseG.gain.linearRampToValueAtTime(T.noise,t);
     this.tapeLPF.frequency.linearRampToValueAtTime(T.lp,t)}
   engageSnow(){if(this.snowActive)return;this.snowActive=true;var t=this.c.currentTime;this.snowLP.frequency.linearRampToValueAtTime(1950,t+2);this.revSend.gain.linearRampToValueAtTime(0.75,t+1);this.delaySend.gain.linearRampToValueAtTime(0.45,t+1);this.delNode.delayTime.linearRampToValueAtTime(0.35,t+0.5);this.delFb.gain.linearRampToValueAtTime(0.35,t+0.5);
-    if(!this._snowWind){var c=this.c;var wBuf=c.createBuffer(1,c.sampleRate*4,c.sampleRate);var wd=wBuf.getChannelData(0);var last=0;for(var i=0;i<wd.length;i++){var w=last+(Math.random()*2-1)*0.02;if(w>1)w=1;if(w<-1)w=-1;wd[i]=w;last=w;}this._snowWindSrc=c.createBufferSource();this._snowWindSrc.buffer=wBuf;this._snowWindSrc.loop=true;this._snowWindFilt=c.createBiquadFilter();this._snowWindFilt.type='bandpass';this._snowWindFilt.frequency.value=350;this._snowWindFilt.Q.value=0.5;this._snowWindG=c.createGain();this._snowWindG.gain.value=0;this._snowWindSrc.connect(this._snowWindFilt);this._snowWindFilt.connect(this._snowWindG);this._snowWindG.connect(this.dry);this._snowWindSrc.start();this._snowWind=true;}
+    if(!this._snowWind){var c=this.c;var wBuf=c.createBuffer(1,c.sampleRate*4,c.sampleRate);var wd=wBuf.getChannelData(0);var last=0;for(var i=0;i<wd.length;i++){var w=last+(Math.random()*2-1)*0.02;if(w>1)w=1;if(w<-1)w=-1;wd[i]=w;last=w;}this._snowWindSrc=c.createBufferSource();this._snowWindSrc.buffer=wBuf;this._snowWindSrc.loop=true;this._snowWindFilt=c.createBiquadFilter();this._snowWindFilt.type='bandpass';this._snowWindFilt.frequency.value=350;this._snowWindFilt.Q.value=0.5;this._snowWindG=c.createGain();this._snowWindG.gain.value=0;this._snowWindSrc.connect(this._snowWindFilt);this._snowWindFilt.connect(this._snowWindG);this._snowWindG.connect(this.bed);this._snowWindSrc.start();this._snowWind=true;}
     this._snowWindG.gain.linearRampToValueAtTime(0.04,t+3);}
-  disengageSnow(){if(!this.snowActive)return;this.snowActive=false;var t=this.c.currentTime;this.snowLP.frequency.linearRampToValueAtTime(20000,t+2);this.revSend.gain.linearRampToValueAtTime(0.55,t+1);this.delaySend.gain.linearRampToValueAtTime(0.3,t+1);this.delNode.delayTime.linearRampToValueAtTime(0.5,t+0.5);this.delFb.gain.linearRampToValueAtTime(0.25,t+0.5);if(this._snowWindG)rampOff(this._snowWindG.gain,t);}
+  // Fog right after snow, or the other way round (swap): the filter and the reverb already belong to the new one
+  disengageSnow(swap){if(!this.snowActive)return;this.snowActive=false;var t=this.c.currentTime;if(!swap){this.snowLP.frequency.linearRampToValueAtTime(20000,t+2);this.revSend.gain.linearRampToValueAtTime(0.55,t+1)}this.delaySend.gain.linearRampToValueAtTime(0.3,t+1);this.delNode.delayTime.linearRampToValueAtTime(0.5,t+0.5);this.delFb.gain.linearRampToValueAtTime(0.25,t+0.5);if(this._snowWindG)rampOff(this._snowWindG.gain,t);}
   engageFog(){if(this.fogActive)return;this.fogActive=true;var c=this.c;var t=c.currentTime;
     this.snowLP.frequency.linearRampToValueAtTime(2400,t+2);this.snowLP.Q.linearRampToValueAtTime(1.5,t+1);
     this.revSend.gain.linearRampToValueAtTime(0.7,t+1);
@@ -432,12 +438,12 @@ class AudioBus{
         var pan=c.createStereoPanner();pan.pan.value=(Math.random()-0.5)*0.8;
         var panLfo=c.createOscillator();panLfo.type='sine';panLfo.frequency.value=0.03+Math.random()*0.05;
         var panLfoG=c.createGain();panLfoG.gain.value=0.4;panLfo.connect(panLfoG);panLfoG.connect(pan.pan);
-        src.connect(bp);bp.connect(g);g.connect(pan);pan.connect(self.dry);
+        src.connect(bp);bp.connect(g);g.connect(pan);pan.connect(self.bed);
         src.start();lfo.start();panLfo.start();
         self._fogFuzz.push({src:src,gain:g,baseG:L.g});
       });
       var NUM_P=10;var CENTER=250;var SIGMA=1.2;
-      this._rissetGain=c.createGain();this._rissetGain.gain.value=0;this._rissetGain.connect(this.dry);
+      this._rissetGain=c.createGain();this._rissetGain.gain.value=0;this._rissetGain.connect(this.bed);
       for(var i=0;i<NUM_P;i++){
         var osc=c.createOscillator();osc.type='sine';var g=c.createGain();g.gain.value=0;
         var pan=c.createStereoPanner();pan.pan.value=((i/(NUM_P-1))-0.5)*1.8;
@@ -482,9 +488,8 @@ class AudioBus{
     }
     // First appearance after a short delay
     this._rissetDriftTimer=setTimeout(function(){scheduleRissetDrift()},5000+Math.random()*8000);}
-  disengageFog(){if(!this.fogActive)return;this.fogActive=false;var t=this.c.currentTime;
-    this.snowLP.frequency.linearRampToValueAtTime(20000,t+2);this.snowLP.Q.linearRampToValueAtTime(0.7,t+1);
-    this.revSend.gain.linearRampToValueAtTime(0.55,t+1);
+  disengageFog(swap){if(!this.fogActive)return;this.fogActive=false;var t=this.c.currentTime;this.snowLP.Q.linearRampToValueAtTime(0.7,t+1);
+    if(!swap){this.snowLP.frequency.linearRampToValueAtTime(20000,t+2);this.revSend.gain.linearRampToValueAtTime(0.55,t+1)}
     if(this._fogFuzz)this._fogFuzz.forEach(function(f){rampOff(f.gain.gain,t);});
     if(this._rissetGain)rampOff(this._rissetGain.gain,t);
     if(this._rissetDriftTimer){clearTimeout(this._rissetDriftTimer);this._rissetDriftTimer=null;}
@@ -604,7 +609,8 @@ class Voice{
   constructor(bus,slot){
     this.bus=bus;this.c=bus.c;this.slot=slot;this.local=slot===0;
     // Per-voice gain nodes
-    var c=this.c;var vol=this.local?1:0.55;
+    // Its own level: 1 for the visitor, the slider in its row for a layer or a guest, 0 when muted
+    var c=this.c;var vol=this.lv=this.local?1:0.55;
     this.bg=c.createGain();this.bg.gain.value=0.65*vol;
     this.pg=c.createGain();this.pg.gain.value=0.55*vol;
     this.bsg=c.createGain();this.bsg.gain.value=0.45*vol;
@@ -641,8 +647,8 @@ class Voice{
       S.chordIdx=this.chordIdx;
       // Update reverb based on local humidity
       if(m!=='snow'&&m!=='fog')this.bus.revSend.gain.linearRampToValueAtTime(0.3+(w.humidity/100)*0.4,this.c.currentTime+0.5);
-      if(m==='snow'&&!this.bus.snowActive)this.bus.engageSnow();else if(m!=='snow'&&this.bus.snowActive)this.bus.disengageSnow();
-      if(m==='fog'&&!this.bus.fogActive)this.bus.engageFog();else if(m!=='fog'&&this.bus.fogActive)this.bus.disengageFog();
+      if(m==='snow'&&!this.bus.snowActive)this.bus.engageSnow();else if(m!=='snow'&&this.bus.snowActive)this.bus.disengageSnow(m==='fog');
+      if(m==='fog'&&!this.bus.fogActive)this.bus.engageFog();else if(m!=='fog'&&this.bus.fogActive)this.bus.disengageFog(m==='snow');
       // Cancel canvas holds if mode changed away from them mid-hold
       if(m!=='cloudy')try{stopCloudRoll()}catch(e){}
       if(m!=='fog')try{stopFogStutter()}catch(e){}
@@ -650,24 +656,22 @@ class Voice{
     if(modeChanged&&this.ng){if(this.local)ngRetimbreAll(this);this.ng.reset(m);this.ng.applyChord(true)}
   }
   start(){if(this.c.state==='suspended')this.c.resume();unlockAudio(this.c);this.playing=true;
-    if(sleepSilenced){sleepSilenced=false;var sm=this.bus.mg.gain,sn=this.c.currentTime;sm.cancelScheduledValues(sn);sm.setValueAtTime(0,sn);sm.linearRampToValueAtTime(S.vol.master,sn+0.3)}
-    var vol=this.local?1:0.55;var t=this.c.currentTime+0.1;
-    this.bg.gain.linearRampToValueAtTime(0.65*vol,t);this.pg.gain.linearRampToValueAtTime(0.55*vol,t);
-    this.bsg.gain.linearRampToValueAtTime(0.45*vol,t);this.tg.gain.linearRampToValueAtTime(0.4*vol,t);
-    this.rg.gain.linearRampToValueAtTime(0.3*vol,t);this.fg.gain.linearRampToValueAtTime(0.35*vol,t);
+    this.bus.wake();
+    var n=this.c.currentTime;[this.bg,this.pg,this.bsg,this.tg,this.rg,this.fg].forEach(function(g){var x=g.gain.value;g.gain.cancelScheduledValues(n);g.gain.setValueAtTime(x,n)});// a Stop may still be fading
+    this.levels(0.1);
     this.um();
     if(this.ng){this.ng.stop();this.ng=null}
     if(NG.on){this.ng=new NGVoice(this);this.ng.start()}else{this.xb();this.xp();this.xbs();this.xt();this.xc()}
-    this.xr();this.xf();this.xg();this.xsn();if(this.local)updateUI()}
+    this.xr();this.xf();this.xg();this.xsn();if(this.local){this.bus.noise(true);updateUI()}}
   restartEngine(){var self=this;['_bt','_pt','_bst','_tt','_ct'].forEach(function(k){clearTimeout(self[k])});if(this.ng){this.ng.stop();this.ng=null}
     if(NG.on){fadeHandles([].concat(this._padHs||[],this._padPrev||[],this._bassHs||[],this._bassPrev||[]),2.5);this._padHs=this._padPrev=this._bassHs=this._bassPrev=null}
     if(NG.on){this.ng=new NGVoice(this);this.ng.start()}else{this.xb();this.xp();this.xbs();this.xt();this.xc()}}
   stop(){this.playing=false;['_bt','_pt','_bst','_tt','_rt','_ft','_ct','_gt','_snt'].forEach(function(k){clearTimeout(this[k])}.bind(this));if(this.ng){this.ng.stop();this.ng=null}
     var t=this.c.currentTime+0.5;
     [this.bg,this.pg,this.bsg,this.tg,this.rg,this.fg].forEach(function(g){g.gain.linearRampToValueAtTime(0,t)});
-    if(this.local)updateUI()}
-  dispose(){var self=this;[this.bg,this.pg,this.bsg,this.tg,this.rg,this.fg].forEach(function(g){try{g.disconnect()}catch(e){}});}
-  fadeOut(dur){var self=this;var t=this.c.currentTime+dur;
+    if(this.local){this.bus.noise(false);updateUI()}}
+  dispose(){if(this.playing)this.stop();[this.bg,this.pg,this.bsg,this.tg,this.rg,this.fg].forEach(function(g){try{g.disconnect()}catch(e){}});}
+  fadeOut(dur){this.lv=0;var self=this;var t=this.c.currentTime+dur;
     [this.bg,this.pg,this.bsg,this.tg,this.rg,this.fg].forEach(function(g){g.gain.linearRampToValueAtTime(0,t)});
     setTimeout(function(){self.stop()},dur*1000)}
   xb(){if(!this.playing)return;var m=this.gm(),sc=SCALES[m]||SCALES.sunny,dm=tdm(),wn=Math.min(1,this.weather.windspeed/40);
@@ -710,13 +714,8 @@ class Voice{
       if(Math.random()<chance){var intensity=0.5+Math.random()*0.4;playGlitch(this.c,intensity,this.fg);if(this.local){flashDot('actFX');vizLightning()}}}
     this._gt=setTimeout(function(){self.xg()},(8000+Math.random()*20000)/S.density)}
   xsn(){if(!this.playing)return;var m=this.gm();var self=this;if(m==='snow'&&Math.random()<0.4){var count=1+Math.floor(Math.random()*3);for(var i=0;i<count;i++){(function(delay){setTimeout(function(){if(self.playing&&self.gm()==='snow'){playCrunch(self.c,0.5+Math.random()*0.3,self.fg,self.bus.delaySend);if(self.local)flashDot('actFX')}},delay)})(i*(40+Math.random()*120))}}this._snt=setTimeout(function(){self.xsn()},(4000+Math.random()*10000)/S.density)}
-  sv(){var t=this.c.currentTime+0.2;this.bg.gain.linearRampToValueAtTime(S.vol.bell*(this.local?1:0.55),t);
-    this.pg.gain.linearRampToValueAtTime(S.vol.pad*(this.local?1:0.55),t);
-    this.bsg.gain.linearRampToValueAtTime(S.vol.bass*(this.local?1:0.55),t);
-    this.tg.gain.linearRampToValueAtTime(S.vol.tex*(this.local?1:0.55),t);
-    this.rg.gain.linearRampToValueAtTime(S.vol.perc*(this.local?1:0.55),t);
-    this.fg.gain.linearRampToValueAtTime(S.vol.fx*(this.local?1:0.55),t);
-    this.bus.mg.gain.linearRampToValueAtTime(S.vol.master,t)}
+  levels(sec){var t=this.c.currentTime+sec,k=this.lv,V=S.vol;
+    [[this.bg,V.bell],[this.pg,V.pad],[this.bsg,V.bass],[this.tg,V.tex],[this.rg,V.perc],[this.fg,V.fx]].forEach(function(x){x[0].gain.linearRampToValueAtTime(x[1]*k,t)})}
   setWeather(w,mode){this.weather=w;this.mode=mode;this.um()}
 }
 
@@ -988,7 +987,7 @@ var voices=[];
 function getLocalVoice(){return voices.find(function(v){return v.local})||null}
 function makeLocalVoice(bus){if(getLocalVoice())return;var v=new Voice(bus,0);v.weather=S.weather;v.mode=S.mode;v.forceMode=S.forceMode;voices.unshift(v);v.um()}
 function ensureBus(){
-  if(!audioBus)audioBus=new AudioBus();
+  if(!audioBus){audioBus=new AudioBus();if(curTape!=='off')audioBus.setTape(curTape)}// chosen before the first sound
   // Unlock AudioContext on iOS by playing a silent buffer
   if(audioBus.c.state==='suspended'){
     audioBus.c.resume();
@@ -1061,10 +1060,10 @@ function placeWeather(q){return findPlace(q).then(function(p){return fetchWeathe
 
 function applyWeather(result){
   Object.assign(S.weather,result.weather);S.city=result.city;
-  S.mode=C2M[S.weather.conditionCode]||'cloudy';if(live)keepLive();
+  S.mode=C2M[S.weather.conditionCode]||'cloudy';if(live)keepLive();if(!weatherHistory.length)recordWeatherSnapshot();
   var lv=getLocalVoice();if(lv){lv.weather=S.weather;lv.mode=S.mode;lv.um();}
   updateWD();updateTransportClock();broadcastWeather();
-  if(!S.drifting)startAutoRefresh(result.lat,result.lon,result.city);
+  startAutoRefresh(result.lat,result.lon,result.city);
   return result.city;
 }
 function timedFetch(url,ms){
@@ -1081,13 +1080,14 @@ function resetForceMode(){
 var askCount=0;// only the newest request may change the weather
 var asked='';// a search sent off and not answered yet
 function follow(btnId,wait,get){var mine=++askCount,btn=document.getElementById(btnId),det=document.getElementById('transportDetail');
-  stopAutoRefresh();resetForceMode();S.shaped=false;
+  resetForceMode();S.shaped=false;
   ['pollBtn','locBtn'].forEach(function(id){document.getElementById(id).classList.remove('polling','loc-active')});
   btn.classList.add('polling');det.textContent=wait;
   return get().then(function(result){if(mine!==askCount)return;
     var city=applyWeather(result);document.getElementById('zipInput').value=city;asked='';
     det.textContent=transportText(S.weather.conditionText,city);btn.classList.remove('polling');if(btnId==='locBtn')btn.classList.add('loc-active');
-  }).catch(function(e){if(mine!==askCount)return;btn.classList.remove('polling');det.textContent='Weather unavailable: '+(e.message||'offline')})}
+  }).catch(function(e){if(mine!==askCount)return;btn.classList.remove('polling');det.textContent='Weather unavailable: '+(e.message||'offline');
+    var lv=getLocalVoice();if(lv)lv.um();broadcastWeather()})}// a chosen condition is taken back, here and in the room
 function fetchW(q){
   if(!q||q.trim().length<2){document.getElementById('transportDetail').textContent='Enter a city or ZIP';return}
   follow('pollBtn','Fetching '+q+'...',function(){return placeWeather(q)});
@@ -1104,13 +1104,13 @@ function pauseDrift(){S.drifting=false;clearTimeout(driftTimer);document.getElem
 // A drift stops at a place just searched for, or else where it is. Text only typed in the box doesn't count
 function stopDrift(){pauseDrift();var zi=asked||S.city;if(zi&&S.playing)fetchW(zi)}
 function driftNext(){if(!S.drifting)return;fetchW(ZIPS[Math.floor(Math.random()*ZIPS.length)]);driftTimer=setTimeout(driftNext,45000+Math.random()*45000)}
-// Look again every 5 minutes: a new hour of the same forecast, or a new forecast once the old one expires
+// Look again every 5 minutes: a new hour of the same forecast, or a new forecast once the old one expires.
+// Always for the place that plays: a search only ends the look once its own answer is here
 var autoRefreshTimer=null;
-function startAutoRefresh(lat,lon,city){stopAutoRefresh();
-  autoRefreshTimer=setInterval(function(){if(S.drifting||isTimeTraveling)return;var mine=askCount;
-    fetchWeather(lat,lon,city).then(function(result){if(mine!==askCount||isTimeTraveling)return;applyWeather(result);
+function startAutoRefresh(lat,lon,city){clearInterval(autoRefreshTimer);
+  var me=autoRefreshTimer=setInterval(function(){if(S.drifting||isTimeTraveling)return;var mine=askCount;
+    fetchWeather(lat,lon,city).then(function(result){if(me!==autoRefreshTimer||mine!==askCount||isTimeTraveling)return;applyWeather(result);
       document.getElementById('transportDetail').textContent=transportText(S.weather.conditionText,city)}).catch(function(){})},300000)}
-function stopAutoRefresh(){clearInterval(autoRefreshTimer);autoRefreshTimer=null}
 
 function updateTimbreIndicator(){
   var autoBtn=document.querySelector('[data-timbre="auto"]');
@@ -1299,18 +1299,15 @@ function drawRipples(){
 
 
 // ========== SLEEP TIMER ==========
-var sleepSilenced=false;// the timer faded the master to 0: the next start brings it back (v7.2)
+var sleepSilenced=false;// the timer faded the master to 0: wake() brings it back (v7.2)
 var sleepTimeout=null;var sleepFadeTimeout=null;var sleepEnd=0;var sleepStatusInterval=null;
 
 function startSleepTimer(minutes){
   clearTimeout(sleepTimeout);clearTimeout(sleepFadeTimeout);clearInterval(sleepStatusInterval);
   var statusEl=document.getElementById('sleepStatus');
-  if(minutes===0){
-    statusEl.textContent='';sleepEnd=0;
-    if(audioBus){audioBus.mg.gain.cancelScheduledValues(audioBus.c.currentTime);
-      var sv=document.getElementById('volMaster');audioBus.mg.gain.linearRampToValueAtTime((sv?sv.value/100:0.7),audioBus.c.currentTime+1);}
-    return;
-  }
+  // A fade that has begun (the last two minutes) is taken back, whatever is chosen
+  if(audioBus&&sleepEnd&&sleepEnd-Date.now()<120000){var g=audioBus.mg.gain,n=audioBus.c.currentTime,x=g.value;g.cancelScheduledValues(n);g.setValueAtTime(x,n);g.linearRampToValueAtTime(S.vol.master,n+1)}
+  if(minutes===0){statusEl.textContent='';sleepEnd=0;return}
   sleepEnd=Date.now()+minutes*60000;
   updateSleepStatus();
   sleepStatusInterval=setInterval(updateSleepStatus,15000);
@@ -1391,6 +1388,7 @@ function startWeatherRecording(){
 }
 
 function recordWeatherSnapshot(){
+  if(!S.city&&!S.shaped&&!weatherHistory.length)return;// nothing looked up or shaped yet
   var now=present(),w=now.weather;var city=S.city||'';
   weatherHistory.push({
     t:Date.now(),
@@ -1462,6 +1460,8 @@ function initTimeline(){
 
 // ========== LOCAL LAYERS ==========
 var localLayers=[];var MAX_LOCAL_LAYERS=5;
+// The slider and the mute button in the row of a layer or a guest
+function setLevel(x,sec){x.voice.lv=x.muted?0:x.vol/100;x.voice.levels(sec)}
 
 function addLocalLayer(){
   if(localLayers.length>=MAX_LOCAL_LAYERS)return;
@@ -1496,7 +1496,7 @@ function removeLocalLayer(layerId){
 function pollLocalLayer(layerId,q){
   var layer=localLayers.find(function(l){return l.id===layerId});
   if(!layer)return;
-  placeWeather(q).then(function(result){
+  placeWeather(q).then(function(result){if(localLayers.indexOf(layer)<0)return;// removed meanwhile
     Object.assign(layer.voice.weather,result.weather);
     layer.voice.mode=C2M[result.weather.conditionCode]||'cloudy';
     layer.voice.um();layer.city=result.city;
@@ -1529,17 +1529,17 @@ function driftLocalLayer(layerId){
   driftStep();
 }
 
+function layerName(l){var o=l.voice.weather.utcOffset;return(l.city||'No city')+(o!==null?' \u00b7 '+formatTimeAtOffset(o):'')}
+function updateLayerTimes(){localLayers.forEach(function(l){document.querySelector('[data-layer="'+l.id+'"] .pd-name').textContent=layerName(l)})}
 function updateLocalLayerList(){
   var el=document.getElementById('localLayerList');
   if(!localLayers.length){el.innerHTML='<div style="font-size:9px;color:var(--dim);opacity:0.4;text-align:center;padding:4px">No layers yet. Add one to blend multiple cities.</div>';return}
   var html='';
   localLayers.forEach(function(layer){
     var cond=layer.voice?layer.voice.mode:'\u2014';
-    var city=layer.city||'No city';
     html+='<div class="peer-row" data-layer="'+layer.id+'">';
     html+='<div class="pd-circle" style="background:var(--accent);color:var(--accent)"></div>';
-    var lt=layer.voice&&layer.voice.weather.utcOffset!==null?formatTimeAtOffset(layer.voice.weather.utcOffset):'';
-    html+='<span class="pd-name">'+city+(lt?' \u00b7 '+lt:'')+'</span>';
+    html+='<span class="pd-name">'+layerName(layer)+'</span>';
     html+='<span class="pd-condition">'+cond+'</span>';
     html+='<input type="range" class="pd-vol" min="0" max="100" value="'+layer.vol+'" data-layer-vol="'+layer.id+'">';
     html+='<button class="pd-mute'+(layer.muted?' muted':'')+'" data-layer-mute="'+layer.id+'">'+(layer.muted?'unmute':'mute')+'</button>';
@@ -1555,7 +1555,10 @@ function updateLocalLayerList(){
       html+='</div>';
     }
   });
+  // A box that is being typed in is kept as it is
+  var boxes=el.querySelectorAll('[data-layer-zip]'),at=document.activeElement;
   el.innerHTML=html;
+  boxes.forEach(function(b){var n=el.querySelector('[data-layer-zip="'+b.dataset.layerZip+'"]');if(n&&(b.value||b===at)){n.replaceWith(b);if(b===at)b.focus({preventScroll:true})}});
 
   // Bind handlers
   el.querySelectorAll('[data-layer-vol]').forEach(function(s){
@@ -1563,11 +1566,7 @@ function updateLocalLayerList(){
       var lid=this.getAttribute('data-layer-vol');
       var layer=localLayers.find(function(l){return l.id===lid});
       if(!layer||!layer.voice)return;
-      layer.vol=parseInt(this.value);
-      var v=layer.vol/100;var t=layer.voice.c.currentTime+0.1;
-      layer.voice.bg.gain.linearRampToValueAtTime(0.65*v,t);layer.voice.pg.gain.linearRampToValueAtTime(0.55*v,t);
-      layer.voice.bsg.gain.linearRampToValueAtTime(0.45*v,t);layer.voice.tg.gain.linearRampToValueAtTime(0.4*v,t);
-      layer.voice.rg.gain.linearRampToValueAtTime(0.3*v,t);layer.voice.fg.gain.linearRampToValueAtTime(0.35*v,t);
+      layer.vol=parseInt(this.value);setLevel(layer,0.1);
     });
   });
   el.querySelectorAll('[data-layer-mute]').forEach(function(b){
@@ -1575,16 +1574,7 @@ function updateLocalLayerList(){
       var lid=this.getAttribute('data-layer-mute');
       var layer=localLayers.find(function(l){return l.id===lid});
       if(!layer||!layer.voice)return;
-      layer.muted=!layer.muted;
-      var t=layer.voice.c.currentTime+0.3;
-      if(layer.muted){
-        [layer.voice.bg,layer.voice.pg,layer.voice.bsg,layer.voice.tg,layer.voice.rg,layer.voice.fg].forEach(function(g){g.gain.linearRampToValueAtTime(0,t)});
-      }else{
-        var v=layer.vol/100;
-        layer.voice.bg.gain.linearRampToValueAtTime(0.65*v,t);layer.voice.pg.gain.linearRampToValueAtTime(0.55*v,t);
-        layer.voice.bsg.gain.linearRampToValueAtTime(0.45*v,t);layer.voice.tg.gain.linearRampToValueAtTime(0.4*v,t);
-        layer.voice.rg.gain.linearRampToValueAtTime(0.3*v,t);layer.voice.fg.gain.linearRampToValueAtTime(0.35*v,t);
-      }
+      layer.muted=!layer.muted;setLevel(layer,0.3);
       updateLocalLayerList();
     });
   });
@@ -1640,8 +1630,8 @@ function genRoomCode(){
 
 // The place by its found name. Never the search box: what someone types there is nobody else's business
 function getMyWeatherMsg(){
-  var now=present();
-  return{type:'weather',weather:now.weather,mode:now.mode,city:S.city||'Unknown'};
+  var now=present(),f=S.forceMode;// a chosen condition stays until it is taken back
+  return{type:'weather',weather:now.weather,mode:f==='auto'?now.mode:f,city:S.city||'Unknown'};
 }
 
 function createRoom(){
@@ -1814,17 +1804,13 @@ function spawnRemoteVoice(peerId,name,color,weather,mode){
   console.log('[WG] Spawning remote voice:',peerId,name,'mode:',v.mode,'playing:',S.playing,'weather:',JSON.stringify(v.weather));
   console.log('[WG] AudioContext state:',bus.c.state);
   if(bus.c.state==='suspended'){bus.c.resume().then(function(){console.log('[WG] AudioContext resumed')}).catch(function(e){console.log('[WG] Resume failed:',e)})}
-  v.start();S.playing=true;
-  // Also ensure local voice exists and is running
-  if(!voices.some(function(vv){return vv.local})){
-    var lv=new Voice(bus,0);lv.weather=S.weather;lv.mode=S.mode;lv.um();lv.start();voices.unshift(lv);
-  } else {
-    var lv2=voices.find(function(vv){return vv.local});
-    if(lv2&&!lv2.playing)lv2.start();
-  }
-  updateUI();
-  console.log('[WG] Remote voice auto-started, total voices:',voices.length+1);
-  remoteVoices[peerId]={voice:v,name:name,color:color,city:name};
+  remoteVoices[peerId]={voice:v,name:name,color:color,city:name,vol:55};
+  makeLocalVoice(bus);
+  // The music starts for everyone in the room, never for layers. Once the sleep timer has ended it, it waits for a tap here
+  if(!sleepSilenced){S.playing=true;
+    [v,getLocalVoice()].concat(Object.keys(remoteVoices).map(function(id){return remoteVoices[id].voice})).forEach(function(o){if(!o.playing)o.start()});
+    updateUI();
+    console.log('[WG] Remote voice auto-started, total voices:',voices.length+1);}
   voices.push(v);
   document.getElementById('roomStatus').textContent=(isHost?'Hosting':'Connected')+' · '+Object.keys(remoteVoices).length+' voice(s) layered';
 }
@@ -1852,7 +1838,7 @@ function broadcastWeatherThrottled(){if(isTimeTraveling)return;
   if(_bcTimer)return;
   _bcTimer=setTimeout(function(){_bcTimer=null;broadcastWeather()},300);
 }
-function broadcastWeather(){if(isTimeTraveling)return;
+function broadcastWeather(){
   var msg=getMyWeatherMsg();
   if(isHost){broadcastToAll({type:'host_weather',weather:msg.weather,mode:msg.mode,city:msg.city})}
   else if(peerConns['host']){try{peerConns['host'].conn.send(msg)}catch(e){}}
@@ -1875,7 +1861,7 @@ function updatePeerList(){
   var el=document.getElementById('peerList');
   var city=S.city||'';
   var lv=getLocalVoice(),now=present();
-  var localCond=lv?now.mode:'—';
+  var localCond=lv?getMyWeatherMsg().mode:'—';
   var html='<div class="peer-row"><div class="pd-circle" style="background:var(--green)"></div><span class="pd-name">You'+(isHost?' (host)':'')+'</span><span class="pd-condition">'+wgEsc(city)+' · '+wgEsc(localCond)+(now.weather.utcOffset!==null?' · '+wgEsc(formatTimeAtOffset(now.weather.utcOffset)):'')+'</span></div>';
   Object.keys(remoteVoices).forEach(function(id){
     if(!wgId(id))return;
@@ -1885,7 +1871,7 @@ function updatePeerList(){
     var peerCondText=rv.voice&&rv.voice.weather&&rv.voice.weather.conditionText?rv.voice.weather.conditionText:cond;
     var peerTZ=rv.voice&&rv.voice.weather&&typeof rv.voice.weather.utcOffset==='number'&&isFinite(rv.voice.weather.utcOffset)?' \u00b7 '+formatTimeAtOffset(rv.voice.weather.utcOffset):'';
     var peerColor=wgColor(rv.color);
-    html+='<div class="peer-row" data-peer="'+id+'"><div class="pd-circle" id="dot-'+id+'" style="background:'+peerColor+';color:'+peerColor+'"></div><span class="pd-name">'+wgEsc(peerCity)+wgEsc(peerTZ)+'</span><span class="pd-condition">'+wgEsc(peerCondText)+'</span><input type="range" class="pd-vol" min="0" max="100" value="'+(parseInt(rv.vol,10)||55)+'" data-peer-vol="'+id+'"><button class="pd-mute'+(rv.muted?' muted':'')+'" data-peer-mute="'+id+'">'+(rv.muted?'unmute':'mute')+'</button></div>';
+    html+='<div class="peer-row" data-peer="'+id+'"><div class="pd-circle" id="dot-'+id+'" style="background:'+peerColor+';color:'+peerColor+'"></div><span class="pd-name">'+wgEsc(peerCity)+wgEsc(peerTZ)+'</span><span class="pd-condition">'+wgEsc(peerCondText)+'</span><input type="range" class="pd-vol" min="0" max="100" value="'+rv.vol+'" data-peer-vol="'+id+'"><button class="pd-mute'+(rv.muted?' muted':'')+'" data-peer-mute="'+id+'">'+(rv.muted?'unmute':'mute')+'</button></div>';
   });
   el.innerHTML=html;
   // Bind volume sliders
@@ -1893,11 +1879,7 @@ function updatePeerList(){
     s.addEventListener('input',function(){
       var pid=this.getAttribute('data-peer-vol');
       var rv=remoteVoices[pid];if(!rv||!rv.voice)return;
-      rv.vol=parseInt(this.value);
-      var v=rv.vol/100;var t=rv.voice.c.currentTime+0.1;
-      rv.voice.bg.gain.linearRampToValueAtTime(0.65*v,t);rv.voice.pg.gain.linearRampToValueAtTime(0.55*v,t);
-      rv.voice.bsg.gain.linearRampToValueAtTime(0.45*v,t);rv.voice.tg.gain.linearRampToValueAtTime(0.4*v,t);
-      rv.voice.rg.gain.linearRampToValueAtTime(0.3*v,t);rv.voice.fg.gain.linearRampToValueAtTime(0.35*v,t);
+      rv.vol=parseInt(this.value);setLevel(rv,0.1);
     });
   });
   // Bind mute buttons
@@ -1905,16 +1887,7 @@ function updatePeerList(){
     b.addEventListener('click',function(){
       var pid=this.getAttribute('data-peer-mute');
       var rv=remoteVoices[pid];if(!rv||!rv.voice)return;
-      rv.muted=!rv.muted;
-      var t=rv.voice.c.currentTime+0.3;
-      if(rv.muted){
-        [rv.voice.bg,rv.voice.pg,rv.voice.bsg,rv.voice.tg,rv.voice.rg,rv.voice.fg].forEach(function(g){g.gain.linearRampToValueAtTime(0,t)});
-      }else{
-        var v=(rv.vol||55)/100;
-        rv.voice.bg.gain.linearRampToValueAtTime(0.65*v,t);rv.voice.pg.gain.linearRampToValueAtTime(0.55*v,t);
-        rv.voice.bsg.gain.linearRampToValueAtTime(0.45*v,t);rv.voice.tg.gain.linearRampToValueAtTime(0.4*v,t);
-        rv.voice.rg.gain.linearRampToValueAtTime(0.3*v,t);rv.voice.fg.gain.linearRampToValueAtTime(0.35*v,t);
-      }
+      rv.muted=!rv.muted;setLevel(rv,0.3);
       updatePeerList();
     });
   });
@@ -1940,7 +1913,7 @@ document.getElementById('driftBtn').addEventListener('click',function(){if(S.dri
 document.querySelectorAll('.slider-track').forEach(function(tr){function h(e){e.preventDefault();S.shaped=true;var r=tr.getBoundingClientRect();var cx=e.touches?e.touches[0].clientX:e.clientX;var pct=Math.max(0,Math.min(1,(cx-r.left)/r.width));var mn=parseFloat(tr.dataset.min),mx=parseFloat(tr.dataset.max);S.weather[tr.dataset.param]=Math.round((mn+pct*(mx-mn))*100)/100;if(S.forceMode==='auto'){var w=S.weather;if(w.windspeed>35)S.mode='lightstorm';else if(w.humidity>80)S.mode='rain';else if(w.humidity>60||w.temperature<45)S.mode='cloudy';else if(w.temperature>85)S.mode='sunny';else S.mode='partlycloudy'}var lv4=getLocalVoice();if(lv4){lv4.weather=S.weather;lv4.mode=S.mode;lv4.forceMode=S.forceMode;lv4.um();}updateWD();var zi=document.getElementById('zipInput').value.trim();if(zi)document.getElementById('transportDetail').textContent=transportText(S.weather.conditionText,zi);broadcastWeatherThrottled()}tr.addEventListener('touchstart',h,{passive:false});tr.addEventListener('touchmove',h,{passive:false});tr.addEventListener('mousedown',function(e){h(e);var mv=function(ev){h(ev)};var up=function(){document.removeEventListener('mousemove',mv);document.removeEventListener('mouseup',up)};document.addEventListener('mousemove',mv);document.addEventListener('mouseup',up)})});
 document.querySelectorAll('.mode-btn').forEach(function(b){b.addEventListener('click',function(){document.querySelectorAll('.mode-btn').forEach(function(x){x.classList.remove('active');x.classList.remove('auto-resolved')});b.classList.add('active');S.forceMode=b.dataset.mode;if(S.forceMode!=='auto'){S.mode=S.forceMode;S.shaped=true}else{S.shaped=false}var lv3=getLocalVoice();if(lv3){lv3.forceMode=S.forceMode;if(S.forceMode!=='auto')lv3.mode=S.forceMode;lv3.um();}updateWD();var zi2=document.getElementById('zipInput').value.trim();if(zi2)document.getElementById('transportDetail').textContent=transportText(S.weather.conditionText,zi2);broadcastWeather()})});
 var vm={volBell:'bell',volPad:'pad',volBass:'bass',volTexture:'tex',volPerc:'perc',volFX:'fx',volMaster:'master'};
-Object.keys(vm).forEach(function(id){document.getElementById(id).addEventListener('input',function(e){S.vol[vm[id]]=e.target.value/100;voices.forEach(function(v){v.sv()})})});
+Object.keys(vm).forEach(function(id){document.getElementById(id).addEventListener('input',function(e){S.vol[vm[id]]=e.target.value/100;voices.forEach(function(v){v.levels(0.2)});if(audioBus)audioBus.mg.gain.linearRampToValueAtTime(S.vol.master,audioBus.c.currentTime+0.2)})});
 document.getElementById('densitySlider').addEventListener('input',function(e){S.density=0.5*Math.pow(4,e.target.value/100);document.getElementById('densityVal').textContent=S.density.toFixed(1)+'x'});
   document.getElementById('reverbWet').addEventListener('input',function(e){if(audioBus)audioBus.rw.gain.linearRampToValueAtTime(e.target.value/100,audioBus.c.currentTime+0.2)});
 document.getElementById('delayWet').addEventListener('input',function(e){if(audioBus)audioBus.delaySend.gain.linearRampToValueAtTime(e.target.value/100,audioBus.c.currentTime+0.2)});
@@ -1960,7 +1933,7 @@ window.addEventListener('load',function(){
   document.getElementById('vizToggle').addEventListener('click',function(e){e.stopPropagation();setScoreView(!scoreView)});
   try{if(localStorage.getItem('wg_engine')==='classic')setEngine(false);if(localStorage.getItem('wg_scoreview')==='1')setScoreView(true)}catch(e){}
   setInterval(function(){var p=document.getElementById('ngPulse');if(p&&NG.pulse)p.textContent=Math.round(NG.pulse.bpm)+' bpm · presence '+Math.round(NG.pulse.P*100)+'%'},2000);
-  updateTransportClock();setInterval(function(){updateTransportClock();if(localLayers.length)updateLocalLayerList();if(document.getElementById("peerList").innerHTML)updatePeerList()},15000);
+  updateTransportClock();setInterval(function(){updateTransportClock();updateLayerTimes();if(document.getElementById("peerList").innerHTML)updatePeerList()},15000);
   S.melPhrase=genP(SCALES.sunny,12);S.melPP=[...S.melPhrase];updatePD(S.melPP,-1);
   document.getElementById('randomBtn').click();
   initClockInteraction();
@@ -1981,7 +1954,7 @@ window.addEventListener('load',function(){
   // Room buttons
   document.getElementById('createRoomBtn').addEventListener('click',function(){
     var bus=ensureBus();
-    makeLocalVoice(bus);
+    makeLocalVoice(bus);bus.wake();
     document.getElementById('roomStatus').textContent='Creating room...';
     createRoom();
   });
@@ -1989,7 +1962,7 @@ window.addEventListener('load',function(){
     var code=document.getElementById('roomCodeInput').value.trim();
     if(code.length<2){document.getElementById('roomStatus').textContent='Enter a room code first';return}
     var bus=ensureBus();
-    makeLocalVoice(bus);
+    makeLocalVoice(bus);bus.wake();
     document.getElementById('roomStatus').textContent='Joining '+code.toUpperCase()+'...';
     joinRoom(code);
   });
