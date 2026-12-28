@@ -341,6 +341,8 @@ function playGlitch(c,intensity,dest){
 }
 
 // ========== AUDIO BUS (singleton - shared effects) ==========
+// Fades a noise out for good, also when its slower fade in is still running
+function rampOff(p,t){p.cancelScheduledValues(t);p.setValueAtTime(p.value,t);p.linearRampToValueAtTime(0,t+2)}
 class AudioBus{
   constructor(){
     actx=new(window.AudioContext||window.webkitAudioContext)();unlockAudio(actx);var c=this.c=actx;
@@ -411,7 +413,7 @@ class AudioBus{
   engageSnow(){if(this.snowActive)return;this.snowActive=true;var t=this.c.currentTime;this.snowLP.frequency.linearRampToValueAtTime(1950,t+2);this.revSend.gain.linearRampToValueAtTime(0.75,t+1);this.delaySend.gain.linearRampToValueAtTime(0.45,t+1);this.delNode.delayTime.linearRampToValueAtTime(0.35,t+0.5);this.delFb.gain.linearRampToValueAtTime(0.35,t+0.5);
     if(!this._snowWind){var c=this.c;var wBuf=c.createBuffer(1,c.sampleRate*4,c.sampleRate);var wd=wBuf.getChannelData(0);var last=0;for(var i=0;i<wd.length;i++){var w=last+(Math.random()*2-1)*0.02;if(w>1)w=1;if(w<-1)w=-1;wd[i]=w;last=w;}this._snowWindSrc=c.createBufferSource();this._snowWindSrc.buffer=wBuf;this._snowWindSrc.loop=true;this._snowWindFilt=c.createBiquadFilter();this._snowWindFilt.type='bandpass';this._snowWindFilt.frequency.value=350;this._snowWindFilt.Q.value=0.5;this._snowWindG=c.createGain();this._snowWindG.gain.value=0;this._snowWindSrc.connect(this._snowWindFilt);this._snowWindFilt.connect(this._snowWindG);this._snowWindG.connect(this.dry);this._snowWindSrc.start();this._snowWind=true;}
     this._snowWindG.gain.linearRampToValueAtTime(0.04,t+3);}
-  disengageSnow(){if(!this.snowActive)return;this.snowActive=false;var t=this.c.currentTime;this.snowLP.frequency.linearRampToValueAtTime(20000,t+2);this.revSend.gain.linearRampToValueAtTime(0.55,t+1);this.delaySend.gain.linearRampToValueAtTime(0.3,t+1);this.delNode.delayTime.linearRampToValueAtTime(0.5,t+0.5);this.delFb.gain.linearRampToValueAtTime(0.25,t+0.5);if(this._snowWindG)this._snowWindG.gain.linearRampToValueAtTime(0,t+2);}
+  disengageSnow(){if(!this.snowActive)return;this.snowActive=false;var t=this.c.currentTime;this.snowLP.frequency.linearRampToValueAtTime(20000,t+2);this.revSend.gain.linearRampToValueAtTime(0.55,t+1);this.delaySend.gain.linearRampToValueAtTime(0.3,t+1);this.delNode.delayTime.linearRampToValueAtTime(0.5,t+0.5);this.delFb.gain.linearRampToValueAtTime(0.25,t+0.5);if(this._snowWindG)rampOff(this._snowWindG.gain,t);}
   engageFog(){if(this.fogActive)return;this.fogActive=true;var c=this.c;var t=c.currentTime;
     this.snowLP.frequency.linearRampToValueAtTime(2400,t+2);this.snowLP.Q.linearRampToValueAtTime(1.5,t+1);
     this.revSend.gain.linearRampToValueAtTime(0.7,t+1);
@@ -483,8 +485,8 @@ class AudioBus{
   disengageFog(){if(!this.fogActive)return;this.fogActive=false;var t=this.c.currentTime;
     this.snowLP.frequency.linearRampToValueAtTime(20000,t+2);this.snowLP.Q.linearRampToValueAtTime(0.7,t+1);
     this.revSend.gain.linearRampToValueAtTime(0.55,t+1);
-    if(this._fogFuzz)this._fogFuzz.forEach(function(f){f.gain.gain.linearRampToValueAtTime(0,t+2);});
-    if(this._rissetGain)this._rissetGain.gain.linearRampToValueAtTime(0,t+2);
+    if(this._fogFuzz)this._fogFuzz.forEach(function(f){rampOff(f.gain.gain,t);});
+    if(this._rissetGain)rampOff(this._rissetGain.gain,t);
     if(this._rissetDriftTimer){clearTimeout(this._rissetDriftTimer);this._rissetDriftTimer=null;}
     this._fogStutterInt=0;}
 
@@ -982,7 +984,9 @@ function setScoreView(on){scoreView=!!on;var b=document.getElementById('vizToggl
 // ========== ORCHESTRATOR ==========
 var audioBus=null;
 var voices=[];
-function getLocalVoice(){return voices[0]||null}
+// The visitor's own voice. Null until Play or a room makes it, even if there are layers already
+function getLocalVoice(){return voices.find(function(v){return v.local})||null}
+function makeLocalVoice(bus){if(getLocalVoice())return;var v=new Voice(bus,0);v.weather=S.weather;v.mode=S.mode;v.forceMode=S.forceMode;voices.unshift(v);v.um()}
 function ensureBus(){
   if(!audioBus)audioBus=new AudioBus();
   // Unlock AudioContext on iOS by playing a silent buffer
@@ -1057,7 +1061,7 @@ function placeWeather(q){return findPlace(q).then(function(p){return fetchWeathe
 
 function applyWeather(result){
   Object.assign(S.weather,result.weather);S.city=result.city;
-  S.mode=C2M[S.weather.conditionCode]||'cloudy';
+  S.mode=C2M[S.weather.conditionCode]||'cloudy';if(live)keepLive();
   var lv=getLocalVoice();if(lv){lv.weather=S.weather;lv.mode=S.mode;lv.um();}
   updateWD();updateTransportClock();broadcastWeather();
   if(!S.drifting)startAutoRefresh(result.lat,result.lon,result.city);
@@ -1096,8 +1100,9 @@ function followMe(){
     return loadList('cities.txt').then(function(l){return nearestCity(l,lat,lon)},function(){return'My location'}).then(function(n){return fetchWeather(lat,lon,n)})})})}
 var driftTimer=null;
 function startDrift(){S.drifting=true;document.getElementById('driftBtn').classList.add('on');driftNext()}
+function pauseDrift(){S.drifting=false;clearTimeout(driftTimer);document.getElementById('driftBtn').classList.remove('on')}
 // A drift stops at a place just searched for, or else where it is. Text only typed in the box doesn't count
-function stopDrift(){S.drifting=false;clearTimeout(driftTimer);document.getElementById('driftBtn').classList.remove('on');var zi=asked||S.city;if(zi&&S.playing)fetchW(zi)}
+function stopDrift(){pauseDrift();var zi=asked||S.city;if(zi&&S.playing)fetchW(zi)}
 function driftNext(){if(!S.drifting)return;fetchW(ZIPS[Math.floor(Math.random()*ZIPS.length)]);driftTimer=setTimeout(driftNext,45000+Math.random()*45000)}
 // Look again every 5 minutes: a new hour of the same forecast, or a new forecast once the old one expires
 var autoRefreshTimer=null;
@@ -1374,6 +1379,10 @@ function flipNixie(id,val){
 // ========== WEATHER TIME-TRAVEL ==========
 var weatherHistory=[];var HISTORY_INTERVAL=30000;var MAX_HISTORY=600;
 var historyTimer=null;var isTimeTraveling=false;var wasDriftingBeforeTravel=false;
+var live=null;// while the clock is pulled back: the weather now, to come back to and for the room
+function keepLive(){live={weather:Object.assign({},S.weather),mode:S.mode,force:S.forceMode}}
+// The weather now, also while the past plays. A condition chosen meanwhile counts for now too
+function present(){if(!live)return S;var f=S.forceMode;return{weather:live.weather,mode:f==='auto'||f===live.force?live.mode:f}}
 
 function startWeatherRecording(){
   if(historyTimer)clearInterval(historyTimer);
@@ -1382,13 +1391,13 @@ function startWeatherRecording(){
 }
 
 function recordWeatherSnapshot(){
-  var w=S.weather;var city=document.getElementById('zipInput').value||'';
+  var now=present(),w=now.weather;var city=S.city||'';
   weatherHistory.push({
     t:Date.now(),
     w:{temperature:w.temperature,humidity:w.humidity,windspeed:w.windspeed,
        pressure:w.pressure,direction:w.direction,conditionCode:w.conditionCode,
        conditionText:w.conditionText,utcOffset:w.utcOffset},
-    mode:S.mode,city:city
+    mode:now.mode,city:city
   });
   if(weatherHistory.length>MAX_HISTORY)weatherHistory.shift();
   updateTimelineUI();
@@ -1405,10 +1414,10 @@ function timeTravelTo(pct){
   var snap=weatherHistory[idx];
   
   if(!isTimeTraveling){
-    isTimeTraveling=true;
+    isTimeTraveling=true;keepLive();
     if(audioBus)audioBus.engageVinyl();
     wasDriftingBeforeTravel=S.drifting;
-    if(S.drifting)stopDrift();
+    if(S.drifting)pauseDrift();// stopDrift would fetch the present
   }
   
   S.weather.temperature=snap.w.temperature;
@@ -1436,17 +1445,13 @@ function goLive(){
   if(audioBus){audioBus.stopCrackle();audioBus.stopDropouts();}
   isTimeTraveling=false;
   
-  if(wasDriftingBeforeTravel){startDrift();wasDriftingBeforeTravel=false;}
+  if(wasDriftingBeforeTravel){if(!S.drifting)startDrift();wasDriftingBeforeTravel=false;}
   
-  if(weatherHistory.length){
-    var latest=weatherHistory[weatherHistory.length-1];
-    S.weather.temperature=latest.w.temperature;S.weather.humidity=latest.w.humidity;
-    S.weather.windspeed=latest.w.windspeed;S.weather.pressure=latest.w.pressure;
-    S.weather.direction=latest.w.direction;S.weather.conditionCode=latest.w.conditionCode;
-    S.weather.conditionText=latest.w.conditionText;S.weather.utcOffset=latest.w.utcOffset!==undefined?latest.w.utcOffset:null;S.mode=latest.mode;
+  if(live){
+    var now=present();live=null;Object.assign(S.weather,now.weather);S.mode=now.mode;
     var lv=getLocalVoice();if(lv){lv.weather=S.weather;lv.mode=S.mode;lv.um();}
-    updateWD();
-    document.getElementById('transportDetail').textContent=transportText(latest.w.conditionText,latest.city);
+    updateWD();updateTransportClock();
+    document.getElementById('transportDetail').textContent=transportText(S.weather.conditionText,S.city||'');
     broadcastWeather();
   }
 }
@@ -1635,11 +1640,8 @@ function genRoomCode(){
 
 // The place by its found name. Never the search box: what someone types there is nobody else's business
 function getMyWeatherMsg(){
-  var lv=getLocalVoice();
-  var w=lv?lv.weather:S.weather;
-  var m=lv?lv.mode:S.mode;
-  var city=S.city||'Unknown';
-  return{type:'weather',weather:w,mode:m,city:city};
+  var now=present();
+  return{type:'weather',weather:now.weather,mode:now.mode,city:S.city||'Unknown'};
 }
 
 function createRoom(){
@@ -1872,9 +1874,9 @@ function wgMode(v){return typeof v==='string'&&/^[a-z_-]{1,24}$/i.test(v)?v:'sun
 function updatePeerList(){
   var el=document.getElementById('peerList');
   var city=S.city||'';
-  var lv=getLocalVoice();
-  var localCond=lv?lv.mode:'—';
-  var html='<div class="peer-row"><div class="pd-circle" style="background:var(--green)"></div><span class="pd-name">You'+(isHost?' (host)':'')+'</span><span class="pd-condition">'+wgEsc(city)+' · '+wgEsc(localCond)+(S.weather.utcOffset!==null?' · '+wgEsc(formatTimeAtOffset(S.weather.utcOffset)):'')+'</span></div>';
+  var lv=getLocalVoice(),now=present();
+  var localCond=lv?now.mode:'—';
+  var html='<div class="peer-row"><div class="pd-circle" style="background:var(--green)"></div><span class="pd-name">You'+(isHost?' (host)':'')+'</span><span class="pd-condition">'+wgEsc(city)+' · '+wgEsc(localCond)+(now.weather.utcOffset!==null?' · '+wgEsc(formatTimeAtOffset(now.weather.utcOffset)):'')+'</span></div>';
   Object.keys(remoteVoices).forEach(function(id){
     if(!wgId(id))return;
     var rv=remoteVoices[id];
@@ -1925,7 +1927,7 @@ document.getElementById('helpOverlay').addEventListener('click',closeH);
 document.querySelectorAll('.tab').forEach(function(t){t.addEventListener('click',function(){document.querySelectorAll('.tab').forEach(function(t2){t2.classList.remove('active')});document.querySelectorAll('.panel').forEach(function(p){p.classList.remove('active')});t.classList.add('active');document.getElementById('panel-'+t.dataset.panel).classList.add('active')})});
 document.getElementById('transportBtn').addEventListener('click',function(){
   var bus=ensureBus();
-  if(!voices.length){var v0=new Voice(bus,0);v0.weather=S.weather;v0.mode=S.mode;v0.forceMode=S.forceMode;voices.push(v0);v0.um()}
+  makeLocalVoice(bus);
   if(S.playing){S.playing=false;voices.forEach(function(v){v.stop()});if(audioBus&&audioBus.vinylActive)audioBus.disengageVinyl();updateUI()}
   else{S.playing=true;voices.forEach(function(v){v.start()});updateUI()}
 });
@@ -1979,7 +1981,7 @@ window.addEventListener('load',function(){
   // Room buttons
   document.getElementById('createRoomBtn').addEventListener('click',function(){
     var bus=ensureBus();
-    if(!voices.length){voices.push(new Voice(bus,0));voices[0].weather=S.weather;voices[0].mode=S.mode;voices[0].um()}
+    makeLocalVoice(bus);
     document.getElementById('roomStatus').textContent='Creating room...';
     createRoom();
   });
@@ -1987,7 +1989,7 @@ window.addEventListener('load',function(){
     var code=document.getElementById('roomCodeInput').value.trim();
     if(code.length<2){document.getElementById('roomStatus').textContent='Enter a room code first';return}
     var bus=ensureBus();
-    if(!voices.length){voices.push(new Voice(bus,0));voices[0].weather=S.weather;voices[0].mode=S.mode;voices[0].um()}
+    makeLocalVoice(bus);
     document.getElementById('roomStatus').textContent='Joining '+code.toUpperCase()+'...';
     joinRoom(code);
   });
