@@ -1817,9 +1817,9 @@ function spawnRemoteVoice(peerId,name,color,weather,mode){
   if(bus.c.state==='suspended'){bus.c.resume().then(function(){console.log('[WG] AudioContext resumed')}).catch(function(e){console.log('[WG] Resume failed:',e)})}
   remoteVoices[peerId]={voice:v,name:name,color:color,city:name,vol:55};
   makeLocalVoice(bus);
-  // The first guest starts the music, but never after a Stop or the sleep timer: from then on only Play does
-  if(S.playing||!S.stopped){S.playing=true;
-    [v,getLocalVoice()].forEach(function(o){if(!o.playing)o.start()});
+  // The first guest starts the music, layers too, but never after a Stop or the sleep timer: from then on only Play does
+  if(S.playing||!S.stopped){var rest=S.playing?[]:voices;S.playing=true;
+    [v].concat(rest).forEach(function(o){o.start()});
     updateUI();
     console.log('[WG] Remote voice auto-started, total voices:',voices.length+1);}
   voices.push(v);
