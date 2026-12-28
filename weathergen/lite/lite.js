@@ -1056,7 +1056,7 @@ function fetchWeather(lat,lon,name){lat=+lat.toFixed(2);lon=+lon.toFixed(2);
 function placeWeather(q){return findPlace(q).then(function(p){return fetchWeather(p.lat,p.lon,p.name)})}
 
 function applyWeather(result){
-  Object.assign(S.weather,result.weather);
+  Object.assign(S.weather,result.weather);S.city=result.city;
   S.mode=C2M[S.weather.conditionCode]||'cloudy';
   var lv=getLocalVoice();if(lv){lv.weather=S.weather;lv.mode=S.mode;lv.um();}
   updateWD();updateTransportClock();broadcastWeather();
@@ -1075,12 +1075,13 @@ function resetForceMode(){
   var lv=getLocalVoice();if(lv){lv.forceMode='auto'}
 }
 var askCount=0;// only the newest request may change the weather
+var asked='';// a search sent off and not answered yet
 function follow(btnId,wait,get){var mine=++askCount,btn=document.getElementById(btnId),det=document.getElementById('transportDetail');
   stopAutoRefresh();resetForceMode();S.shaped=false;
   ['pollBtn','locBtn'].forEach(function(id){document.getElementById(id).classList.remove('polling','loc-active')});
   btn.classList.add('polling');det.textContent=wait;
   return get().then(function(result){if(mine!==askCount)return;
-    var city=applyWeather(result);document.getElementById('zipInput').value=city;
+    var city=applyWeather(result);document.getElementById('zipInput').value=city;asked='';
     det.textContent=transportText(S.weather.conditionText,city);btn.classList.remove('polling');if(btnId==='locBtn')btn.classList.add('loc-active');
   }).catch(function(e){if(mine!==askCount)return;btn.classList.remove('polling');det.textContent='Weather unavailable: '+(e.message||'offline')})}
 function fetchW(q){
@@ -1095,7 +1096,8 @@ function followMe(){
     return loadList('cities.txt').then(function(l){return nearestCity(l,lat,lon)},function(){return'My location'}).then(function(n){return fetchWeather(lat,lon,n)})})})}
 var driftTimer=null;
 function startDrift(){S.drifting=true;document.getElementById('driftBtn').classList.add('on');driftNext()}
-function stopDrift(){S.drifting=false;clearTimeout(driftTimer);document.getElementById('driftBtn').classList.remove('on');var zi=document.getElementById('zipInput').value.trim();if(zi&&S.playing)fetchW(zi)}
+// A drift stops at a place just searched for, or else where it is. Text only typed in the box doesn't count
+function stopDrift(){S.drifting=false;clearTimeout(driftTimer);document.getElementById('driftBtn').classList.remove('on');var zi=asked||S.city;if(zi&&S.playing)fetchW(zi)}
 function driftNext(){if(!S.drifting)return;fetchW(ZIPS[Math.floor(Math.random()*ZIPS.length)]);driftTimer=setTimeout(driftNext,45000+Math.random()*45000)}
 // Look again every 5 minutes: a new hour of the same forecast, or a new forecast once the old one expires
 var autoRefreshTimer=null;
@@ -1631,11 +1633,12 @@ function genRoomCode(){
   return code;
 }
 
+// The place by its found name. Never the search box: what someone types there is nobody else's business
 function getMyWeatherMsg(){
   var lv=getLocalVoice();
   var w=lv?lv.weather:S.weather;
   var m=lv?lv.mode:S.mode;
-  var city=document.getElementById('zipInput').value||'Unknown';
+  var city=S.city||'Unknown';
   return{type:'weather',weather:w,mode:m,city:city};
 }
 
@@ -1868,7 +1871,7 @@ function wgWeather(v,old){return v&&typeof v==='object'&&!Array.isArray(v)?v:old
 function wgMode(v){return typeof v==='string'&&/^[a-z_-]{1,24}$/i.test(v)?v:'sunny'}
 function updatePeerList(){
   var el=document.getElementById('peerList');
-  var city=document.getElementById('zipInput').value||'';
+  var city=S.city||'';
   var lv=getLocalVoice();
   var localCond=lv?lv.mode:'—';
   var html='<div class="peer-row"><div class="pd-circle" style="background:var(--green)"></div><span class="pd-name">You'+(isHost?' (host)':'')+'</span><span class="pd-condition">'+wgEsc(city)+' · '+wgEsc(localCond)+(S.weather.utcOffset!==null?' · '+wgEsc(formatTimeAtOffset(S.weather.utcOffset)):'')+'</span></div>';
@@ -1926,7 +1929,7 @@ document.getElementById('transportBtn').addEventListener('click',function(){
   if(S.playing){S.playing=false;voices.forEach(function(v){v.stop()});if(audioBus&&audioBus.vinylActive)audioBus.disengageVinyl();updateUI()}
   else{S.playing=true;voices.forEach(function(v){v.start()});updateUI()}
 });
-document.getElementById('pollBtn').addEventListener('click',function(){var z=document.getElementById('zipInput').value.trim();if(z.length>=3)fetchW(z)});
+document.getElementById('pollBtn').addEventListener('click',function(){var z=document.getElementById('zipInput').value.trim();if(z.length>=3){asked=z;fetchW(z)}});
 document.getElementById('zipInput').addEventListener('keydown',function(e){if(e.key==='Enter')document.getElementById('pollBtn').click()});
 document.getElementById('zipInput').addEventListener('focus',function(){this.select()});
 document.getElementById('locBtn').addEventListener('click',function(){if(S.drifting){S.drifting=false;stopDrift()}followMe()});
