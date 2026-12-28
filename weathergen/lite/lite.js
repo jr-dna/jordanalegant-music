@@ -278,7 +278,7 @@ const ZIPS=['89032','44101','02115','11101','45701','39320','02908','48103','967
 const MN={sunny:'Sunny',night:'Night',partlycloudy:'Partly Cloudy',cloudy:'Cloudy',rain:'Rain',lightstorm:'Storm',heavystorm:'Heavy Storm',snow:'Snow',fog:'Fog'};
 const MK={sunny:'C major',night:'C minor',partlycloudy:'C major',cloudy:'C minor',rain:'C minor',lightstorm:'C minor',heavystorm:'C minor',snow:'D Lydian',fog:'D Dorian'};
 const MB={sunny:'badge-sunny',night:'badge-night',partlycloudy:'badge-partlycloudy',cloudy:'badge-cloudy',rain:'badge-rain',lightstorm:'badge-storm',heavystorm:'badge-storm',snow:'badge-snow',fog:'badge-fog'};
-let actx=null,S={playing:false,drifting:false,shaped:false,weather:{temperature:72,humidity:50,windspeed:8,pressure:30,direction:180,conditionCode:32,conditionText:'sunny',utcOffset:null},mode:'sunny',forceMode:'auto',vol:{bell:.65,pad:.55,bass:.45,tex:.4,perc:.3,fx:.35,master:.7},chordIdx:0,melPhrase:[],melPP:[],melPI:0,timeOfDay:'day',bpm:40};
+let actx=null,S={playing:false,stopped:false,drifting:false,shaped:false,weather:{temperature:72,humidity:50,windspeed:8,pressure:30,direction:180,conditionCode:32,conditionText:'sunny',utcOffset:null},mode:'sunny',forceMode:'auto',vol:{bell:.65,pad:.55,bass:.45,tex:.4,perc:.3,fx:.35,master:.7},chordIdx:0,melPhrase:[],melPP:[],melPI:0,timeOfDay:'day',bpm:40};
 function tod(){const h=new Date().getHours();return h>=5&&h<8?'dawn':h>=8&&h<17?'day':h>=17&&h<21?'evening':'night'}
 function tdm(){if(typeof NG!=='undefined'&&NG&&NG.on)return 1;return{night:.5,dawn:.65,evening:.75,day:1}[S.timeOfDay]||1}
 function tbm(){if(typeof NG!=='undefined'&&NG&&NG.on)return 1;return{night:.6,dawn:.8,evening:.85,day:1}[S.timeOfDay]||1}
@@ -408,7 +408,6 @@ class AudioBus{
     // AirPlay
     try{var msd=c.createMediaStreamDestination();this.guard.connect(msd);var ael=document.getElementById('airplayAudio');ael.srcObject=msd.stream;ael.play().catch(function(){})}catch(e){}
   }
-  wake(){if(!sleepSilenced)return;sleepSilenced=false;var g=this.mg.gain,n=this.c.currentTime;g.cancelScheduledValues(n);g.setValueAtTime(0,n);g.linearRampToValueAtTime(S.vol.master,n+0.3)}
   noise(on){var t=this.c.currentTime;[this.bed,this.hiss].forEach(function(g){g.gain.setTargetAtTime(on?1:0,t,on?0.1:0.5)})}
   setTape(mode){var T=TAPE[mode]||TAPE.off;var t=this.c.currentTime+0.3;
     this.tapeWowG.gain.linearRampToValueAtTime(T.wow*0.0001,t);
@@ -593,7 +592,7 @@ class AudioBus{
       src.start(t);src.stop(t+0.05);
       self.vinylCrackleTimer=setTimeout(pop,500+Math.random()*1500);
     }
-    this.vinylCrackleG.gain.setValueAtTime(1,this.c.currentTime);
+    this.vinylCrackleG.gain.cancelScheduledValues(this.c.currentTime);this.vinylCrackleG.gain.setValueAtTime(1,this.c.currentTime);
     pop();
   }
   stopCrackle(){
@@ -655,18 +654,18 @@ class Voice{
     }
     if(modeChanged&&this.ng){if(this.local)ngRetimbreAll(this);this.ng.reset(m);this.ng.applyChord(true)}
   }
-  start(){if(this.c.state==='suspended')this.c.resume();unlockAudio(this.c);this.playing=true;
-    this.bus.wake();
+  start(){if(this.c.state==='suspended')this.c.resume();unlockAudio(this.c);this.playing=true;this.hushed=false;
+    if(sleepSilenced){sleepSilenced=false;if(!sleepEnd)document.getElementById('sleepStatus').textContent='';var sm=this.bus.mg.gain,sn=this.c.currentTime;sm.cancelScheduledValues(sn);sm.setValueAtTime(0,sn);sm.linearRampToValueAtTime(S.vol.master,sn+0.3)}
     var n=this.c.currentTime;[this.bg,this.pg,this.bsg,this.tg,this.rg,this.fg].forEach(function(g){var x=g.gain.value;g.gain.cancelScheduledValues(n);g.gain.setValueAtTime(x,n)});// a Stop may still be fading
     this.levels(0.1);
     this.um();
     if(this.ng){this.ng.stop();this.ng=null}
     if(NG.on){this.ng=new NGVoice(this);this.ng.start()}else{this.xb();this.xp();this.xbs();this.xt();this.xc()}
-    this.xr();this.xf();this.xg();this.xsn();if(this.local){this.bus.noise(true);updateUI()}}
+    this.xr();this.xf();this.xg();this.xsn();if(this.local){this.bus.noise(true);if(isTimeTraveling)this.bus.engageVinyl();updateUI()}}
   restartEngine(){var self=this;['_bt','_pt','_bst','_tt','_ct'].forEach(function(k){clearTimeout(self[k])});if(this.ng){this.ng.stop();this.ng=null}
     if(NG.on){fadeHandles([].concat(this._padHs||[],this._padPrev||[],this._bassHs||[],this._bassPrev||[]),2.5);this._padHs=this._padPrev=this._bassHs=this._bassPrev=null}
     if(NG.on){this.ng=new NGVoice(this);this.ng.start()}else{this.xb();this.xp();this.xbs();this.xt();this.xc()}}
-  stop(){this.playing=false;['_bt','_pt','_bst','_tt','_rt','_ft','_ct','_gt','_snt'].forEach(function(k){clearTimeout(this[k])}.bind(this));if(this.ng){this.ng.stop();this.ng=null}
+  stop(){this.playing=false;this.hushed=true;['_bt','_pt','_bst','_tt','_rt','_ft','_ct','_gt','_snt'].forEach(function(k){clearTimeout(this[k])}.bind(this));if(this.ng){this.ng.stop();this.ng=null}
     var t=this.c.currentTime+0.5;
     [this.bg,this.pg,this.bsg,this.tg,this.rg,this.fg].forEach(function(g){g.gain.linearRampToValueAtTime(0,t)});
     if(this.local){this.bus.noise(false);updateUI()}}
@@ -714,7 +713,8 @@ class Voice{
       if(Math.random()<chance){var intensity=0.5+Math.random()*0.4;playGlitch(this.c,intensity,this.fg);if(this.local){flashDot('actFX');vizLightning()}}}
     this._gt=setTimeout(function(){self.xg()},(8000+Math.random()*20000)/S.density)}
   xsn(){if(!this.playing)return;var m=this.gm();var self=this;if(m==='snow'&&Math.random()<0.4){var count=1+Math.floor(Math.random()*3);for(var i=0;i<count;i++){(function(delay){setTimeout(function(){if(self.playing&&self.gm()==='snow'){playCrunch(self.c,0.5+Math.random()*0.3,self.fg,self.bus.delaySend);if(self.local)flashDot('actFX')}},delay)})(i*(40+Math.random()*120))}}this._snt=setTimeout(function(){self.xsn()},(4000+Math.random()*10000)/S.density)}
-  levels(sec){var t=this.c.currentTime+sec,k=this.lv,V=S.vol;
+  levels(sec){if(this.hushed)return;// after a Stop the last notes still ring: it counts at the next start
+    var t=this.c.currentTime+sec,k=this.lv,V=S.vol;
     [[this.bg,V.bell],[this.pg,V.pad],[this.bsg,V.bass],[this.tg,V.tex],[this.rg,V.perc],[this.fg,V.fx]].forEach(function(x){x[0].gain.linearRampToValueAtTime(x[1]*k,t)})}
   setWeather(w,mode){this.weather=w;this.mode=mode;this.um()}
 }
@@ -1059,10 +1059,12 @@ function fetchWeather(lat,lon,name){lat=+lat.toFixed(2);lon=+lon.toFixed(2);
 function placeWeather(q){return findPlace(q).then(function(p){return fetchWeather(p.lat,p.lon,p.name)})}
 
 function applyWeather(result){
-  Object.assign(S.weather,result.weather);S.city=result.city;
-  S.mode=C2M[S.weather.conditionCode]||'cloudy';if(live)keepLive();if(!weatherHistory.length)recordWeatherSnapshot();
-  var lv=getLocalVoice();if(lv){lv.weather=S.weather;lv.mode=S.mode;lv.um();}
-  updateWD();updateTransportClock();broadcastWeather();
+  var mode=C2M[result.weather.conditionCode]||'cloudy';S.city=result.city;
+  if(live){live={weather:Object.assign({},result.weather),mode:mode,force:S.forceMode,found:true};if(!S.shaped)showPast()}// it waits until the clock is let go
+  else{Object.assign(S.weather,result.weather);S.mode=mode;if(!weatherHistory.length)recordWeatherSnapshot();
+    var lv=getLocalVoice();if(lv){lv.weather=S.weather;lv.mode=S.mode;lv.um();}
+    updateWD();updateTransportClock();}
+  broadcastWeather();
   startAutoRefresh(result.lat,result.lon,result.city);
   return result.city;
 }
@@ -1084,8 +1086,9 @@ function follow(btnId,wait,get){var mine=++askCount,btn=document.getElementById(
   ['pollBtn','locBtn'].forEach(function(id){document.getElementById(id).classList.remove('polling','loc-active')});
   btn.classList.add('polling');det.textContent=wait;
   return get().then(function(result){if(mine!==askCount)return;
-    var city=applyWeather(result);document.getElementById('zipInput').value=city;asked='';
-    det.textContent=transportText(S.weather.conditionText,city);btn.classList.remove('polling');if(btnId==='locBtn')btn.classList.add('loc-active');
+    var waiting=det.textContent===wait,city=applyWeather(result);document.getElementById('zipInput').value=city;asked='';
+    if(!live)det.textContent=transportText(S.weather.conditionText,city);else if(waiting)det.textContent='Slide to now for '+city;
+    btn.classList.remove('polling');if(btnId==='locBtn')btn.classList.add('loc-active');
   }).catch(function(e){if(mine!==askCount)return;btn.classList.remove('polling');det.textContent='Weather unavailable: '+(e.message||'offline');
     var lv=getLocalVoice();if(lv)lv.um();broadcastWeather()})}// a chosen condition is taken back, here and in the room
 function fetchW(q){
@@ -1099,11 +1102,12 @@ function followMe(){
   }).then(function(pos){var lat=+pos.coords.latitude.toFixed(2),lon=+pos.coords.longitude.toFixed(2);
     return loadList('cities.txt').then(function(l){return nearestCity(l,lat,lon)},function(){return'My location'}).then(function(n){return fetchWeather(lat,lon,n)})})})}
 var driftTimer=null;
-function startDrift(){S.drifting=true;document.getElementById('driftBtn').classList.add('on');driftNext()}
+function startDrift(later){S.drifting=true;document.getElementById('driftBtn').classList.add('on');if(later)driftSoon();else driftNext()}
 function pauseDrift(){S.drifting=false;clearTimeout(driftTimer);document.getElementById('driftBtn').classList.remove('on')}
 // A drift stops at a place just searched for, or else where it is. Text only typed in the box doesn't count
 function stopDrift(){pauseDrift();var zi=asked||S.city;if(zi&&S.playing)fetchW(zi)}
-function driftNext(){if(!S.drifting)return;fetchW(ZIPS[Math.floor(Math.random()*ZIPS.length)]);driftTimer=setTimeout(driftNext,45000+Math.random()*45000)}
+function driftNext(){if(!S.drifting)return;fetchW(ZIPS[Math.floor(Math.random()*ZIPS.length)]);driftSoon()}
+function driftSoon(){driftTimer=setTimeout(driftNext,45000+Math.random()*45000)}
 // Look again every 5 minutes: a new hour of the same forecast, or a new forecast once the old one expires.
 // Always for the place that plays: a search only ends the look once its own answer is here
 var autoRefreshTimer=null;
@@ -1299,7 +1303,7 @@ function drawRipples(){
 
 
 // ========== SLEEP TIMER ==========
-var sleepSilenced=false;// the timer faded the master to 0: wake() brings it back (v7.2)
+var sleepSilenced=false;// the timer faded the master to 0: the next start brings it back (v7.2)
 var sleepTimeout=null;var sleepFadeTimeout=null;var sleepEnd=0;var sleepStatusInterval=null;
 
 function startSleepTimer(minutes){
@@ -1319,7 +1323,7 @@ function startSleepTimer(minutes){
     audioBus.mg.gain.linearRampToValueAtTime(0,audioBus.c.currentTime+120);
   },fadeStartMs);
   sleepTimeout=setTimeout(function(){
-    sleepSilenced=true;S.playing=false;voices.forEach(function(v){v.stop()});if(audioBus&&audioBus.vinylActive)audioBus.disengageVinyl();updateUI();
+    sleepSilenced=true;S.playing=false;S.stopped=true;voices.forEach(function(v){v.stop()});if(audioBus&&audioBus.vinylActive)audioBus.disengageVinyl();updateUI();
     clearInterval(sleepStatusInterval);
     document.getElementById('sleepStatus').textContent='Stopped — tap play to resume';
     document.querySelectorAll('[data-sleep]').forEach(function(b){b.classList.remove('active')});
@@ -1377,6 +1381,9 @@ function flipNixie(id,val){
 var weatherHistory=[];var HISTORY_INTERVAL=30000;var MAX_HISTORY=600;
 var historyTimer=null;var isTimeTraveling=false;var wasDriftingBeforeTravel=false;
 var live=null;// while the clock is pulled back: the weather now, to come back to and for the room
+var past=null;// and the memory it stands on: the page shows, plays and names that one
+function shownLine(){var city=past?past.city:document.getElementById('zipInput').value.trim(),age=document.getElementById('tlAge').textContent;
+  if(past||city)document.getElementById('transportDetail').textContent=transportText(S.weather.conditionText,city,past&&age!=='now'?age:null)}
 function keepLive(){live={weather:Object.assign({},S.weather),mode:S.mode,force:S.forceMode}}
 // The weather now, also while the past plays. A condition chosen meanwhile counts for now too
 function present(){if(!live)return S;var f=S.forceMode;return{weather:live.weather,mode:f==='auto'||f===live.force?live.mode:f}}
@@ -1409,15 +1416,18 @@ function timeTravelTo(pct){
   if(weatherHistory.length<2)return;
   var idx=Math.round(pct*(weatherHistory.length-1));
   idx=Math.max(0,Math.min(weatherHistory.length-1,idx));
-  var snap=weatherHistory[idx];
+  past=weatherHistory[idx];
   
   if(!isTimeTraveling){
     isTimeTraveling=true;keepLive();
-    if(audioBus)audioBus.engageVinyl();
+    if(audioBus&&S.playing)audioBus.engageVinyl();
     wasDriftingBeforeTravel=S.drifting;
     if(S.drifting)pauseDrift();// stopDrift would fetch the present
   }
-  
+  showPast();
+}
+
+function showPast(){var snap=past;
   S.weather.temperature=snap.w.temperature;
   S.weather.humidity=snap.w.humidity;
   S.weather.windspeed=snap.w.windspeed;
@@ -1435,15 +1445,16 @@ function timeTravelTo(pct){
   var ago=Math.round((Date.now()-snap.t)/60000);
   var label=ago<=0?'now':ago+'m ago';
   document.getElementById('tlAge').textContent=label;
-  document.getElementById('transportDetail').textContent=transportText(snap.w.conditionText,snap.city,ago>0?label:null);
+  shownLine();
 }
 
 function goLive(){
   if(audioBus&&audioBus.vinylActive)audioBus.disengageVinyl();
   if(audioBus){audioBus.stopCrackle();audioBus.stopDropouts();}
-  isTimeTraveling=false;
+  isTimeTraveling=false;past=null;
   
-  if(wasDriftingBeforeTravel){if(!S.drifting)startDrift();wasDriftingBeforeTravel=false;}
+  // A drift goes on: at once, or a while later if a place was found or asked for meanwhile
+  if(wasDriftingBeforeTravel){startDrift(live.found||document.querySelector('.polling'));wasDriftingBeforeTravel=false;}
   
   if(live){
     var now=present();live=null;Object.assign(S.weather,now.weather);S.mode=now.mode;
@@ -1806,9 +1817,9 @@ function spawnRemoteVoice(peerId,name,color,weather,mode){
   if(bus.c.state==='suspended'){bus.c.resume().then(function(){console.log('[WG] AudioContext resumed')}).catch(function(e){console.log('[WG] Resume failed:',e)})}
   remoteVoices[peerId]={voice:v,name:name,color:color,city:name,vol:55};
   makeLocalVoice(bus);
-  // The music starts for everyone in the room, never for layers. Once the sleep timer has ended it, it waits for a tap here
-  if(!sleepSilenced){S.playing=true;
-    [v,getLocalVoice()].concat(Object.keys(remoteVoices).map(function(id){return remoteVoices[id].voice})).forEach(function(o){if(!o.playing)o.start()});
+  // The first guest starts the music, but never after a Stop or the sleep timer: from then on only Play does
+  if(S.playing||!S.stopped){S.playing=true;
+    [v,getLocalVoice()].forEach(function(o){if(!o.playing)o.start()});
     updateUI();
     console.log('[WG] Remote voice auto-started, total voices:',voices.length+1);}
   voices.push(v);
@@ -1901,17 +1912,20 @@ document.querySelectorAll('.tab').forEach(function(t){t.addEventListener('click'
 document.getElementById('transportBtn').addEventListener('click',function(){
   var bus=ensureBus();
   makeLocalVoice(bus);
-  if(S.playing){S.playing=false;voices.forEach(function(v){v.stop()});if(audioBus&&audioBus.vinylActive)audioBus.disengageVinyl();updateUI()}
+  if(S.playing){S.playing=false;S.stopped=true;voices.forEach(function(v){v.stop()});if(audioBus&&audioBus.vinylActive)audioBus.disengageVinyl();updateUI()}
   else{S.playing=true;voices.forEach(function(v){v.start()});updateUI()}
 });
 document.getElementById('pollBtn').addEventListener('click',function(){var z=document.getElementById('zipInput').value.trim();if(z.length>=3){asked=z;fetchW(z)}});
 document.getElementById('zipInput').addEventListener('keydown',function(e){if(e.key==='Enter')document.getElementById('pollBtn').click()});
 document.getElementById('zipInput').addEventListener('focus',function(){this.select()});
-document.getElementById('locBtn').addEventListener('click',function(){if(S.drifting){S.drifting=false;stopDrift()}followMe()});
+document.getElementById('locBtn').addEventListener('click',function(){if(live){wasDriftingBeforeTravel=false;pauseDrift()}else if(S.drifting){S.drifting=false;stopDrift()}followMe()});
 document.getElementById('randomBtn').addEventListener('click',function(){fetchW(ZIPS[Math.floor(Math.random()*ZIPS.length)])});
-document.getElementById('driftBtn').addEventListener('click',function(){if(S.drifting)stopDrift();else startDrift()});
-document.querySelectorAll('.slider-track').forEach(function(tr){function h(e){e.preventDefault();S.shaped=true;var r=tr.getBoundingClientRect();var cx=e.touches?e.touches[0].clientX:e.clientX;var pct=Math.max(0,Math.min(1,(cx-r.left)/r.width));var mn=parseFloat(tr.dataset.min),mx=parseFloat(tr.dataset.max);S.weather[tr.dataset.param]=Math.round((mn+pct*(mx-mn))*100)/100;if(S.forceMode==='auto'){var w=S.weather;if(w.windspeed>35)S.mode='lightstorm';else if(w.humidity>80)S.mode='rain';else if(w.humidity>60||w.temperature<45)S.mode='cloudy';else if(w.temperature>85)S.mode='sunny';else S.mode='partlycloudy'}var lv4=getLocalVoice();if(lv4){lv4.weather=S.weather;lv4.mode=S.mode;lv4.forceMode=S.forceMode;lv4.um();}updateWD();var zi=document.getElementById('zipInput').value.trim();if(zi)document.getElementById('transportDetail').textContent=transportText(S.weather.conditionText,zi);broadcastWeatherThrottled()}tr.addEventListener('touchstart',h,{passive:false});tr.addEventListener('touchmove',h,{passive:false});tr.addEventListener('mousedown',function(e){h(e);var mv=function(ev){h(ev)};var up=function(){document.removeEventListener('mousemove',mv);document.removeEventListener('mouseup',up)};document.addEventListener('mousemove',mv);document.addEventListener('mouseup',up)})});
-document.querySelectorAll('.mode-btn').forEach(function(b){b.addEventListener('click',function(){document.querySelectorAll('.mode-btn').forEach(function(x){x.classList.remove('active');x.classList.remove('auto-resolved')});b.classList.add('active');S.forceMode=b.dataset.mode;if(S.forceMode!=='auto'){S.mode=S.forceMode;S.shaped=true}else{S.shaped=false}var lv3=getLocalVoice();if(lv3){lv3.forceMode=S.forceMode;if(S.forceMode!=='auto')lv3.mode=S.forceMode;lv3.um();}updateWD();var zi2=document.getElementById('zipInput').value.trim();if(zi2)document.getElementById('transportDetail').textContent=transportText(S.weather.conditionText,zi2);broadcastWeather()})});
+document.getElementById('driftBtn').addEventListener('click',function(){
+  if(live){wasDriftingBeforeTravel=this.classList.toggle('on');// in the past it only waits for the clock to be let go
+    if(wasDriftingBeforeTravel){live.found=false;document.getElementById('transportDetail').textContent='Slide to now to drift'}else shownLine()}
+  else if(S.drifting)stopDrift();else startDrift()});
+document.querySelectorAll('.slider-track').forEach(function(tr){function h(e){e.preventDefault();S.shaped=true;var r=tr.getBoundingClientRect();var cx=e.touches?e.touches[0].clientX:e.clientX;var pct=Math.max(0,Math.min(1,(cx-r.left)/r.width));var mn=parseFloat(tr.dataset.min),mx=parseFloat(tr.dataset.max);S.weather[tr.dataset.param]=Math.round((mn+pct*(mx-mn))*100)/100;if(S.forceMode==='auto'){var w=S.weather;if(w.windspeed>35)S.mode='lightstorm';else if(w.humidity>80)S.mode='rain';else if(w.humidity>60||w.temperature<45)S.mode='cloudy';else if(w.temperature>85)S.mode='sunny';else S.mode='partlycloudy'}var lv4=getLocalVoice();if(lv4){lv4.weather=S.weather;lv4.mode=S.mode;lv4.forceMode=S.forceMode;lv4.um();}updateWD();shownLine();broadcastWeatherThrottled()}tr.addEventListener('touchstart',h,{passive:false});tr.addEventListener('touchmove',h,{passive:false});tr.addEventListener('mousedown',function(e){h(e);var mv=function(ev){h(ev)};var up=function(){document.removeEventListener('mousemove',mv);document.removeEventListener('mouseup',up)};document.addEventListener('mousemove',mv);document.addEventListener('mouseup',up)})});
+document.querySelectorAll('.mode-btn').forEach(function(b){b.addEventListener('click',function(){document.querySelectorAll('.mode-btn').forEach(function(x){x.classList.remove('active');x.classList.remove('auto-resolved')});b.classList.add('active');S.forceMode=b.dataset.mode;if(S.forceMode!=='auto'){S.mode=S.forceMode;S.shaped=true}else{S.shaped=false}var lv3=getLocalVoice();if(lv3){lv3.forceMode=S.forceMode;if(S.forceMode!=='auto')lv3.mode=S.forceMode;lv3.um();}updateWD();shownLine();broadcastWeather()})});
 var vm={volBell:'bell',volPad:'pad',volBass:'bass',volTexture:'tex',volPerc:'perc',volFX:'fx',volMaster:'master'};
 Object.keys(vm).forEach(function(id){document.getElementById(id).addEventListener('input',function(e){S.vol[vm[id]]=e.target.value/100;voices.forEach(function(v){v.levels(0.2)});if(audioBus)audioBus.mg.gain.linearRampToValueAtTime(S.vol.master,audioBus.c.currentTime+0.2)})});
 document.getElementById('densitySlider').addEventListener('input',function(e){S.density=0.5*Math.pow(4,e.target.value/100);document.getElementById('densityVal').textContent=S.density.toFixed(1)+'x'});
@@ -1954,7 +1968,7 @@ window.addEventListener('load',function(){
   // Room buttons
   document.getElementById('createRoomBtn').addEventListener('click',function(){
     var bus=ensureBus();
-    makeLocalVoice(bus);bus.wake();
+    makeLocalVoice(bus);
     document.getElementById('roomStatus').textContent='Creating room...';
     createRoom();
   });
@@ -1962,7 +1976,7 @@ window.addEventListener('load',function(){
     var code=document.getElementById('roomCodeInput').value.trim();
     if(code.length<2){document.getElementById('roomStatus').textContent='Enter a room code first';return}
     var bus=ensureBus();
-    makeLocalVoice(bus);bus.wake();
+    makeLocalVoice(bus);
     document.getElementById('roomStatus').textContent='Joining '+code.toUpperCase()+'...';
     joinRoom(code);
   });
