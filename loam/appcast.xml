@@ -3,6 +3,25 @@
     <channel>
         <title>LOAM</title>
         <item>
+            <title>0.22.1</title>
+            <pubDate>Wed, 30 Dec 2026 11:38:20 -0500</pubDate>
+            <sparkle:version>33</sparkle:version>
+            <sparkle:shortVersionString>0.22.1</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
+            <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
+            <description><![CDATA[<h2>LOAM 0.22.1</h2>
+<ul>
+  <li><b>Scenery.</b> A new Scenery menu puts mountains, a forest or a city in the distance behind the farm, in place of the hills. New Variation gives you a different stretch of the same country; Surprise Me picks for you. City windows light up at night.</li>
+  <li>The zoom lens now shows each ant's name.</li>
+  <li>Fixed: grass left hanging in the air after a fire or digging, and ants on their way home walking into antlion funnels.</li>
+</ul>
+]]></description>
+            <enclosure url="https://jordanalegant.music/loam/LOAM-0.22.1.zip" length="1830418" type="application/octet-stream" sparkle:edSignature="LCs1nDb0TlvpF99Aj2a1IIRMH8f9iIt01I1niGfG1g5ZoUzxoe/JxVLgATXnuY20SvGThvbnEwjLr7n8LVFiBA=="/>
+            <sparkle:deltas>
+                <enclosure url="https://jordanalegant.music/loam/LOAM33-32.delta" sparkle:deltaFrom="32" length="124166" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="977808" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,uk" sparkle:edSignature="mpVboM7TUvuOGChjZ3s5iBt739Im8Jk8vggAWDYsTNruk51+gXD/NbzettHjJdgCrvCNwoJ1aa28cskHnSXyBA=="/>
+            </sparkle:deltas>
+        </item>
+        <item>
             <title>0.22.0</title>
             <pubDate>Wed, 30 Dec 2026 10:47:34 -0500</pubDate>
             <sparkle:version>32</sparkle:version>
