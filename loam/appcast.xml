@@ -3,6 +3,27 @@
     <channel>
         <title>LOAM</title>
         <item>
+            <title>0.23.0</title>
+            <pubDate>Wed, 30 Dec 2026 16:58:17 -0500</pubDate>
+            <sparkle:version>35</sparkle:version>
+            <sparkle:shortVersionString>0.23.0</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
+            <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
+            <description><![CDATA[<h2>LOAM 0.23.0</h2>
+<ul>
+  <li><b>Comets.</b> On the rare nights a real comet is bright enough to see, it is in the farm's sky where it is in yours, with a tail that points away from the Sun. Most nights, and most years, there is none. When one is up it leads the Up tonight list in the Sky menu.</li>
+  <li>To know which comets can be seen, LOAM asks the COBS Comet Observation Database (cobs.si) once a day. Nothing about you or your Mac is sent. A Comets tick box in Settings turns this off.</li>
+</ul>
+<p>Comet data: COBS Comet Observation Database, CC BY-NC-SA 4.0.</p>
+]]></description>
+            <enclosure url="https://jordanalegant.music/loam/LOAM-0.23.0.zip" length="1847189" type="application/octet-stream" sparkle:edSignature="9Fwit/t18SQfRr0tzHJ48M9E8IUrIOn6sCqC6/hodDgFmAstOckKa3Ng92WugaqbtJiVmaQ7cxRtp/iQ/vf4Ag=="/>
+            <sparkle:deltas>
+                <enclosure url="https://jordanalegant.music/loam/LOAM35-34.delta" sparkle:deltaFrom="34" length="129262" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="977808" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,uk" sparkle:edSignature="gcokTyuTegWRaRFqBHrcRtnhhOTz5tto28O+mhc+VeMsD7RHXbUEDuB/nCbQbyjko6qC9R/L7sANaQll9SAUCg=="/>
+                <enclosure url="https://jordanalegant.music/loam/LOAM35-33.delta" sparkle:deltaFrom="33" length="129726" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="977808" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,uk" sparkle:edSignature="wfRUh+4ZCyp2M9KLYGs5yIZnoixQN8n+3dQL9ZT4wVlJ9HxSYOri3acDVoa4vc0eBLDnaJZSoAtlOaBa0V8/AQ=="/>
+                <enclosure url="https://jordanalegant.music/loam/LOAM35-32.delta" sparkle:deltaFrom="32" length="152718" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="977808" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,uk" sparkle:edSignature="T3iJlKhZ5SSPF6iXANgd3WIq5joc8C+Haq53tbnOR44USaseX9G2IcALCJ0NoEA+aZ1NwlgLTGcurM4Ppg9fCA=="/>
+            </sparkle:deltas>
+        </item>
+        <item>
             <title>0.22.2</title>
             <pubDate>Wed, 30 Dec 2026 16:09:53 -0500</pubDate>
             <sparkle:version>34</sparkle:version>
@@ -38,26 +59,6 @@
             <sparkle:deltas>
                 <enclosure url="https://jordanalegant.music/loam/LOAM33-32.delta" sparkle:deltaFrom="32" length="124166" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="977808" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,uk" sparkle:edSignature="mpVboM7TUvuOGChjZ3s5iBt739Im8Jk8vggAWDYsTNruk51+gXD/NbzettHjJdgCrvCNwoJ1aa28cskHnSXyBA=="/>
             </sparkle:deltas>
-        </item>
-        <item>
-            <title>0.22.0</title>
-            <pubDate>Wed, 30 Dec 2026 10:47:34 -0500</pubDate>
-            <sparkle:version>32</sparkle:version>
-            <sparkle:shortVersionString>0.22.0</sparkle:shortVersionString>
-            <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
-            <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
-            <description><![CDATA[<h2>LOAM 0.22</h2>
-<ul>
-  <li><b>Winter.</b> When the cold comes the colony goes down, clusters round the queen and lives on what it stored. Autumn is now for filling the larder, and a colony that goes in short will lose workers before spring.</li>
-  <li><b>Food matters.</b> Workers eat from the store. A hungry colony forages harder and stops raising brood.</li>
-  <li><b>A new look.</b> Redrawn ants, textured soil, darker tunnels with lit chambers, a proper mat of grass, and frost in the ground on hard nights.</li>
-  <li><b>Sound</b>, off by default (Settings ▸ Sound): wind, rain, thunder that arrives after its flash, and crickets that keep time with the temperature.</li>
-  <li><b>Meteor showers fall from their real radiant</b>, and wait for it to rise.</li>
-  <li><b>The door.</b> On the night of 28 December one ant keeps the nest mouth until morning. Her night is filmed to Movies ▸ LOAM.</li>
-  <li>Fixed: leaf litter piling into towers, crumbs going missing, and a night replayed after sleep being drawn in daylight.</li>
-</ul>
-]]></description>
-            <enclosure url="https://jordanalegant.music/loam/LOAM-0.22.0.zip" length="1818794" type="application/octet-stream" sparkle:edSignature="w4VxFzrDY3az891jLUs3aINCrypjQVU3oSTUFCpsSwgQTeL16nJi4ORHULO1gVQY8Lg2CaeuBMVyle6uHy11Ag=="/>
         </item>
     </channel>
 </rss>
