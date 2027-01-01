@@ -3,6 +3,27 @@
     <channel>
         <title>LOAM</title>
         <item>
+            <title>0.26.1</title>
+            <pubDate>Fri, 01 Jan 2027 10:39:21 -0500</pubDate>
+            <sparkle:version>39</sparkle:version>
+            <sparkle:shortVersionString>0.26.1</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
+            <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
+            <description><![CDATA[<h2>LOAM 0.26.1</h2>
+<ul>
+  <li><b>A winter night away no longer costs the colony a generation.</b> When LOAM starts after hours away it replays the time it missed. It used to do that before the weather had arrived, and assumed a mild 18 °C. In winter that woke the colonies from their cluster and aged the ants to death in a few seconds. The replay now waits for the weather, and if none comes it goes by the last temperature the farm itself recorded.</li>
+</ul>
+]]></description>
+            <enclosure url="https://jordanalegant.music/loam/LOAM-0.26.1.zip" length="2020715" type="application/octet-stream" sparkle:edSignature="fBgcs3ias17/+zg/drYzJ2vtHaFXIQNoT6Insg/Gs27nT0ikLsgorNsFvlTc2FLFQoZuZFqthkqFT2RwvdOQAw=="/>
+            <sparkle:deltas>
+                <enclosure url="https://jordanalegant.music/loam/LOAM39-38.delta" sparkle:deltaFrom="38" length="58418" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="977808" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,uk" sparkle:edSignature="tn4SsSxI6jzGGeBxBSD56vJ33oME4pgOEWq3olqTxRDLSu5gfeT+XTub+psGJSjhOF2c1Pu14FB2AmRg1Df4Aw=="/>
+                <enclosure url="https://jordanalegant.music/loam/LOAM39-37.delta" sparkle:deltaFrom="37" length="226038" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="977808" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,uk" sparkle:edSignature="e9nDoRHu1p2IpvD5oT6hvRFORYsb652Jel6tA39lEiVLzTJhmWu+N4TBMVDvlEoe/5HTTHqDttFRNqjYW0EGDw=="/>
+                <enclosure url="https://jordanalegant.music/loam/LOAM39-36.delta" sparkle:deltaFrom="36" length="272998" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="977808" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,uk" sparkle:edSignature="n/ACoatMy8ONbb1uWYA5RMrDztlsSfHm6f7iftHsza9emCVu+dDluH2PCKM71dXgAKybw70IxOs1CCXk4/43AQ=="/>
+                <enclosure url="https://jordanalegant.music/loam/LOAM39-35.delta" sparkle:deltaFrom="35" length="361574" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="977808" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,uk" sparkle:edSignature="Bmb05ob4zTonbeAFR+mM8znSo8rz/O1ooa3RISdFuj7etasU5Ss9t+T46SB5EzUD2exp4BJmtyXBA7cCDVhFCA=="/>
+                <enclosure url="https://jordanalegant.music/loam/LOAM39-34.delta" sparkle:deltaFrom="34" length="376102" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="977808" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,uk" sparkle:edSignature="RYbtPWOfo2O/ZGKIhOB9IBSvo2NT5B6Qp1MARIUCHpn6lqydDfKQcaTdt9nKD4ZwdoEXOOPw2ShgpnuYjpOgAQ=="/>
+            </sparkle:deltas>
+        </item>
+        <item>
             <title>0.26.0</title>
             <pubDate>Thu, 31 Dec 2026 15:06:12 -0500</pubDate>
             <sparkle:version>38</sparkle:version>
@@ -47,31 +68,6 @@
                 <enclosure url="https://jordanalegant.music/loam/LOAM37-34.delta" sparkle:deltaFrom="34" length="301906" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="977808" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,uk" sparkle:edSignature="i5Mda1O9KKFNI1ot3ERJUY5+pq+DUO/tAX3wLACJ1DlIDdhS6Znnokzu+CkBpEIxrDyzj0n5t/6IBStQ0yDZBw=="/>
                 <enclosure url="https://jordanalegant.music/loam/LOAM37-33.delta" sparkle:deltaFrom="33" length="302990" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="977808" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,uk" sparkle:edSignature="q8/XuZGeeCRp3mi7u7W8XeE6Yhxb1aG0Xw+3dlNZfh7RumqgNhloVCUM+oGKkz7PN1EW72Dsu1KRHEUjQO8mBw=="/>
                 <enclosure url="https://jordanalegant.music/loam/LOAM37-32.delta" sparkle:deltaFrom="32" length="313458" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="977808" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,uk" sparkle:edSignature="ZdY7a/9ZvDBWgi8o8voITdKOrhF2hHxmhluA6B8dOMUQwvfA8Kjs5odeXqwRnj5X44uQ9Lb0pvVVYG2J4TsQCA=="/>
-            </sparkle:deltas>
-        </item>
-        <item>
-            <title>0.24.0</title>
-            <pubDate>Thu, 31 Dec 2026 11:03:39 -0500</pubDate>
-            <sparkle:version>36</sparkle:version>
-            <sparkle:shortVersionString>0.24.0</sparkle:shortVersionString>
-            <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
-            <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
-            <description><![CDATA[<h2>LOAM 0.24.0</h2>
-<p>The farm now remembers. Two new items in the menu:</p>
-<ul>
-  <li><b>Almanac.</b> One dated line for each thing that happens on the farm: floods, fires and meteor strikes and what they cost, the colonies going down for the winter and coming back up, mating flights, a new colony founded, the first snow, an eclipse, an aurora, a comet, who kept the door. It begins the day you install this; nothing earlier was written down.</li>
-  <li><b>Book of Ant Names.</b> Every ant has a page: her name and which of that name she is, when she hatched, how long she spent as callow, nurse, builder and forager, how far she walked, what she carried, and how her life ended. The living, the lately departed, and a few remembered for good.</li>
-  <li>An ant is now the same ant after LOAM restarts. Before, each launch quietly made new ones.</li>
-  <li>The zoom lens shows which of her name an ant is.</li>
-</ul>
-<p>Both records are kept on your Mac beside the farm. Nothing is sent anywhere.</p>
-]]></description>
-            <enclosure url="https://jordanalegant.music/loam/LOAM-0.24.0.zip" length="1956168" type="application/octet-stream" sparkle:edSignature="bOhD8apDg2/PJg913QFqQt/OonjN5HgcCQy2CmV1SvVUD5FwjiLAwM9i1qne4iknLelWswrXnfPl7XTMJ8DUCA=="/>
-            <sparkle:deltas>
-                <enclosure url="https://jordanalegant.music/loam/LOAM36-35.delta" sparkle:deltaFrom="35" length="222386" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="977808" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,uk" sparkle:edSignature="rCQxsITt75t+qWLMsDHArqUgRj+0Q/HZaZqBEfkG2MZWJCi/LfZsvq99TT+D3dgeDl/LGSHxLfijCP+COojdCw=="/>
-                <enclosure url="https://jordanalegant.music/loam/LOAM36-34.delta" sparkle:deltaFrom="34" length="261374" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="977808" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,uk" sparkle:edSignature="rNSm6X3EcdcJcKKB6vzpkqyiLtRzwBWOoB0i5UF0M8OPOgzhfnWJ8/pRNAz99GgrBxC7vdotqs55/h4K8V5dAQ=="/>
-                <enclosure url="https://jordanalegant.music/loam/LOAM36-33.delta" sparkle:deltaFrom="33" length="263042" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="977808" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,uk" sparkle:edSignature="Zc2KTVGNlRwuovHwckambXbXnZ6Zpno1qBeing0UNJgMaURNODv4qxW/s4Vjs+8Itkm8tVozZKiyvRr+XGjdDQ=="/>
-                <enclosure url="https://jordanalegant.music/loam/LOAM36-32.delta" sparkle:deltaFrom="32" length="278934" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="977808" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,uk" sparkle:edSignature="eV1+/zHEc8ceSyEYe1ZG7MreZIXjoXDXP2DiqSatn73j46XHh6HQAQD+dFXGkUmkDEu9E+oteEEU9qApWtKbBA=="/>
             </sparkle:deltas>
         </item>
     </channel>
