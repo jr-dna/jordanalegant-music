@@ -910,11 +910,11 @@ NGVoice.prototype.trackRun=function(e){if(!e||e.tag)return;var sc=this.sc();
   if(!this.motif){this.motifDeg.push(Math.max(0,sc.indexOf(snapToScale(e.midi-this.v.tr,sc))));if(this.motifDeg.length>=NG.C.len){this.motif=this.motifDeg.slice();this.lastMotif=this.c.currentTime;if(this.v.local){var el=document.getElementById('ngMotif');if(el)el.textContent=this.motif.map(function(d){return sc[d]}).join(' ')}}}
   var bl=NG.pulse?NG.pulse.beatLen():2.3;this.recentRun.push(e);var now=this.c.currentTime;this.recentRun=this.recentRun.filter(function(x){return now-x.t<bl*2.2});
   if(this.recentRun.length>=3&&!this.answering){this.scheduleResponse(this.recentRun.slice(-3));this.recentRun=[]}};
-NGVoice.prototype.scheduleResponse=function(run){var self=this,v=this.v,c=this.c;var pool=['texture','texture','self'];if(v.local)pool.push('bass');if(v.local&&Object.keys(peerConns).length)pool.push('peer','peer');
+NGVoice.prototype.scheduleResponse=function(run){var self=this,v=this.v,c=this.c;var pool=['texture','texture','self'];if(v.local)pool.push('bass');if(v.local&&Object.keys(remoteVoices).length)pool.push('peer','peer');
   var who=pool[Math.floor(Math.random()*pool.length)];var bl=NG.pulse?NG.pulse.beatLen():2.3;var sc=this.sc();var iv=[run[1].midi-run[0].midi,run[2].midi-run[1].midi];var space=Math.max(0.35,run[1].t-run[0].t);
   this.answering=true;var done=function(extra){setTimeout(function(){self.answering=false},((NG.D.delay*bl)+3*space+1+(extra||0))*1000)};
   var sched=function(when,fn){setTimeout(function(){if(self.running)fn()},Math.max(0,when-c.currentTime)*1000)};var col=scoreColorFor(v);
-  if(who==='peer'){sendRoom({type:'call',run:run.map(function(r){return r.midi}),space:space});done();return}
+  if(who==='peer'){roomSend({type:'call',notes:run.map(function(r){return r.midi}),space:space});done();return}
   if(who==='texture'){var at=c.currentTime+NG.D.delay*bl;var ct=v.curChord?v.curChord.notes[Math.floor(Math.random()*v.curChord.notes.length)]+v.tr:run[0].midi;var st=ct+NG.D.oct;
     var notes=[st,snapToScale(st+iv[0]-v.tr,sc)+v.tr,snapToScale(st+iv[0]+iv[1]-v.tr,sc)+v.tr];
     notes.forEach(function(m,i){if(NG.shadow)NG.shadow.cast(m,at+i*space-0.08,2.5,shadowFX())});
@@ -946,12 +946,11 @@ NGVoice.prototype.applyChord=function(first){var v=this.v;if(!v.curChord){var pr
   if(v.local){flashDot('actPad');S.chordName=ch.n;document.getElementById('chordDisplay').textContent=ch.n;document.getElementById('vizChord').textContent=ch.n}};
 
 // ---- room call & response transport ----
-function sendRoom(msg){if(isHost)broadcastToAll(Object.assign({},msg,{type:'peer_'+msg.type,peerId:'host'}));else if(peerConns['host']){try{peerConns['host'].conn.send(msg)}catch(e){}}}
 function ngCleanNotes(a){if(!Array.isArray(a)||a.length<3)return null;var out=[];for(var i=0;i<3;i++){var x=Number(a[i]);if(!isFinite(x))return null;out.push(Math.max(24,Math.min(108,Math.round(x))))}return out}
 function ngCleanSpace(s){s=Number(s);return isFinite(s)?Math.max(0.2,Math.min(3,s)):0.6}
 var ngLastResp={};
-function ngHandleCall(fromId,data){if(!NG.on||!data)return;var run=ngCleanNotes(data.run);if(!run)return;var lv=getLocalVoice();if(!lv||!lv.ng||!S.playing)return;if(Math.random()>0.6)return;
-  var r=lv.ng.answerCall(run,ngCleanSpace(data.space));if(r)sendRoom({type:'response',notes:r.notes,space:r.space,delay:r.delay,toCall:run})}
+function ngHandleCall(fromId,data){if(!NG.on||!data)return;var run=ngCleanNotes(data.notes);if(!run)return;var lv=getLocalVoice();if(!lv||!lv.ng||!S.playing)return;if(Math.random()>0.6)return;
+  var r=lv.ng.answerCall(run,ngCleanSpace(data.space));if(r)roomSend({type:'response',notes:r.notes,space:r.space})}
 function ngHandleResponse(fromId,data){if(!NG.on||!data)return;var notes=ngCleanNotes(data.notes);if(!notes)return;var now=Date.now();if(ngLastResp[fromId]&&now-ngLastResp[fromId]<1500)return;ngLastResp[fromId]=now;
   var rv=remoteVoices[fromId];if(!rv||!rv.voice.ng||!rv.voice.playing)return;var ng=rv.voice.ng,c=ng.c;var at=c.currentTime+0.15,sp=ngCleanSpace(data.space);
   notes.forEach(function(m,i){setTimeout(function(){ng.fireBell(c.currentTime,m,NG.D.gain*0.5*tbm(),1.6+Math.random(),'resp',null)},Math.max(0,at+i*sp-c.currentTime)*1000)})}
@@ -1228,8 +1227,7 @@ function handleCanvasTouch(e){
         if(m==='cloudy')startCloudRoll();
       }
     }
-    if(Object.keys(peerConns).length)broadcastToAll({type:'ripple',x:tx/rect.width,y:ty/rect.height});
-    if(peerConns['host'])try{peerConns['host'].conn.send({type:'ripple',x:tx/rect.width,y:ty/rect.height})}catch(e){}
+    roomSend({type:'tap',x:tx/rect.width,y:ty/rect.height});
   }
   }catch(ex){console.warn('canvasTouch error:',ex)}
 }
@@ -1613,204 +1611,116 @@ function updateLocalLayerList(){
   });
 }
 
-// ========== PEERJS LOADER ==========
-var peerJSLoaded=false;var peerJSLoading=false;
-function loadPeerJS(cb){
-  if(peerJSLoaded){if(cb)cb();return}
-  if(peerJSLoading){setTimeout(function(){loadPeerJS(cb)},200);return}
-  peerJSLoading=true;
-  var s=document.createElement('script');
-  s.src='peerjs.min.js';
-  s.onload=function(){peerJSLoaded=true;peerJSLoading=false;if(cb)cb()};
-  s.onerror=function(){
-    peerJSLoading=false;document.getElementById('roomStatus').textContent='Rooms did not load. Check your connection.';
-  };
-  document.head.appendChild(s);
-}
+// ========== ROOMS ==========
+// Everyone in a room holds one WebSocket to our own small server, which passes on weather, taps and
+// short runs of notes. Nobody in a room sees anyone else's address.
+var ROOM_SERVER='https://weathergen-rooms.jordanalegant.workers.dev';
+var room=null;// {code, ws, key, id, tries, lostAt, timer, beat, pong}
+var remoteVoices={};
+// What the server means when it closes a connection for good
+var ROOM_END={4000:'The room closed the connection',4003:'That room is full',4005:'This room is open somewhere else',4008:'Too many tries. Wait a minute.'};
 
-// ========== ROOM NETWORKING (PeerJS) ==========
-var peerObj=null;var isHost=false;var myRoomCode=null;var remoteVoices={};var peerConns={};
-var COLORS=['#e8654a','#5b8def','#4ad89c','#e8b84a','#9b6bef','#4ad8d8','#ef6b9b','#8def5b'];
-var colorIdx=0;
-
-// How two visitors find a path to each other. The turn: lines are the relay, for when there is no direct path
-var ROOM_ICE=[
-    {urls:'stun:stun.l.google.com:19302'},
-    {urls:'stun:stun.relay.metered.ca:80'},
-    {urls:'turn:standard.relay.metered.ca:80',username:'e7e1b87cda5ab4f5e3c4bd17',credential:'lUL4SaAHssKCDfj/'},
-    {urls:'turn:standard.relay.metered.ca:80?transport=tcp',username:'e7e1b87cda5ab4f5e3c4bd17',credential:'lUL4SaAHssKCDfj/'},
-    {urls:'turn:standard.relay.metered.ca:443',username:'e7e1b87cda5ab4f5e3c4bd17',credential:'lUL4SaAHssKCDfj/'},
-    {urls:'turns:standard.relay.metered.ca:443?transport=tcp',username:'e7e1b87cda5ab4f5e3c4bd17',credential:'lUL4SaAHssKCDfj/'}
-];
-
-// Ends one try at a room and says why. Does nothing if the visitor has moved on to another room
-function roomFailed(me,msg){if(peerObj!==me)return;disconnectRoom();document.getElementById('roomStatus').textContent=msg}
-
-function genRoomCode(){
-  var chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';var code='WG';
-  for(var i=0;i<4;i++)code+=chars[Math.floor(Math.random()*chars.length)];
-  return code;
-}
+function roomStatus(t){document.getElementById('roomStatus').textContent=t}
+function roomLine(){var n=Object.keys(remoteVoices).length;return n?'Connected · '+n+(n===1?' other person':' other people'):'You’re the only one here. Share the code!'}
 
 // The place by its found name. Never the search box: what someone types there is nobody else's business
 function getMyWeatherMsg(){
   var now=present(),f=S.forceMode;// a chosen condition stays until it is taken back
-  return{type:'weather',weather:now.weather,mode:f==='auto'?now.mode:f,city:S.city||'Unknown'};
+  return{type:'state',weather:now.weather,mode:f==='auto'?now.mode:f,city:S.city||'Unknown'};
+}
+function roomSend(msg){if(room&&room.id&&room.ws&&room.ws.readyState===1)room.ws.send(JSON.stringify(msg))}
+
+var roomAsk=0;// only the newest Create or Join counts
+function createRoom(){
+  leaveRoom('Creating a room...');
+  var mine=++roomAsk,ctrl=new AbortController(),t=setTimeout(function(){ctrl.abort()},10000);
+  fetch(ROOM_SERVER+'/v1/rooms',{method:'POST',signal:ctrl.signal}).then(function(r){
+    if(r.status===429)throw new Error('Too many rooms. Wait a minute.');
+    if(!r.ok)throw new Error('');return r.json();
+  }).then(function(d){if(mine===roomAsk)joinRoom(d.code)})
+  .catch(function(e){if(mine===roomAsk)roomStatus(/^Too/.test(e.message)?e.message:'Could not reach the room server. Try again in a moment.')})
+  .then(function(){clearTimeout(t)});
 }
 
-function createRoom(){
-  if(peerObj)disconnectRoom();// one room at a time
-  document.getElementById('roomStatus').textContent='Loading PeerJS...';
-  loadPeerJS(function(){
-    myRoomCode=genRoomCode();isHost=true;colorIdx=1;
-    document.getElementById('roomStatus').textContent='Connecting to signaling server...';
-    var me=peerObj=new Peer(myRoomCode,{debug:1,serialization:'json',config:{iceServers:ROOM_ICE}});
-    me.on('open',function(id){
-      if(peerObj!==me)return;
+function joinRoom(code){
+  code=code.toUpperCase().replace(/[^A-Z0-9]/g,'');
+  leaveRoom('Joining '+code+'...');roomAsk++;
+  var k=crypto.getRandomValues(new Uint8Array(16)),key='';k.forEach(function(b){key+=('0'+b.toString(16)).slice(-2)});
+  room={code:code,key:key,id:null,tries:0,lostAt:0};
+  roomConnect(room);
+}
+
+function roomConnect(r){
+  clearTimeout(r.timer);r.timer=null;
+  var ws=r.ws=new WebSocket(ROOM_SERVER.replace(/^http/,'ws')+'/v1/rooms/'+encodeURIComponent(r.code)+'/ws');
+  // A connection that never opens or never answers counts as lost
+  var slow=setTimeout(function(){lost(0)},10000);
+  function live(){return room===r&&r.ws===ws}
+  function lost(code){
+    clearTimeout(slow);clearInterval(r.beat);
+    if(!live())return;
+    r.ws=null;try{ws.close()}catch(e){}
+    if(code===4004){leaveRoom(r.id?'The room has closed':'Room not found: '+r.code);return}
+    if(ROOM_END[code]){leaveRoom(ROOM_END[code]);return}
+    if(!r.id){leaveRoom('Could not reach the room server. Try again in a moment.');return}
+    // Lost after joining: the others keep playing here while it tries again, for five minutes
+    r.lostAt=r.lostAt||Date.now();
+    if(Date.now()-r.lostAt>300000){leaveRoom('Lost the room. Join again with '+r.code+'.');return}
+    roomStatus('Reconnecting...');
+    r.timer=setTimeout(function(){if(room===r)roomConnect(r)},Math.min(15000,1000*Math.pow(2,r.tries++))*(0.75+Math.random()/2));
+  }
+  ws.onopen=function(){if(live())ws.send(JSON.stringify(Object.assign(getMyWeatherMsg(),{type:'hello',v:1,key:r.key})))};
+  ws.onclose=function(e){lost(e.code)};
+  ws.onmessage=function(e){
+    if(!live())return;
+    r.pong=Date.now();
+    if(e.data==='pong')return;
+    var d;try{d=JSON.parse(e.data)}catch(x){return}
+    if(!d||typeof d!=='object')return;
+    if(d.type==='welcome'){
+      clearTimeout(slow);r.id=d.id;r.tries=0;r.lostAt=0;
+      r.beat=setInterval(function(){if(!live()){clearInterval(r.beat);return}if(Date.now()-r.pong>100000){lost(0);return}try{ws.send('ping')}catch(x){}},25000);
+      var here=Array.isArray(d.people)?d.people:[],ids=here.map(function(p){return p.id});
+      Object.keys(remoteVoices).forEach(function(id){if(ids.indexOf(id)<0)removeRemoteVoice(id)});
+      here.forEach(roomPerson);
       document.getElementById('roomDisconnected').style.display='none';
       document.getElementById('roomConnected').style.display='block';
-      document.getElementById('roomCodeDisplay').textContent=myRoomCode;
-      document.getElementById('roomStatus').textContent='Hosting — share the code!';
-      updatePeerList();
-    });
-    me.on('connection',function(conn){handleHostConnection(conn)});
-    me.on('error',function(err){
-      if(peerObj!==me)return;// an error from a room already left
-      if(err.type==='unavailable-id')roomFailed(me,'That code is taken. Try again.');
-      else{document.getElementById('roomStatus').textContent='Error: '+err.type;console.log('Peer error:',err)}
-    });
-    me.on('disconnected',function(){
-      if(peerObj!==me)return;
-      document.getElementById('roomStatus').textContent='Reconnecting...';
-      setTimeout(function(){if(peerObj===me&&!me.destroyed){try{me.reconnect()}catch(e){}}},2000);
-    });
-  });
-}
-
-function handleHostConnection(conn){
-  var peerId=conn.peer;
-  var color=COLORS[colorIdx%COLORS.length];colorIdx++;
-  conn.on('open',function(){
-    var peerList=[];
-    Object.keys(remoteVoices).forEach(function(id){
-      var rv=remoteVoices[id];
-      peerList.push({peerId:id,name:rv.name,color:rv.color,weather:rv.voice?rv.voice.weather:{},mode:rv.voice?rv.voice.mode:'sunny',city:rv.city});
-    });
-    conn.send({type:'welcome',color:color,peers:peerList,hostWeather:getMyWeatherMsg()});
-    peerConns[peerId]={conn:conn,color:color};
-    broadcastToAll({type:'peer_joined',peerId:peerId,name:'Peer',color:color,weather:{}},peerId);
-    document.getElementById('roomStatus').textContent='Hosting — '+Object.keys(peerConns).length+' peer(s)';
-  });
-  conn.on('data',function(data){
-    console.log('[WG] Host received:',data.type,'from',peerId,data.city||'');
-    if(data.type==='weather'){
-      if(!remoteVoices[peerId]){
-        spawnRemoteVoice(peerId,data.city||'Peer',color,data.weather,data.mode);
-      }else{
-        var rv=remoteVoices[peerId];
-        rv.voice.weather=wgWeather(data.weather,rv.voice.weather);rv.voice.mode=wgMode(data.mode);rv.voice.um();
-        rv.city=wgName(data.city,rv.city);rv.name=wgName(data.city,rv.name);
-      }
-      broadcastToAll({type:'peer_weather',peerId:peerId,weather:data.weather,mode:data.mode,city:data.city},peerId);
-      updatePeerList();
+      document.getElementById('roomCodeDisplay').textContent=r.code;
     }
-    if(data.type==='ripple'){
-      handleRemoteRipple(peerId,data.x,data.y);
-      broadcastToAll({type:'peer_ripple',peerId:peerId,x:data.x,y:data.y},peerId);
+    else if(d.type==='joined'||d.type==='state')roomPerson(d);
+    else if(d.type==='left')removeRemoteVoice(d.id);
+    else{
+      if(d.type==='tap')handleRemoteRipple(d.id,d.x,d.y);
+      else if(d.type==='call')ngHandleCall(d.id,d);
+      else if(d.type==='response')ngHandleResponse(d.id,d);
+      return;
     }
-    if(data.type==='call'){var cr=ngCleanNotes(data.run);if(cr){ngHandleCall(peerId,data);broadcastToAll({type:'peer_call',peerId:peerId,run:cr,space:ngCleanSpace(data.space)},peerId);}}
-    if(data.type==='response'){var cn=ngCleanNotes(data.notes);if(cn){ngHandleResponse(peerId,data);broadcastToAll({type:'peer_response',peerId:peerId,notes:cn,space:ngCleanSpace(data.space)},peerId);}}
-  });
-  conn.on('close',function(){
-    var leftName=remoteVoices[peerId]?remoteVoices[peerId].city:'Peer';
-    removeRemoteVoice(peerId);delete peerConns[peerId];
-    broadcastToAll({type:'peer_left',peerId:peerId});
-    updatePeerList();
-    document.getElementById('roomStatus').textContent='Hosting — '+Object.keys(peerConns).length+' peer(s)';
-    showToast(leftName+' left');
-  });
+    roomStatus(roomLine());updatePeerList();
+  };
 }
 
-function broadcastToAll(msg,excludeId){
-  Object.keys(peerConns).forEach(function(id){
-    if(id!==excludeId){try{peerConns[id].conn.send(msg)}catch(e){}}
-  });
+// Someone new, or news of someone already here
+function roomPerson(p){
+  if(!p||!wgId(p.id))return;
+  var rv=Object.prototype.hasOwnProperty.call(remoteVoices,p.id)&&remoteVoices[p.id];
+  if(!rv){spawnRemoteVoice(p.id,p.city,p.color,p.weather,p.mode);return}
+  rv.voice.weather=Object.assign({},rv.voice.weather,wgWeather(p.weather,{}));rv.voice.mode=wgMode(p.mode);rv.voice.um();
+  rv.city=rv.name=wgName(p.city,rv.city);
 }
 
-function joinRoom(roomCode){
-  if(peerObj)disconnectRoom();// one room at a time
-  document.getElementById('roomStatus').textContent='Loading PeerJS...';
-  loadPeerJS(function(){
-    roomCode=roomCode.toUpperCase().trim();
-    isHost=false;myRoomCode=roomCode;
-    document.getElementById('roomStatus').textContent='Connecting to signaling...';
-    var me=peerObj=new Peer(undefined,{debug:1,serialization:'json',config:{iceServers:ROOM_ICE}});
-    // Without a path between the two networks nothing ever answers, so stop waiting after a while
-    var noPath='Could not connect to room '+roomCode+'. Some networks block rooms: try both on the same Wi-Fi.';
-    var opened=false;setTimeout(function(){if(!opened)roomFailed(me,noPath)},20000);
-    me.on('open',function(myId){
-      if(peerObj!==me||opened)return;
-      document.getElementById('roomStatus').textContent='Finding room '+roomCode+'...';
-      var conn=me.connect(roomCode,{reliable:true,serialization:'json'});
-      conn.on('open',function(){
-        if(peerObj!==me)return;
-        opened=true;
-        document.getElementById('roomStatus').textContent='Connected! Syncing weather...';
-        peerConns['host']={conn:conn};
-        conn.send(getMyWeatherMsg());
-      });
-      conn.on('error',function(err){if(!opened)roomFailed(me,noPath);else if(peerObj===me)document.getElementById('roomStatus').textContent='Connection error: '+err});
-      conn.on('data',function(data){
-        if(data.type==='welcome'){
-          console.log('[WG] Guest received welcome. Host weather:',data.hostWeather?data.hostWeather.city:'none','Peers:',data.peers?data.peers.length:0);
-          document.getElementById('roomDisconnected').style.display='none';
-          document.getElementById('roomConnected').style.display='block';
-          document.getElementById('roomCodeDisplay').textContent=roomCode;
-          document.getElementById('roomStatus').textContent='Connected';
-          if(data.hostWeather&&data.hostWeather.weather){
-            spawnRemoteVoice('host',data.hostWeather.city||'Host','#4ad89c',data.hostWeather.weather,data.hostWeather.mode);
-          }
-          if(data.peers){data.peers.forEach(function(p){
-            spawnRemoteVoice(p.peerId,p.name||p.city||'Peer',p.color,p.weather,p.mode);
-          })}
-          updatePeerList();
-        }
-        else if(data.type==='peer_joined'){showToast('Peer joined')}
-        else if(data.type==='peer_weather'){
-          if(!remoteVoices[data.peerId]){
-            spawnRemoteVoice(data.peerId,data.city||'Peer',COLORS[Object.keys(remoteVoices).length%COLORS.length],data.weather,data.mode);
-          }else{
-            var rv=remoteVoices[data.peerId];
-            rv.voice.weather=wgWeather(data.weather,rv.voice.weather);rv.voice.mode=wgMode(data.mode);rv.voice.um();
-            rv.city=wgName(data.city,rv.city);rv.name=wgName(data.city,rv.name);
-          }
-          updatePeerList();
-        }
-        else if(data.type==='peer_left'){var ln2=remoteVoices[data.peerId]?remoteVoices[data.peerId].city:'Peer';removeRemoteVoice(data.peerId);updatePeerList();showToast(ln2+' left')}
-        if(data.type==='peer_ripple'){handleRemoteRipple(data.peerId,data.x,data.y);}
-        if(data.type==='peer_call'){ngHandleCall(data.peerId,data);}
-        if(data.type==='peer_response'){ngHandleResponse(data.peerId,data);}
-        if(data.type==='ripple'){handleRemoteRipple('host',data.x,data.y);}
-        else if(data.type==='host_weather'){
-          if(!remoteVoices['host']){
-            spawnRemoteVoice('host',data.city||'Host','#4ad89c',data.weather,data.mode);
-          }else{
-            var rhv=remoteVoices['host'];
-            rhv.voice.weather=wgWeather(data.weather,rhv.voice.weather);rhv.voice.mode=wgMode(data.mode);rhv.voice.um();
-            rhv.city=wgName(data.city,rhv.city);
-          }
-          updatePeerList();
-        }
-      });
-      conn.on('close',function(){roomFailed(me,opened?'Host disconnected':noPath)});
-    });
-    me.on('error',function(err){
-      if(peerObj!==me)return;// an error from a room already left
-      if(err.type==='peer-unavailable')roomFailed(me,'Room not found: '+roomCode);
-      else{document.getElementById('roomStatus').textContent='Error: '+err.type;console.log('Peer error:',err)}
-    });
-  });
+// Out of the room, with a line saying why. The visitor's own music goes on.
+function leaveRoom(why){
+  var r=room;room=null;roomAsk++;
+  if(r){clearTimeout(r.timer);clearInterval(r.beat);if(r.ws)try{r.ws.close(1000)}catch(e){}}
+  Object.keys(remoteVoices).forEach(function(id){removeRemoteVoice(id)});
+  document.getElementById('roomDisconnected').style.display='block';
+  document.getElementById('roomConnected').style.display='none';
+  roomStatus(why||'');
 }
+
+// Back from sleep or offline: don't sit out the wait
+function roomWake(){if(room&&room.timer&&document.visibilityState!=='hidden'){room.tries=0;roomConnect(room)}}
+window.addEventListener('online',roomWake);document.addEventListener('visibilitychange',roomWake);
 
 function spawnRemoteVoice(peerId,name,color,weather,mode){
   // A peer's id, name, colour and weather arrive over the room: take only the shapes expected.
@@ -1820,7 +1730,7 @@ function spawnRemoteVoice(peerId,name,color,weather,mode){
   if(typeof mode!=='string'||!/^[a-z_-]{1,24}$/i.test(mode))mode=null;
   var bus=ensureBus();
   var v=new Voice(bus,Object.keys(remoteVoices).length+2);
-  if(weather){v.weather=weather}
+  if(weather){v.weather=Object.assign({},v.weather,weather)}
   v.mode=mode||C2M[v.weather.conditionCode]||'cloudy';
   v.um();
   console.log('[WG] Spawning remote voice:',peerId,name,'mode:',v.mode,'playing:',S.playing,'weather:',JSON.stringify(v.weather));
@@ -1834,7 +1744,7 @@ function spawnRemoteVoice(peerId,name,color,weather,mode){
     updateUI();
     console.log('[WG] Remote voice auto-started, total voices:',voices.length+1);}
   voices.push(v);
-  document.getElementById('roomStatus').textContent=(isHost?'Hosting':'Connected')+' · '+Object.keys(remoteVoices).length+' voice(s) layered';
+  document.getElementById('roomStatus').textContent=roomLine();
 }
 
 function removeRemoteVoice(peerId){
@@ -1844,30 +1754,13 @@ function removeRemoteVoice(peerId){
   delete remoteVoices[peerId];
 }
 
-function disconnectRoom(){
-  Object.keys(remoteVoices).forEach(function(id){removeRemoteVoice(id)});
-  Object.keys(peerConns).forEach(function(id){try{peerConns[id].conn.close()}catch(e){}});
-  peerConns={};
-  if(peerObj){try{peerObj.destroy()}catch(e){}}
-  peerObj=null;isHost=false;myRoomCode=null;
-  document.getElementById('roomDisconnected').style.display='block';
-  document.getElementById('roomConnected').style.display='none';
-  document.getElementById('roomStatus').textContent='';
-}
-
 var _bcTimer=null;
 function broadcastWeatherThrottled(){if(isTimeTraveling)return;
   if(_bcTimer)return;
   _bcTimer=setTimeout(function(){_bcTimer=null;broadcastWeather()},300);
 }
-function broadcastWeather(){
-  var msg=getMyWeatherMsg();
-  if(isHost){broadcastToAll({type:'host_weather',weather:msg.weather,mode:msg.mode,city:msg.city})}
-  else if(peerConns['host']){try{peerConns['host'].conn.send(msg)}catch(e){}}
-}
+function broadcastWeather(){roomSend(getMyWeatherMsg())}
 
-
-function showToast(msg){}
 // Everything a room peer sends is text from a stranger. It goes into the page
 // only through these: wgEsc for anything written as HTML, wgColor and wgId for
 // values that land inside attributes.
@@ -1884,7 +1777,7 @@ function updatePeerList(){
   var city=S.city||'';
   var lv=getLocalVoice(),now=present();
   var localCond=lv?getMyWeatherMsg().mode:'—';
-  var html='<div class="peer-row"><div class="pd-circle" style="background:var(--green)"></div><span class="pd-name">You'+(isHost?' (host)':'')+'</span><span class="pd-condition">'+wgEsc(city)+' · '+wgEsc(localCond)+(now.weather.utcOffset!==null?' · '+wgEsc(formatTimeAtOffset(now.weather.utcOffset)):'')+'</span></div>';
+  var html='<div class="peer-row"><div class="pd-circle" style="background:var(--green)"></div><span class="pd-name">You</span><span class="pd-condition">'+wgEsc(city)+' · '+wgEsc(localCond)+(now.weather.utcOffset!==null?' · '+wgEsc(formatTimeAtOffset(now.weather.utcOffset)):'')+'</span></div>';
   Object.keys(remoteVoices).forEach(function(id){
     if(!wgId(id))return;
     var rv=remoteVoices[id];
@@ -1980,7 +1873,6 @@ window.addEventListener('load',function(){
   document.getElementById('createRoomBtn').addEventListener('click',function(){
     var bus=ensureBus();
     makeLocalVoice(bus);
-    document.getElementById('roomStatus').textContent='Creating room...';
     createRoom();
   });
   document.getElementById('joinRoomBtn').addEventListener('click',function(){
@@ -1988,10 +1880,9 @@ window.addEventListener('load',function(){
     if(code.length<2){document.getElementById('roomStatus').textContent='Enter a room code first';return}
     var bus=ensureBus();
     makeLocalVoice(bus);
-    document.getElementById('roomStatus').textContent='Joining '+code.toUpperCase()+'...';
     joinRoom(code);
   });
-  document.getElementById('leaveRoomBtn').addEventListener('click',function(){disconnectRoom()});
+  document.getElementById('leaveRoomBtn').addEventListener('click',function(){leaveRoom('')});
 
   // Local layers
   document.getElementById('addLocalLayerBtn').addEventListener('click',function(){addLocalLayer()});
@@ -2016,10 +1907,10 @@ window.addEventListener('load',function(){
   updateLocalLayerList();
   // Share button
   document.getElementById('shareRoomBtn').addEventListener('click',function(){
-    if(!myRoomCode)return;
-    var url=window.location.origin+window.location.pathname+'?room='+myRoomCode;
+    if(!room)return;
+    var url=window.location.origin+window.location.pathname+'?room='+room.code;
     if(navigator.share){
-      navigator.share({title:'WeatherGen Room',text:'Join my WeatherGen room: '+myRoomCode,url:url}).catch(function(){});
+      navigator.share({title:'WeatherGen Room',text:'Join my WeatherGen room: '+room.code,url:url}).catch(function(){});
     }else if(navigator.clipboard){
       navigator.clipboard.writeText(url).then(function(){document.getElementById('roomStatus').textContent='Link copied'});
     }else{
@@ -2030,7 +1921,7 @@ window.addEventListener('load',function(){
   // A link with ?room= fills in the code and waits: joining is always the visitor's own tap,
   // so nobody is connected to a stranger's room just by opening a link.
   var urlRoom=new URLSearchParams(window.location.search).get('room');
-  if(urlRoom&&/^WG[A-Z0-9]{4}$/i.test(urlRoom.trim())){
+  if(urlRoom&&/^WG[A-Z0-9]{5}$/i.test(urlRoom.trim())){
     document.getElementById('roomCodeInput').value=urlRoom.trim().toUpperCase();
     document.getElementById('roomStatus').textContent='Room '+urlRoom.trim().toUpperCase()+' is filled in. Tap Join to connect.';
   }

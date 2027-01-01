@@ -1,5 +1,5 @@
-const CACHE = 'weathergen-lite-5';
-const ASSETS = ['./', './manifest.json', './lite.js', './tz.js', './cities.txt', './zips.txt', './peerjs.min.js', './icon-192.png', './fonts/DMMono-Regular.ttf', './fonts/DMMono-Medium.ttf', './fonts/InstrumentSerif-Regular.ttf'];
+const CACHE = 'weathergen-lite-6';
+const ASSETS = ['./', './manifest.json', './lite.js', './tz.js', './cities.txt', './zips.txt', './icon-192.png', './fonts/DMMono-Regular.ttf', './fonts/DMMono-Medium.ttf', './fonts/InstrumentSerif-Regular.ttf'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS.map(u => new Request(u, { cache: 'reload' })))));
