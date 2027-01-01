@@ -1633,6 +1633,19 @@ var peerObj=null;var isHost=false;var myRoomCode=null;var remoteVoices={};var pe
 var COLORS=['#e8654a','#5b8def','#4ad89c','#e8b84a','#9b6bef','#4ad8d8','#ef6b9b','#8def5b'];
 var colorIdx=0;
 
+// How two visitors find a path to each other. The turn: lines are the relay, for when there is no direct path
+var ROOM_ICE=[
+    {urls:'stun:stun.l.google.com:19302'},
+    {urls:'stun:stun.relay.metered.ca:80'},
+    {urls:'turn:standard.relay.metered.ca:80',username:'e7e1b87cda5ab4f5e3c4bd17',credential:'lUL4SaAHssKCDfj/'},
+    {urls:'turn:standard.relay.metered.ca:80?transport=tcp',username:'e7e1b87cda5ab4f5e3c4bd17',credential:'lUL4SaAHssKCDfj/'},
+    {urls:'turn:standard.relay.metered.ca:443',username:'e7e1b87cda5ab4f5e3c4bd17',credential:'lUL4SaAHssKCDfj/'},
+    {urls:'turns:standard.relay.metered.ca:443?transport=tcp',username:'e7e1b87cda5ab4f5e3c4bd17',credential:'lUL4SaAHssKCDfj/'}
+];
+
+// Ends one try at a room and says why. Does nothing if the visitor has moved on to another room
+function roomFailed(me,msg){if(peerObj!==me)return;disconnectRoom();document.getElementById('roomStatus').textContent=msg}
+
 function genRoomCode(){
   var chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';var code='WG';
   for(var i=0;i<4;i++)code+=chars[Math.floor(Math.random()*chars.length)];
@@ -1646,33 +1659,30 @@ function getMyWeatherMsg(){
 }
 
 function createRoom(){
+  if(peerObj)disconnectRoom();// one room at a time
   document.getElementById('roomStatus').textContent='Loading PeerJS...';
   loadPeerJS(function(){
     myRoomCode=genRoomCode();isHost=true;colorIdx=1;
     document.getElementById('roomStatus').textContent='Connecting to signaling server...';
-    peerObj=new Peer(myRoomCode,{debug:1,serialization:'json',config:{iceServers:[
-      {urls:'stun:stun.l.google.com:19302'},
-      {urls:'stun:stun.relay.metered.ca:80'},
-      {urls:'turn:standard.relay.metered.ca:80',username:'e7e1b87cda5ab4f5e3c4bd17',credential:'lUL4SaAHssKCDfj/'},
-      {urls:'turn:standard.relay.metered.ca:80?transport=tcp',username:'e7e1b87cda5ab4f5e3c4bd17',credential:'lUL4SaAHssKCDfj/'},
-      {urls:'turn:standard.relay.metered.ca:443',username:'e7e1b87cda5ab4f5e3c4bd17',credential:'lUL4SaAHssKCDfj/'},
-      {urls:'turns:standard.relay.metered.ca:443?transport=tcp',username:'e7e1b87cda5ab4f5e3c4bd17',credential:'lUL4SaAHssKCDfj/'}
-    ]}});
-    peerObj.on('open',function(id){
+    var me=peerObj=new Peer(myRoomCode,{debug:1,serialization:'json',config:{iceServers:ROOM_ICE}});
+    me.on('open',function(id){
+      if(peerObj!==me)return;
       document.getElementById('roomDisconnected').style.display='none';
       document.getElementById('roomConnected').style.display='block';
       document.getElementById('roomCodeDisplay').textContent=myRoomCode;
       document.getElementById('roomStatus').textContent='Hosting — share the code!';
       updatePeerList();
     });
-    peerObj.on('connection',function(conn){handleHostConnection(conn)});
-    peerObj.on('error',function(err){
-      if(err.type==='unavailable-id'){alert('Room code taken, try again');disconnectRoom()}
+    me.on('connection',function(conn){handleHostConnection(conn)});
+    me.on('error',function(err){
+      if(peerObj!==me)return;// an error from a room already left
+      if(err.type==='unavailable-id')roomFailed(me,'That code is taken. Try again.');
       else{document.getElementById('roomStatus').textContent='Error: '+err.type;console.log('Peer error:',err)}
     });
-    peerObj.on('disconnected',function(){
+    me.on('disconnected',function(){
+      if(peerObj!==me)return;
       document.getElementById('roomStatus').textContent='Reconnecting...';
-      setTimeout(function(){if(peerObj&&!peerObj.destroyed){try{peerObj.reconnect()}catch(e){}}},2000);
+      setTimeout(function(){if(peerObj===me&&!me.destroyed){try{me.reconnect()}catch(e){}}},2000);
     });
   });
 }
@@ -1728,28 +1738,28 @@ function broadcastToAll(msg,excludeId){
 }
 
 function joinRoom(roomCode){
+  if(peerObj)disconnectRoom();// one room at a time
   document.getElementById('roomStatus').textContent='Loading PeerJS...';
   loadPeerJS(function(){
     roomCode=roomCode.toUpperCase().trim();
     isHost=false;myRoomCode=roomCode;
     document.getElementById('roomStatus').textContent='Connecting to signaling...';
-    peerObj=new Peer(undefined,{debug:1,serialization:'json',config:{iceServers:[
-      {urls:'stun:stun.l.google.com:19302'},
-      {urls:'stun:stun.relay.metered.ca:80'},
-      {urls:'turn:standard.relay.metered.ca:80',username:'e7e1b87cda5ab4f5e3c4bd17',credential:'lUL4SaAHssKCDfj/'},
-      {urls:'turn:standard.relay.metered.ca:80?transport=tcp',username:'e7e1b87cda5ab4f5e3c4bd17',credential:'lUL4SaAHssKCDfj/'},
-      {urls:'turn:standard.relay.metered.ca:443',username:'e7e1b87cda5ab4f5e3c4bd17',credential:'lUL4SaAHssKCDfj/'},
-      {urls:'turns:standard.relay.metered.ca:443?transport=tcp',username:'e7e1b87cda5ab4f5e3c4bd17',credential:'lUL4SaAHssKCDfj/'}
-    ]}});
-    peerObj.on('open',function(myId){
+    var me=peerObj=new Peer(undefined,{debug:1,serialization:'json',config:{iceServers:ROOM_ICE}});
+    // Without a path between the two networks nothing ever answers, so stop waiting after a while
+    var noPath='Could not connect to room '+roomCode+'. Some networks block rooms: try both on the same Wi-Fi.';
+    var opened=false;setTimeout(function(){if(!opened)roomFailed(me,noPath)},20000);
+    me.on('open',function(myId){
+      if(peerObj!==me||opened)return;
       document.getElementById('roomStatus').textContent='Finding room '+roomCode+'...';
-      var conn=peerObj.connect(roomCode,{reliable:true,serialization:'json'});
+      var conn=me.connect(roomCode,{reliable:true,serialization:'json'});
       conn.on('open',function(){
+        if(peerObj!==me)return;
+        opened=true;
         document.getElementById('roomStatus').textContent='Connected! Syncing weather...';
         peerConns['host']={conn:conn};
         conn.send(getMyWeatherMsg());
       });
-      conn.on('error',function(err){document.getElementById('roomStatus').textContent='Connection error: '+err});
+      conn.on('error',function(err){if(!opened)roomFailed(me,noPath);else if(peerObj===me)document.getElementById('roomStatus').textContent='Connection error: '+err});
       conn.on('data',function(data){
         if(data.type==='welcome'){
           console.log('[WG] Guest received welcome. Host weather:',data.hostWeather?data.hostWeather.city:'none','Peers:',data.peers?data.peers.length:0);
@@ -1792,10 +1802,11 @@ function joinRoom(roomCode){
           updatePeerList();
         }
       });
-      conn.on('close',function(){showToast('Host disconnected');disconnectRoom();document.getElementById('roomStatus').textContent='Host disconnected'});
+      conn.on('close',function(){roomFailed(me,opened?'Host disconnected':noPath)});
     });
-    peerObj.on('error',function(err){
-      if(err.type==='peer-unavailable'){alert('Room not found: '+roomCode);disconnectRoom()}
+    me.on('error',function(err){
+      if(peerObj!==me)return;// an error from a room already left
+      if(err.type==='peer-unavailable')roomFailed(me,'Room not found: '+roomCode);
       else{document.getElementById('roomStatus').textContent='Error: '+err.type;console.log('Peer error:',err)}
     });
   });
@@ -2010,7 +2021,7 @@ window.addEventListener('load',function(){
     if(navigator.share){
       navigator.share({title:'WeatherGen Room',text:'Join my WeatherGen room: '+myRoomCode,url:url}).catch(function(){});
     }else if(navigator.clipboard){
-      navigator.clipboard.writeText(url).then(function(){showToast('Link copied!')});
+      navigator.clipboard.writeText(url).then(function(){document.getElementById('roomStatus').textContent='Link copied'});
     }else{
       prompt('Share this link:',url);
     }
