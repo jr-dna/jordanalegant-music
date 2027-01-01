@@ -82,6 +82,8 @@ a:focus-visible,button:focus-visible,summary:focus-visible,video:focus-visible,a
 .f-wide .shot img{width:100%;height:100%;object-fit:cover;object-position:top left}
 .more{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px 32px}
 .more p{margin:0;color:var(--dim)}
+.works{grid-column:1/-1;border-top:1px solid var(--line);padding-top:48px;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:32px 64px;align-items:center}
+.works h2{margin:6px 0 14px}.works .shot img{width:100%}
 
 .lite{background:linear-gradient(180deg,#0d2730,#123b45);display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:32px 64px;align-items:center}
 .lite img{border-radius:14px;border:1px solid rgba(230,228,222,.22);width:100%}
@@ -132,7 +134,7 @@ details p{padding-bottom:4px}
 footer{border-top:1px solid var(--line);padding:22px max(24px,calc((100vw - 1160px)/2)) 34px;display:flex;flex-wrap:wrap;gap:4px 24px;justify-content:space-between;font-size:15px;color:var(--dim)}
 footer a{color:inherit;display:inline-block;padding:10px 0}
 @media (max-width:860px){
- .hero-in,.map,.lite,.two,.old,.paper,.pay,.help{grid-template-columns:minmax(0,1fr)}
+ .hero-in,.map,.works,.lite,.two,.old,.paper,.pay,.help{grid-template-columns:minmax(0,1fr)}
  .hero-tx{padding-bottom:12px}
  .phone{max-height:400px;width:min(300px,100%);margin:0 auto}
  .feats{grid-template-columns:minmax(0,1fr)}
@@ -206,6 +208,10 @@ footer a{color:inherit;display:inline-block;padding:10px 0}
 <div><h3>Pick your own weather</h3><p>Choose rain on a clear day, or set the temperature, wind and pressure yourself.</p></div>
 <div><h3>Mix it, and age it</h3><p>Set the bells, pads, bass, texture, strings and choir. Add tape wear, wow and flutter.</p></div>
 <div><h3>No AI writes this music</h3><p>Every note comes from patterns, rules and chance, steered by the weather and played live on your phone.</p></div>
+</div>
+<div class="works" id="sodium">
+<div><p class="mono">In the works</p><h2>Sodium, a second look</h2><p>An amber glow falls from the top of the screen, like an old street light, and stays overhead as you turn your phone. It’s made for listening after dark, and today’s look is still there in Settings.</p><p class="mono">A free update to WeatherGen.</p></div>
+<div class="shot"><img src="img/app-sodium-open.jpg" width="1200" height="992" loading="lazy" alt="WeatherGen in Sodium on a large iPhone screen: amber light falls from the top over brown panels, with soft amber lights drifting in the sky view"></div>
 </div>
 </section>
 
