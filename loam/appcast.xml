@@ -3,6 +3,29 @@
     <channel>
         <title>LOAM</title>
         <item>
+            <title>0.28.0</title>
+            <pubDate>Fri, 01 Jan 2027 14:01:45 -0500</pubDate>
+            <sparkle:version>41</sparkle:version>
+            <sparkle:shortVersionString>0.28.0</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
+            <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
+            <description><![CDATA[<h2>LOAM 0.28.0</h2>
+<ul>
+  <li><b>The trees are redrawn.</b> Limbs now reach into the crown and fork, so a bare tree in winter is a real skeleton, and the leaves hang where the branches are, lit on top and shaded underneath.</li>
+  <li><b>Each kind has its own autumn.</b> Maples turn red and gold, poplars clear yellow, oaks russet, apples yellow-green. Each tree keeps slightly different time and turns a branch at a time, and oaks hold some of their dead leaves through the winter.</li>
+  <li>Poplars are proper columns, spruces are fuller with light on the tips of each tier, and snow lies along bare limbs.</li>
+</ul>
+]]></description>
+            <enclosure url="https://jordanalegant.music/loam/LOAM-0.28.0.zip" length="2025777" type="application/octet-stream" sparkle:edSignature="Q+ARrpuRYX5EaXHno48X7w8TuUVUsX9MY9Bkc1ZC6XmKyItbAF1as7Y41oL7wOT3hBBIgC0cS0N35Uaww1eGDQ=="/>
+            <sparkle:deltas>
+                <enclosure url="https://jordanalegant.music/loam/LOAM41-40.delta" sparkle:deltaFrom="40" length="104902" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="977808" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,uk" sparkle:edSignature="CBb5BcA+msecBGhpCaNH2lYLwJABnkUusxnePEPnRHi+UVfqoK874Kn/buM5HOsGVFQywlSJXpg7NwIgJWXNCw=="/>
+                <enclosure url="https://jordanalegant.music/loam/LOAM41-39.delta" sparkle:deltaFrom="39" length="119450" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="977808" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,uk" sparkle:edSignature="isXFD+nGmL826unCpz5/5uHh99MudeVRqH4stPvaRGQP6PzfF4FO1/b8KVDk+BwO5fO1ZMWn8ZHwiRgOfKl8BQ=="/>
+                <enclosure url="https://jordanalegant.music/loam/LOAM41-38.delta" sparkle:deltaFrom="38" length="124822" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="977808" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,uk" sparkle:edSignature="nUipP/NlRhs2o/cmABGTyPZM7bawOg7tavEZVRMPD3LmJqm24D1oD215F7K+cRZBENTDEqW7sfjoMZWSxcvMBg=="/>
+                <enclosure url="https://jordanalegant.music/loam/LOAM41-37.delta" sparkle:deltaFrom="37" length="247026" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="977808" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,uk" sparkle:edSignature="/U7hUd9j9/7OseqtoMaYbH1RAo6MAKgumgvD2rcHNOOteN148khPVOZ6FfOFh81Y+M0BNEjFMUNBhiLGy10lAQ=="/>
+                <enclosure url="https://jordanalegant.music/loam/LOAM41-36.delta" sparkle:deltaFrom="36" length="288082" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="977808" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,uk" sparkle:edSignature="q/PoK/zfesCpn1fmawuzuG2xITaHSFdgr6oYVpmbyUCZANSkPsEhlzR/WZVTxvXEAXwQoS8rl9MiXyVwjc4pCw=="/>
+            </sparkle:deltas>
+        </item>
+        <item>
             <title>0.27.0</title>
             <pubDate>Fri, 01 Jan 2027 11:10:34 -0500</pubDate>
             <sparkle:version>40</sparkle:version>
@@ -44,29 +67,6 @@
                 <enclosure url="https://jordanalegant.music/loam/LOAM39-36.delta" sparkle:deltaFrom="36" length="272998" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="977808" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,uk" sparkle:edSignature="n/ACoatMy8ONbb1uWYA5RMrDztlsSfHm6f7iftHsza9emCVu+dDluH2PCKM71dXgAKybw70IxOs1CCXk4/43AQ=="/>
                 <enclosure url="https://jordanalegant.music/loam/LOAM39-35.delta" sparkle:deltaFrom="35" length="361574" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="977808" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,uk" sparkle:edSignature="Bmb05ob4zTonbeAFR+mM8znSo8rz/O1ooa3RISdFuj7etasU5Ss9t+T46SB5EzUD2exp4BJmtyXBA7cCDVhFCA=="/>
                 <enclosure url="https://jordanalegant.music/loam/LOAM39-34.delta" sparkle:deltaFrom="34" length="376102" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="977808" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,uk" sparkle:edSignature="RYbtPWOfo2O/ZGKIhOB9IBSvo2NT5B6Qp1MARIUCHpn6lqydDfKQcaTdt9nKD4ZwdoEXOOPw2ShgpnuYjpOgAQ=="/>
-            </sparkle:deltas>
-        </item>
-        <item>
-            <title>0.26.0</title>
-            <pubDate>Thu, 31 Dec 2026 15:06:12 -0500</pubDate>
-            <sparkle:version>38</sparkle:version>
-            <sparkle:shortVersionString>0.26.0</sparkle:shortVersionString>
-            <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
-            <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
-            <description><![CDATA[<h2>LOAM 0.26.0</h2>
-<ul>
-  <li><b>A naturalistic sky</b>, if you want one. Settings ▸ Sky ▸ Naturalistic sky. It is off unless you turn it on. The earth and the ants stay pixel art; the sky above them is painted smoothly: stars as fine points, a soft Milky Way, a moon with its seas, clouds that drift with the real wind, all from the same real sun, moon, stars and weather as before.</li>
-  <li>In this sky the constellation lines are not drawn, meteors, comets, the aurora, rain and snow are still pixel art on top, and an eclipse is shown in the pixel sky. It uses about 110 MB more memory.</li>
-  <li>With the box left off, nothing about LOAM changes.</li>
-</ul>
-]]></description>
-            <enclosure url="https://jordanalegant.music/loam/LOAM-0.26.0.zip" length="2020562" type="application/octet-stream" sparkle:edSignature="vOexf0UTrD1DNF0cnLoBRLaqOFEdcO89JxMhT2Kwx1/jmlCDPZYyyL2wj64A6QOVsD3ZrHOW59Ko98ZJgd9RAQ=="/>
-            <sparkle:deltas>
-                <enclosure url="https://jordanalegant.music/loam/LOAM38-37.delta" sparkle:deltaFrom="37" length="225182" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="977808" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,uk" sparkle:edSignature="Z2WsBmkq1xQIk8t5PeBuy8mFMbtFMyiTTFb6ag3mNlAFooiqa51YY/1qMiWKPYEGNQ8SERpRV+Xx6xLg6SwGDw=="/>
-                <enclosure url="https://jordanalegant.music/loam/LOAM38-36.delta" sparkle:deltaFrom="36" length="272678" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="977808" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,uk" sparkle:edSignature="0mI3AyqCp5iC4mWFGL2KRRM+TmMuhJaIkf025aOh8FxH955hSKBLtJG1SuyrsACOnVULZ6YuItM4aisQmOXWDw=="/>
-                <enclosure url="https://jordanalegant.music/loam/LOAM38-35.delta" sparkle:deltaFrom="35" length="360870" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="977808" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,uk" sparkle:edSignature="6JV/V79Bpk46rV4L1KskJDrpyivZenddBfR7dOgn5DehZaIP+2ROUbn+MxthIRz6wS5dgpNbItwmFiyg/ysqAg=="/>
-                <enclosure url="https://jordanalegant.music/loam/LOAM38-34.delta" sparkle:deltaFrom="34" length="375490" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="977808" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,uk" sparkle:edSignature="ddfsFK/9F3UMzJKacPurkfDykqvJWnHl+HoixxudscZuygaELb8w0Javhlaq208cJ5bsqjxSkkWqLAyL6TuBBA=="/>
-                <enclosure url="https://jordanalegant.music/loam/LOAM38-33.delta" sparkle:deltaFrom="33" length="376550" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="977808" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,uk" sparkle:edSignature="f973NwDp+HbvYoEyGLNrPXTBG0kQq09R3ObvRqQ+Zm4YDHhRjgK/A5z8/smUCHmp22dSmfNQJ1gEMeJQZwuXAg=="/>
             </sparkle:deltas>
         </item>
     </channel>
