@@ -1166,6 +1166,8 @@ function handleRemoteRipple(senderId,nx,ny){
     color=r+','+g+','+b;
   }
   vizRipples.push({x:rx,y:ry,r:5,maxR:60+Math.random()*30,a:0.4,color:color});
+  // Muted people stay quiet here too, and nobody's taps sound faster than a visitor's own
+  var who=remoteVoices[senderId],now=Date.now();if(!who||who.muted||now-(who.tapAt||0)<TOUCH_COOLDOWN)return;who.tapAt=now;
   if(S.playing){
     var lv=getLocalVoice();
     if(lv){
@@ -1727,11 +1729,10 @@ function spawnRemoteVoice(peerId,name,color,weather,mode){
   if(!wgId(peerId)||Object.prototype.hasOwnProperty.call(remoteVoices,peerId))return;
   name=wgName(name,'Peer');color=wgColor(color);
   if(!weather||typeof weather!=='object'||Array.isArray(weather))weather=null;
-  if(typeof mode!=='string'||!/^[a-z_-]{1,24}$/i.test(mode))mode=null;
   var bus=ensureBus();
   var v=new Voice(bus,Object.keys(remoteVoices).length+2);
   if(weather){v.weather=Object.assign({},v.weather,weather)}
-  v.mode=mode||C2M[v.weather.conditionCode]||'cloudy';
+  v.mode=wgMode(mode);
   v.um();
   console.log('[WG] Spawning remote voice:',peerId,name,'mode:',v.mode,'playing:',S.playing,'weather:',JSON.stringify(v.weather));
   console.log('[WG] AudioContext state:',bus.c.state);
@@ -1771,7 +1772,7 @@ function wgColor(v){return typeof v==='string'&&/^#[0-9a-fA-F]{3,8}$/.test(v)?v:
 function wgId(v){return typeof v==='string'&&/^[A-Za-z0-9_-]{1,64}$/.test(v)&&v!=='__proto__'&&v!=='constructor'&&v!=='prototype'}
 function wgName(v,fallback){return typeof v==='string'&&v.trim()?v.replace(/[\u0000-\u001f\u007f]/g,'').trim().slice(0,60):fallback}
 function wgWeather(v,old){return v&&typeof v==='object'&&!Array.isArray(v)?v:old}
-function wgMode(v){return typeof v==='string'&&/^[a-z_-]{1,24}$/i.test(v)?v:'sunny'}
+function wgMode(v){return typeof v==='string'&&Object.prototype.hasOwnProperty.call(CHORDS,v)?v:'cloudy'}// only a mood there is music for
 function updatePeerList(){
   var el=document.getElementById('peerList');
   var city=S.city||'';
