@@ -3,6 +3,29 @@
     <channel>
         <title>LOAM</title>
         <item>
+            <title>0.27.0</title>
+            <pubDate>Fri, 01 Jan 2027 11:10:34 -0500</pubDate>
+            <sparkle:version>40</sparkle:version>
+            <sparkle:shortVersionString>0.27.0</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
+            <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
+            <description><![CDATA[<h2>LOAM 0.27.0</h2>
+<ul>
+  <li><b>Winter costs the cluster a little, as it does in nature.</b> Ants in the winter cluster used not to age at all. Now they do, very slowly: a whole winter costs each ant about an hour of her four-to-eight-hour life, so the oldest of those who go down in autumn do not come up in spring.</li>
+  <li><b>Hard frost.</b> When the air is below −8 °C the cluster now and then loses a worker from its outside, where the old ones stand. Milder cold takes nobody.</li>
+  <li>The Book of Ant Names records both, and the Almanac's line at the thaw counts everyone lost over the winter.</li>
+</ul>
+]]></description>
+            <enclosure url="https://jordanalegant.music/loam/LOAM-0.27.0.zip" length="2022136" type="application/octet-stream" sparkle:edSignature="GQvZ8wTfPYTHfHcqWOqLXtkj11PxP9M2M47qNmoU0aDN5o91RLKGJJ6t5wdQQnS6C/O9nAzkQscy8LrCkEOmCw=="/>
+            <sparkle:deltas>
+                <enclosure url="https://jordanalegant.music/loam/LOAM40-39.delta" sparkle:deltaFrom="39" length="78506" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="977808" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,uk" sparkle:edSignature="s//cSMNJSCOpLyRprNm+9VCazVB1BwY0g1CyDz1Iumx4+HV49ptJ1fQ62OOonF5uSeLbslQhr4dOYAGi0HUyDg=="/>
+                <enclosure url="https://jordanalegant.music/loam/LOAM40-38.delta" sparkle:deltaFrom="38" length="93226" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="977808" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,uk" sparkle:edSignature="2Xv38pri0PsIvQZ8qjPNcwEs/jwv8+WUYLXZjZJTk3caWkcpQADNMR3Ufu8VHYqVNni2IX1t7BdKDDN5c2GnAg=="/>
+                <enclosure url="https://jordanalegant.music/loam/LOAM40-37.delta" sparkle:deltaFrom="37" length="237854" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="977808" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,uk" sparkle:edSignature="Y5pK779yvmIYrj0WUjaAASy3DhJ5Sx0sRgRyolX9H+vcYeHfZl1fqMBFnbnd/aZ2eCLFq7B5+11qIk7e2XqPCg=="/>
+                <enclosure url="https://jordanalegant.music/loam/LOAM40-36.delta" sparkle:deltaFrom="36" length="280150" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="977808" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,uk" sparkle:edSignature="kC6ookI866t6zmIvnH+fyRqZanZMDZarSzj0q8oag+TDtcgAbU87GbVmKQv0JUzrtt5NL/B9e2F7k7xhEaW7Dg=="/>
+                <enclosure url="https://jordanalegant.music/loam/LOAM40-35.delta" sparkle:deltaFrom="35" length="365134" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="977808" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,uk" sparkle:edSignature="GnTODxvDx9EvurqlYoNbzPDq4XjxeJGYznNMZ5RT7ZASPC7JYMe7jZHzbTYjJ+x3bE6HHjKk+dfqtCYjwdGjAQ=="/>
+            </sparkle:deltas>
+        </item>
+        <item>
             <title>0.26.1</title>
             <pubDate>Fri, 01 Jan 2027 10:39:21 -0500</pubDate>
             <sparkle:version>39</sparkle:version>
@@ -44,30 +67,6 @@
                 <enclosure url="https://jordanalegant.music/loam/LOAM38-35.delta" sparkle:deltaFrom="35" length="360870" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="977808" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,uk" sparkle:edSignature="6JV/V79Bpk46rV4L1KskJDrpyivZenddBfR7dOgn5DehZaIP+2ROUbn+MxthIRz6wS5dgpNbItwmFiyg/ysqAg=="/>
                 <enclosure url="https://jordanalegant.music/loam/LOAM38-34.delta" sparkle:deltaFrom="34" length="375490" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="977808" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,uk" sparkle:edSignature="ddfsFK/9F3UMzJKacPurkfDykqvJWnHl+HoixxudscZuygaELb8w0Javhlaq208cJ5bsqjxSkkWqLAyL6TuBBA=="/>
                 <enclosure url="https://jordanalegant.music/loam/LOAM38-33.delta" sparkle:deltaFrom="33" length="376550" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="977808" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,uk" sparkle:edSignature="f973NwDp+HbvYoEyGLNrPXTBG0kQq09R3ObvRqQ+Zm4YDHhRjgK/A5z8/smUCHmp22dSmfNQJ1gEMeJQZwuXAg=="/>
-            </sparkle:deltas>
-        </item>
-        <item>
-            <title>0.25.0</title>
-            <pubDate>Thu, 31 Dec 2026 11:26:25 -0500</pubDate>
-            <sparkle:version>37</sparkle:version>
-            <sparkle:shortVersionString>0.25.0</sparkle:shortVersionString>
-            <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
-            <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
-            <description><![CDATA[<h2>LOAM 0.25.0</h2>
-<ul>
-  <li><b>Ants with more life in them.</b> A resting ant now cleans her antennae or takes a nap. A forager stops at the nest mouth to read the air before she goes out. A newly hatched ant is unsteady on her legs. When an ant dies underground, the sisters beside her stand with her for a moment.</li>
-  <li><b>Temperament.</b> Each ant is bold or cautious, a wanderer or a homebody, sociable or not, for life. It tilts what she does a little, and is on her page in the Book where it stands out.</li>
-  <li><b>The Book of Ant Names</b> now says which sister she stops for most, and has a <b>Show me her</b> button that opens the lens on a living ant and follows her.</li>
-  <li><b>Sunrise and sunset.</b> A glow where the sun is, red above it, rose and violet once it has gone, a pink band over the Earth's shadow on the far side, and clouds lit from underneath. How good it is depends on the real sky: broken high cloud gives the best ones.</li>
-</ul>
-]]></description>
-            <enclosure url="https://jordanalegant.music/loam/LOAM-0.25.0.zip" length="1970341" type="application/octet-stream" sparkle:edSignature="Z/A1DAKjtSamBQMM/rgFV+95uH7d7UupZWKGJAu+G9CDtgKYJ7oWPNrZzv07dfORkaVa3887yKckjQYkOKn1AQ=="/>
-            <sparkle:deltas>
-                <enclosure url="https://jordanalegant.music/loam/LOAM37-36.delta" sparkle:deltaFrom="36" length="172198" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="977808" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,uk" sparkle:edSignature="KeyBrpBquk9HoqOc5/S6DInVrRP0Lq+63qiolRdBs8U3sEK08wq/66VRwajnGO3F6sMPC+rdjyoa4THK9VivDg=="/>
-                <enclosure url="https://jordanalegant.music/loam/LOAM37-35.delta" sparkle:deltaFrom="35" length="279382" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="977808" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,uk" sparkle:edSignature="uiJX+wBEdkwsK6OopqHM5CyvMV5sXRF9U0YzrypKs6Zcp273eH3d/hdRTvJqtPZ8RYSuWwRfdOaXBLBELz/CBg=="/>
-                <enclosure url="https://jordanalegant.music/loam/LOAM37-34.delta" sparkle:deltaFrom="34" length="301906" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="977808" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,uk" sparkle:edSignature="i5Mda1O9KKFNI1ot3ERJUY5+pq+DUO/tAX3wLACJ1DlIDdhS6Znnokzu+CkBpEIxrDyzj0n5t/6IBStQ0yDZBw=="/>
-                <enclosure url="https://jordanalegant.music/loam/LOAM37-33.delta" sparkle:deltaFrom="33" length="302990" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="977808" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,uk" sparkle:edSignature="q8/XuZGeeCRp3mi7u7W8XeE6Yhxb1aG0Xw+3dlNZfh7RumqgNhloVCUM+oGKkz7PN1EW72Dsu1KRHEUjQO8mBw=="/>
-                <enclosure url="https://jordanalegant.music/loam/LOAM37-32.delta" sparkle:deltaFrom="32" length="313458" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="977808" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,uk" sparkle:edSignature="ZdY7a/9ZvDBWgi8o8voITdKOrhF2hHxmhluA6B8dOMUQwvfA8Kjs5odeXqwRnj5X44uQ9Lb0pvVVYG2J4TsQCA=="/>
             </sparkle:deltas>
         </item>
     </channel>
